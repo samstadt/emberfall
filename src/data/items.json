@@ -1690,6 +1690,1080 @@
     }
   },
   {
+    "id": "whetstone",
+    "name": "Whetstone",
+    "tagline": "A keener edge on the flame.",
+    "description": "+1.5 Damage points.",
+    "type": "passive",
+    "quality": 1,
+    "pools": {
+      "treasure": 1,
+      "boss": 1,
+      "shop": 0.5,
+      "beggar": 1
+    },
+    "sets": [],
+    "stats": {
+      "damagePoints": 1.5
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "silver",
+      "label": "WH"
+    }
+  },
+  {
+    "id": "tinder_bundle",
+    "name": "Tinder Bundle",
+    "tagline": "Dry, and eager.",
+    "description": "+1 Fire Rate point, +0.5 Damage points.",
+    "type": "passive",
+    "quality": 1,
+    "pools": {
+      "treasure": 1,
+      "shop": 1,
+      "chest": 1
+    },
+    "sets": [],
+    "stats": {
+      "fireRatePoints": 1,
+      "damagePoints": 0.5
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "orange",
+      "label": "TB"
+    }
+  },
+  {
+    "id": "iron_filings",
+    "name": "Iron Filings",
+    "tagline": "They spit when they burn.",
+    "description": "+1 Damage, added after your Damage points.",
+    "type": "passive",
+    "quality": 2,
+    "pools": {
+      "treasure": 1,
+      "boss": 1,
+      "secret": 1
+    },
+    "sets": [],
+    "stats": {
+      "damageFlat": 1
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "slate",
+      "label": "IF"
+    }
+  },
+  {
+    "id": "double_wick",
+    "name": "Double Wick",
+    "tagline": "Twice the burn.",
+    "description": "Fire Rate × 1.25.",
+    "type": "passive",
+    "quality": 3,
+    "pools": {
+      "treasure": 1,
+      "boss": 1,
+      "star": 1
+    },
+    "sets": [],
+    "stats": {
+      "fireRateMult": 1.25
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "amber",
+      "label": "DW"
+    }
+  },
+  {
+    "id": "forge_heart",
+    "name": "Forge Heart",
+    "tagline": "Still hot from the works.",
+    "description": "Damage × 1.25. +1 ember heart.",
+    "type": "passive",
+    "quality": 3,
+    "pools": {
+      "treasure": 1,
+      "boss": 1,
+      "bargain": 1
+    },
+    "sets": [],
+    "stats": {
+      "damageMult": 1.25
+    },
+    "onGain": {
+      "ember": 2
+    },
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "ember",
+      "label": "FH"
+    }
+  },
+  {
+    "id": "red_tallow",
+    "name": "Red Tallow",
+    "tagline": "Thick, slow and hot.",
+    "description": "+2 Damage points. −0.1 Shot Speed.",
+    "type": "passive",
+    "quality": 2,
+    "pools": {
+      "treasure": 1,
+      "shop": 1,
+      "bargain": 1
+    },
+    "sets": [],
+    "stats": {
+      "damagePoints": 2,
+      "shotSpeed": -0.1
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "flareRed",
+      "label": "RT"
+    }
+  },
+  {
+    "id": "storm_glass",
+    "name": "Storm Glass",
+    "tagline": "The weather inside is always bad.",
+    "description": "+1 Damage point, +1.5 Range, +0.3 Shot Speed.",
+    "type": "passive",
+    "quality": 2,
+    "pools": {
+      "treasure": 1,
+      "shop": 1,
+      "secret": 1
+    },
+    "sets": [],
+    "stats": {
+      "damagePoints": 1,
+      "range": 1.5,
+      "shotSpeed": 0.3
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "cyan",
+      "label": "SG"
+    }
+  },
+  {
+    "id": "clock_oil",
+    "name": "Clock Oil",
+    "tagline": "Everything turns easier.",
+    "description": "+1 Fire Rate point, +0.1 Speed.",
+    "type": "passive",
+    "quality": 1,
+    "pools": {
+      "treasure": 1,
+      "shop": 1,
+      "beggar": 1
+    },
+    "sets": ["clockwork"],
+    "stats": {
+      "fireRatePoints": 1,
+      "speed": 0.1
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "brass",
+      "label": "CK"
+    }
+  },
+  {
+    "id": "heavy_taper",
+    "name": "Heavy Taper",
+    "tagline": "One good spark beats three.",
+    "description": "Damage × 1.6. Fire Rate × 0.75.",
+    "type": "passive",
+    "quality": 3,
+    "pools": {
+      "treasure": 1,
+      "secret": 1,
+      "bargain": 1
+    },
+    "sets": [],
+    "stats": {
+      "damageMult": 1.6,
+      "fireRateMult": 0.75
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "wax",
+      "label": "HT"
+    }
+  },
+  {
+    "id": "ember_jar",
+    "name": "Ember Jar",
+    "tagline": "Keep the lid on.",
+    "description": "+3 ember hearts.",
+    "type": "passive",
+    "quality": 1,
+    "pools": {
+      "treasure": 1,
+      "shop": 1,
+      "grace": 1,
+      "chest": 1
+    },
+    "sets": [],
+    "stats": {},
+    "onGain": {
+      "ember": 6
+    },
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "ember",
+      "label": "EJ"
+    }
+  },
+  {
+    "id": "feather_wick",
+    "name": "Feather Wick",
+    "tagline": "Light enough to lift you.",
+    "description": "+0.2 Speed, +1 Range.",
+    "type": "passive",
+    "quality": 1,
+    "pools": {
+      "treasure": 1,
+      "shop": 1,
+      "grace": 1
+    },
+    "sets": ["moth"],
+    "stats": {
+      "speed": 0.2,
+      "range": 1
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "cream",
+      "label": "FW"
+    }
+  },
+  {
+    "id": "mortar_cup",
+    "name": "Mortar Cup",
+    "tagline": "Over the top.",
+    "description": "Weapon: lob. Shots arc over rocks, pits and enemies, drift toward a target and burst where they land (1 tile). Damage × 1.25.",
+    "type": "passive",
+    "quality": 3,
+    "pools": {
+      "treasure": 1,
+      "secret": 1,
+      "star": 1
+    },
+    "sets": [],
+    "stats": {
+      "damageMult": 1.25
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "rust",
+      "label": "MC"
+    },
+    "shot": {
+      "weapon": "lob",
+      "behaviors": [
+        {
+          "kind": "homing",
+          "strength": 0.12,
+          "rangeTiles": 6.5
+        }
+      ],
+      "tint": "orange"
+    }
+  },
+  {
+    "id": "halo_ring",
+    "name": "Halo Ring",
+    "tagline": "Round once, then away.",
+    "description": "Weapon: orbit. Shots circle you for a moment, hitting what they touch, then fly off the way you are shooting. +1.5 Fire Rate points.",
+    "type": "passive",
+    "quality": 3,
+    "pools": {
+      "treasure": 1,
+      "star": 1,
+      "grace": 1
+    },
+    "sets": [],
+    "stats": {
+      "fireRatePoints": 1.5
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "yellow",
+      "label": "HA"
+    },
+    "shot": {
+      "weapon": "orbit",
+      "tint": "yellow"
+    }
+  },
+  {
+    "id": "candle_knife",
+    "name": "Candle Knife",
+    "tagline": "It always comes back.",
+    "description": "Weapon: blade. Throw a blade that cuts through every enemy in its path and flies back to you, cutting again. Damage × 1.5.",
+    "type": "passive",
+    "quality": 4,
+    "pools": {
+      "treasure": 1,
+      "boss": 1,
+      "bargain": 1
+    },
+    "sets": [],
+    "stats": {
+      "damageMult": 1.5
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "silver",
+      "label": "KN"
+    },
+    "shot": {
+      "weapon": "blade",
+      "tint": "silver"
+    }
+  },
+  {
+    "id": "splinter_wax",
+    "name": "Splinter Wax",
+    "tagline": "It breaks where it lands.",
+    "description": "Shots split into 2 smaller sparks when they hit (50% of your damage).",
+    "type": "passive",
+    "quality": 3,
+    "pools": {
+      "treasure": 1,
+      "boss": 1
+    },
+    "sets": [],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "cream",
+      "label": "SW"
+    },
+    "shot": {
+      "behaviors": [
+        {
+          "kind": "split",
+          "count": 2,
+          "damageMult": 0.5
+        }
+      ],
+      "tint": "cream"
+    }
+  },
+  {
+    "id": "storm_coil",
+    "name": "Storm Coil",
+    "tagline": "It jumps.",
+    "description": "Shots arc on to 2 more enemies within 3 tiles (60% of your damage).",
+    "type": "passive",
+    "quality": 3,
+    "pools": {
+      "treasure": 1,
+      "shop": 1,
+      "star": 1
+    },
+    "sets": ["clockwork"],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "yellow",
+      "label": "SC"
+    },
+    "shot": {
+      "behaviors": [
+        {
+          "kind": "chain",
+          "count": 2,
+          "rangeTiles": 3,
+          "damageMult": 0.6
+        }
+      ],
+      "tint": "yellow"
+    }
+  },
+  {
+    "id": "returning_ember",
+    "name": "Returning Ember",
+    "tagline": "It misses you.",
+    "description": "Shots curve back toward you at the end of their range. +1 Range.",
+    "type": "passive",
+    "quality": 2,
+    "pools": {
+      "treasure": 1,
+      "shop": 1,
+      "secret": 1
+    },
+    "sets": [],
+    "stats": {
+      "range": 1
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "amber",
+      "label": "RE"
+    },
+    "shot": {
+      "behaviors": [
+        {
+          "kind": "boomerang"
+        }
+      ],
+      "tint": "amber"
+    }
+  },
+  {
+    "id": "wisp_oil",
+    "name": "Wisp Oil",
+    "tagline": "Stone is only a suggestion.",
+    "description": "Shots pass through rocks and other obstacles. +1 Damage point.",
+    "type": "passive",
+    "quality": 2,
+    "pools": {
+      "treasure": 1,
+      "shop": 1,
+      "secret": 1
+    },
+    "sets": [],
+    "stats": {
+      "damagePoints": 1
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "seafoam",
+      "label": "WO"
+    },
+    "shot": {
+      "behaviors": [
+        {
+          "kind": "spectral"
+        }
+      ],
+      "tint": "seafoam"
+    }
+  },
+  {
+    "id": "quick_fuse",
+    "name": "Quick Fuse",
+    "tagline": "Slow to start. Not for long.",
+    "description": "Shots speed up as they fly. +1 Damage point.",
+    "type": "passive",
+    "quality": 2,
+    "pools": {
+      "treasure": 1,
+      "shop": 1
+    },
+    "sets": [],
+    "stats": {
+      "damagePoints": 1
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "orange",
+      "label": "QF"
+    },
+    "shot": {
+      "behaviors": [
+        {
+          "kind": "accelerate",
+          "perSecond": 1.5
+        }
+      ],
+      "tint": "orange"
+    }
+  },
+  {
+    "id": "tar_brand",
+    "name": "Tar Brand",
+    "tagline": "It sticks, and it burns.",
+    "description": "30% chance (+5% per Luck) to set an enemy alight for 3 s.",
+    "type": "passive",
+    "quality": 2,
+    "pools": {
+      "treasure": 1,
+      "shop": 1,
+      "bargain": 1
+    },
+    "sets": ["soot"],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "soot",
+      "label": "TR"
+    },
+    "shot": {
+      "behaviors": [
+        {
+          "kind": "status",
+          "effect": "burn",
+          "chance": 0.3,
+          "perLuck": 0.05
+        }
+      ],
+      "tint": "ember"
+    }
+  },
+  {
+    "id": "warning_bell",
+    "name": "Warning Bell",
+    "tagline": "They know what it means.",
+    "description": "15% chance (+3% per Luck) to scare an enemy: it runs from you for 2 s.",
+    "type": "passive",
+    "quality": 2,
+    "pools": {
+      "treasure": 1,
+      "shop": 1,
+      "grace": 1
+    },
+    "sets": ["bell"],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "brass",
+      "label": "WB"
+    },
+    "shot": {
+      "behaviors": [
+        {
+          "kind": "status",
+          "effect": "fear",
+          "chance": 0.15,
+          "perLuck": 0.03
+        }
+      ],
+      "tint": "brass"
+    }
+  },
+  {
+    "id": "honeyed_wick",
+    "name": "Honeyed Wick",
+    "tagline": "Sweet enough to turn a head.",
+    "description": "10% chance (+2% per Luck) to charm an enemy for 4 s: it fights for you.",
+    "type": "passive",
+    "quality": 3,
+    "pools": {
+      "treasure": 1,
+      "secret": 1,
+      "grace": 1
+    },
+    "sets": ["moth"],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "yellow",
+      "label": "HW"
+    },
+    "shot": {
+      "behaviors": [
+        {
+          "kind": "status",
+          "effect": "charm",
+          "chance": 0.1,
+          "perLuck": 0.02
+        }
+      ],
+      "tint": "yellow"
+    }
+  },
+  {
+    "id": "tidal_charm",
+    "name": "Tidal Charm",
+    "tagline": "In, and through, and out.",
+    "description": "+1 Fire Rate point. Shots pierce 1 enemy.",
+    "type": "passive",
+    "quality": 2,
+    "pools": {
+      "treasure": 1,
+      "shop": 1,
+      "grace": 1
+    },
+    "sets": ["water"],
+    "stats": {
+      "fireRatePoints": 1
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "waterLight",
+      "label": "TI"
+    },
+    "shot": {
+      "behaviors": [
+        {
+          "kind": "pierce",
+          "count": 1
+        }
+      ],
+      "tint": "waterLight"
+    }
+  },
+  {
+    "id": "drip_stone",
+    "name": "Drip Stone",
+    "tagline": "Wait for the fourth.",
+    "description": "Every 4th shot is 1.5× the size and deals 2× damage.",
+    "type": "passive",
+    "quality": 2,
+    "pools": {
+      "treasure": 1,
+      "boss": 1,
+      "shop": 1
+    },
+    "sets": ["water"],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "slateBlue",
+      "label": "DS"
+    },
+    "shot": {
+      "everyNth": {
+        "n": 4,
+        "sizeMult": 1.5,
+        "damageMult": 2
+      },
+      "tint": "waterLight"
+    }
+  },
+  {
+    "id": "death_knell",
+    "name": "Death Knell",
+    "tagline": "One falls. The rest listen.",
+    "description": "Killing an enemy stuns the others within 2 tiles for 1 s.",
+    "type": "passive",
+    "quality": 2,
+    "pools": {
+      "treasure": 1,
+      "shop": 1,
+      "bargain": 1
+    },
+    "sets": ["bell"],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "violetGray",
+      "label": "DK"
+    },
+    "hooks": [
+      {
+        "on": "onKill",
+        "effect": "knell",
+        "params": {
+          "radiusTiles": 2,
+          "seconds": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "moth_lamp",
+    "name": "Moth Lamp",
+    "tagline": "They come to it.",
+    "description": "Kills have a 12% chance to call a friendly moth (up to 6) that chases enemies for 4 damage a hit.",
+    "type": "passive",
+    "quality": 2,
+    "pools": {
+      "treasure": 1,
+      "shop": 1,
+      "grace": 1
+    },
+    "sets": ["moth"],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "cream",
+      "label": "ML"
+    },
+    "hooks": [
+      {
+        "on": "onKill",
+        "effect": "mothOnKill",
+        "params": {
+          "chance": 0.12
+        }
+      }
+    ]
+  },
+  {
+    "id": "kindling_purse",
+    "name": "Kindling Purse",
+    "tagline": "There is always a little more.",
+    "description": "Kills have a 6% chance to drop a gear.",
+    "type": "passive",
+    "quality": 1,
+    "pools": {
+      "treasure": 1,
+      "shop": 1,
+      "beggar": 1,
+      "chest": 1
+    },
+    "sets": [],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "brass",
+      "label": "KP"
+    },
+    "hooks": [
+      {
+        "on": "onKill",
+        "effect": "gearOnKill",
+        "params": {
+          "chance": 0.06
+        }
+      }
+    ]
+  },
+  {
+    "id": "grudge_coal",
+    "name": "Grudge Coal",
+    "tagline": "It remembers every hit.",
+    "description": "When you're hurt, a blast bursts out from you (2.5 tiles, 30 damage).",
+    "type": "passive",
+    "quality": 3,
+    "pools": {
+      "treasure": 1,
+      "boss": 1,
+      "bargain": 1
+    },
+    "sets": ["soot"],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "hurtRed",
+      "label": "GC"
+    },
+    "hooks": [
+      {
+        "on": "onPlayerHurt",
+        "effect": "hurtBlast",
+        "params": {
+          "radiusTiles": 2.5,
+          "damage": 30,
+          "knockback": 160
+        }
+      }
+    ]
+  },
+  {
+    "id": "proud_flame",
+    "name": "Proud Flame",
+    "tagline": "Untouched, it burns taller.",
+    "description": "Damage × 1.3 until you're hurt in a room. It comes back in the next room.",
+    "type": "passive",
+    "quality": 2,
+    "pools": {
+      "treasure": 1,
+      "shop": 1,
+      "boss": 1
+    },
+    "sets": [],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "yellow",
+      "label": "PR"
+    },
+    "statsWhen": [
+      {
+        "when": "unhurt",
+        "stats": {
+          "damageMult": 1.3
+        }
+      }
+    ]
+  },
+  {
+    "id": "flare_pouch",
+    "name": "Flare Pouch",
+    "tagline": "Never the last one.",
+    "description": "+3 flares. Clearing a room has a 15% chance to leave a flare.",
+    "type": "passive",
+    "quality": 1,
+    "pools": {
+      "treasure": 1,
+      "shop": 1,
+      "beggar": 1,
+      "chest": 1
+    },
+    "sets": [],
+    "stats": {},
+    "onGain": {
+      "flares": 3
+    },
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "flareRed",
+      "label": "FP"
+    },
+    "hooks": [
+      {
+        "on": "onRoomClear",
+        "effect": "flareOnClear",
+        "params": {
+          "chance": 0.15
+        }
+      }
+    ]
+  },
+  {
+    "id": "burning_soles",
+    "name": "Burning Soles",
+    "tagline": "Mind where you have been.",
+    "description": "While enemies are about, the ground you run over burns for 2 s (4 damage every 0.25 s).",
+    "type": "passive",
+    "quality": 2,
+    "pools": {
+      "treasure": 1,
+      "shop": 1,
+      "bargain": 1
+    },
+    "sets": ["soot"],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "orange",
+      "label": "BS"
+    },
+    "hooks": [
+      {
+        "on": "onTick",
+        "effect": "fireTrail",
+        "params": {
+          "radiusTiles": 0.6,
+          "seconds": 2,
+          "damage": 4,
+          "tickSteps": 15,
+          "minSpeed": 20
+        }
+      }
+    ]
+  },
+  {
+    "id": "thunder_sheet",
+    "name": "Thunder Sheet",
+    "tagline": "Shake it once.",
+    "description": "Stun every enemy for 3 s and deal 25 damage to each.",
+    "type": "active",
+    "quality": 3,
+    "pools": {
+      "treasure": 1,
+      "shop": 1,
+      "book": 1
+    },
+    "sets": ["bell"],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "slateBlue",
+      "label": "TS"
+    },
+    "active": {
+      "charge": "room",
+      "max": 5,
+      "effect": "stunAll",
+      "params": {
+        "seconds": 3,
+        "damage": 25
+      }
+    }
+  },
+  {
+    "id": "tinderbox",
+    "name": "Tinderbox",
+    "tagline": "One strike, no cost.",
+    "description": "Drop a lit flare at your feet. It uses none of your flares.",
+    "type": "active",
+    "quality": 2,
+    "pools": {
+      "treasure": 1,
+      "shop": 1,
+      "secret": 1,
+      "book": 1
+    },
+    "sets": ["soot"],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "rust",
+      "label": "TX"
+    },
+    "active": {
+      "charge": "room",
+      "max": 2,
+      "effect": "freeFlare",
+      "params": {}
+    }
+  },
+  {
+    "id": "wax_ladle",
+    "name": "Wax Ladle",
+    "tagline": "A little, poured back.",
+    "description": "Mend 1 wax heart.",
+    "type": "active",
+    "quality": 3,
+    "pools": {
+      "treasure": 1,
+      "shop": 1,
+      "grace": 1,
+      "book": 1
+    },
+    "sets": [],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "wax",
+      "label": "WL"
+    },
+    "active": {
+      "charge": "room",
+      "max": 6,
+      "effect": "heal",
+      "params": {
+        "halves": 2
+      }
+    }
+  },
+  {
     "id": "hollow_relic",
     "name": "Hollow Relic",
     "tagline": "Whatever was here is gone.",

@@ -50,6 +50,8 @@ export class Enemy implements Poolable {
   hidden = false;
   /** The enemy that summoned this one (Barnacle Cluster), 0 for none. */
   owner = 0;
+  /** Summoned, or split off something summoned: keeps its listed HP whatever the floor's scaling. */
+  fodder = false;
   /** The behaviours it runs now: the def's, or a boss's current phase's. */
   behaviors: readonly BehaviorDef[] = [];
   /** Bosses: 0 for the first phase. */

@@ -254,4 +254,16 @@ const EFFECTS: Record<ActiveEffect, ActiveFn> = {
     w.bus.emit('teleported', { from, to: best });
     return true;
   },
+  /** Wax Ladle: mends wax hearts. */
+  heal(w, p) {
+    const h = w.player.health;
+    if (h.heal(p['halves']!) <= 0) return 'nothing to mend';
+    w.bus.emit('playerHealed', { hpHalves: h.totalHalves });
+    return true;
+  },
+  /** Tinderbox: a flare at Wick's feet that costs nothing. */
+  freeFlare(w) {
+    w.dropFlare();
+    return true;
+  },
 };

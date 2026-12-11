@@ -290,7 +290,9 @@ describe('champions (§18)', () => {
   it('hardened doubles HP; shielded shrugs off hits for a second; shrouded fades on a cycle', () => {
     const w = arena();
     const h = w.debugChampion('hardened', 'puddlejumper')!;
-    expect(h.maxHp).toBe(data.enemies.get('puddlejumper')!.hp * t.champions.hardenedHpMult);
+    expect(h.maxHp).toBeCloseTo(
+      data.enemies.get('puddlejumper')!.hp * w.enemyHpScale * t.champions.hardenedHpMult,
+    );
     const s = w.debugChampion('shielded', 'puddlejumper')!;
     w.dealDamage(s, 1, 0, 0, 0);
     const hp = s.hp;
@@ -982,7 +984,8 @@ describe('the finale: the Undertow in the Great Lantern (§19)', () => {
   it('the bot beats the finale with base Wick (the full sweep is npm run room-check)', () => {
     const w = new World({ seed: 'QUICKFINALE', data, floor: t.rooms.finaleFloor });
     w.start();
-    const r = clearRoom(w, 0, 60 * 600);
+    // A bare Wick against the finale: time in step with the last floor's enemy HP, as room-check gives it.
+    const r = clearRoom(w, 0, Math.round(60 * 300 * (t.floorScaling.enemyHp.at(-1) ?? 1)));
     expect(r.error).toBeNull();
     expect(r.cleared, r.left.join('; ')).toBe(true);
   });
@@ -1097,7 +1100,8 @@ describe('no softlocks (§30)', () => {
       for (const fr of w.layout.rooms) {
         if (fr.type !== 'ordinary' && fr.type !== 'boss') continue;
         if (!fr.spawns.length) continue;
-        const r = clearRoom(w, fr.index, fr.type === 'boss' ? 60 * 300 : 60 * 90);
+        const scale = t.floorScaling.enemyHp[floor - 1] ?? 1;
+        const r = clearRoom(w, fr.index, Math.round((fr.type === 'boss' ? 60 * 300 : 60 * 90) * scale));
         expect(r.error, `${fr.templateId}`).toBeNull();
         expect(r.cleared, `${fr.templateId}: ${r.left.join('; ')}`).toBe(true);
       }

@@ -3,10 +3,11 @@
 An original roguelike room-based shooter. You are Wick, a tiny candle flame, sinking through a
 flooded clock tower. The full design is in [PROMPT.md](PROMPT.md).
 
-**Current build: Milestone 8 — Polish, the last one.** Eight floors across four biomes and then the finale, 55 items,
+**Current build: Milestone 8 — Polish, the last one.** Eight floors across four biomes and then the finale, 89 items,
 six characters, 30 unlocks, Hard mode, seeded runs, the Daily Run, five Trials, two alternate finales, a tutorial,
 generated art and music. Reports for each milestone are in `docs/`; the latest is
-[docs/milestone-8-report.md](docs/milestone-8-report.md).
+[docs/milestone-8-report.md](docs/milestone-8-report.md). Added since: 34 more items and a balance pass,
+[docs/more-items.md](docs/more-items.md).
 
 New here? Pick **How to play** on the title screen: six small rooms, about two minutes, and nothing in it counts.
 

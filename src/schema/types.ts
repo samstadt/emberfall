@@ -854,10 +854,15 @@ export interface ItemHookDef {
 export const FAMILIAR_KINDS = ['cog', 'moth', 'ghost'] as const;
 export type FamiliarKind = (typeof FAMILIAR_KINDS)[number];
 
+export const STAT_CONDITIONS = ['lowHealth', 'unhurt'] as const;
+
 export interface ConditionalStats {
-  /** lowHealth: at `halves` half hearts or fewer (any type). */
-  when: 'lowHealth';
-  halves: number;
+  /**
+   * lowHealth: at `halves` half hearts or fewer (any type).
+   * unhurt: until Wick is hurt in the room he's in (`halves` is not used).
+   */
+  when: (typeof STAT_CONDITIONS)[number];
+  halves?: number;
   stats: ItemStatMods;
 }
 
@@ -872,6 +877,8 @@ export const ACTIVE_EFFECTS = [
   'dash',
   'jar',
   'ferry',
+  'heal',
+  'freeFlare',
 ] as const;
 export type ActiveEffect = (typeof ACTIVE_EFFECTS)[number];
 

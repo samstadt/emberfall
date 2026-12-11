@@ -150,7 +150,7 @@ camera push, not a frame.
 
 ### Items: atlas `items`
 
-`item_<id>`, 16 × 16, one for each of the 55 items in `items.json`, plus `item_unknown` (14 × 14, the Veiled
+`item_<id>`, 16 × 16, one for each of the 89 items in `items.json`, plus `item_unknown` (14 × 14, the Veiled
 look). Shown bobbing over a pedestal, in the active slot, the pause list, the Journal and over Wick's head when
 he picks one up. An id with no drawing gets a labelled card, so a new item is never invisible.
 

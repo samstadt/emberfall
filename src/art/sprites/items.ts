@@ -390,6 +390,226 @@ const ICONS: Record<string, Icon> = {
       p.line(8 + dx * 0.6, 7 + dy * 0.6, 8 + dx, 7 + dy, P.yellow);
     p.set(4, 3, P.amber).set(12, 3, P.amber).set(4, 11, P.amber).set(12, 11, P.amber).set(8, 7, WHITE);
   },
+  // ---- the second set of items
+  whetstone: (p, c) => {
+    p.rect(2, 9, 12, 4, c).rect(2, 12, 12, 1, mul(c, 0.7)).rect(2, 9, 12, 1, mul(c, 1.2));
+    p.line(4, 8, 11, 3, P.stoneLight, 2).set(12, 2, WHITE).set(13, 4, P.yellow).set(10, 2, P.amber);
+  },
+  tinder_bundle: (p, c) => {
+    for (const x of [4, 6, 8, 10]) p.rect(x, 5, 2, 9, x % 4 ? P.rust : mul(P.rust, 0.75));
+    p.rect(3, 8, 10, 2, P.wax);
+    flame(p, 8, 5, 4, c);
+  },
+  iron_filings: (p, c) => {
+    p.poly(
+      [
+        [2, 14],
+        [8, 7],
+        [14, 14],
+      ],
+      c,
+    );
+    p.line(8, 7, 14, 14, mul(c, 0.7));
+    p.set(5, 5, P.silver).set(9, 3, P.silver).set(11, 6, WHITE).set(7, 2, P.silver).set(12, 3, P.amber);
+  },
+  double_wick: (p, c) => {
+    candle(p, P.wax, 8, 8, 7, null);
+    flame(p, 6, 7, 5, c);
+    flame(p, 10, 7, 5, c);
+  },
+  forge_heart: (p, c) => {
+    p.blob(5.5, 6.5, 3.2, 3.2, c, mul(c, 0.7)).blob(10.5, 6.5, 3.2, 3.2, c, mul(c, 0.7));
+    p.poly(
+      [
+        [2, 8],
+        [14, 8],
+        [8, 14],
+      ],
+      c,
+    );
+    p.rect(7, 6, 2, 5, P.yellow).set(5, 5, WHITE);
+  },
+  red_tallow: (p, c) => {
+    candle(p, c, 8, 6, 6, P.amber);
+    p.rect(4, 9, 1, 3, mul(c, 0.8)).set(12, 8, mul(c, 0.8));
+  },
+  storm_glass: (p, c) => {
+    bottle(p, P.silver, c);
+    p.line(9, 8, 7, 10, P.yellow).line(7, 10, 9, 11, P.yellow).line(9, 11, 7, 13, P.yellow);
+  },
+  clock_oil: (p, c) => {
+    p.rect(4, 7, 7, 7, c).rect(9, 7, 2, 7, mul(c, 0.7)).rect(6, 5, 3, 2, P.slate);
+    p.line(10, 6, 14, 3, P.slate).set(14, 5, P.amber).set(14, 7, P.amber);
+    cog(p, 7, 10, 1.6, P.ink, 0, 6);
+  },
+  heavy_taper: (p, c) => {
+    candle(p, c, 8, 5, 8, P.orange);
+    p.rect(3, 13, 10, 2, P.stone);
+  },
+  ember_jar: (p, c) => {
+    p.rect(4, 2, 8, 2, P.rust).rect(3, 4, 10, 10, P.silver, 0.5).rect(3, 4, 1, 10, P.silver);
+    p.rect(12, 4, 1, 10, P.silver).rect(3, 13, 10, 1, P.silver);
+    p.ellipse(6, 10, 1.6, 1.6, c)
+      .ellipse(10, 9, 1.6, 1.6, c)
+      .ellipse(8, 12, 1.4, 1.2, P.amber)
+      .set(5, 6, WHITE);
+  },
+  feather_wick: (p, c) => {
+    p.line(3, 13, 12, 3, P.stoneLight);
+    for (let i = 0; i < 5; i++) p.line(5 + i * 1.6, 11 - i * 1.8, 8 + i * 1.6, 11 - i * 1.8 + 1, c, 2);
+    p.set(12, 2, P.amber).set(13, 2, P.yellow);
+  },
+  mortar_cup: (p, c) => {
+    p.poly(
+      [
+        [3, 8],
+        [13, 8],
+        [11, 14],
+        [5, 14],
+      ],
+      c,
+    );
+    p.rect(3, 7, 10, 2, mul(c, 1.25)).rect(10, 9, 2, 5, mul(c, 0.7));
+    p.ellipse(9, 3, 2, 2, P.orange).set(9, 3, P.yellow).set(6, 5, P.amber).set(5, 3, P.amber);
+  },
+  halo_ring: (p, c) => {
+    ring(p, c, 8, 8, 6, 1.6);
+    p.ellipse(8, 2, 1.5, 1.5, WHITE).ellipse(13, 11, 1.3, 1.3, P.amber).ellipse(3, 11, 1.3, 1.3, P.amber);
+  },
+  candle_knife: (p, c) => {
+    p.poly(
+      [
+        [9, 1],
+        [12, 4],
+        [7, 11],
+        [5, 9],
+      ],
+      c,
+    );
+    p.line(9, 1, 5, 9, WHITE).rect(3, 10, 5, 2, P.brass).line(3, 13, 5, 11, P.rust, 2);
+    p.set(13, 2, P.yellow);
+  },
+  splinter_wax: (p, c) => {
+    p.ellipse(4, 12, 2.4, 2.4, c);
+    p.line(5, 11, 12, 3, c).line(5, 11, 13, 9, c);
+    p.ellipse(12, 3, 1.6, 1.6, P.amber).ellipse(13, 9, 1.6, 1.6, P.amber).set(4, 12, WHITE);
+  },
+  storm_coil: (p, c) => {
+    spring(p, P.brass, 6, 4, 13);
+    p.line(11, 2, 9, 6, c).line(9, 6, 13, 7, c).line(13, 7, 10, 13, c).set(10, 13, WHITE);
+  },
+  returning_ember: (p, c) => {
+    ring(p, c, 8, 8, 5.5, 1.5);
+    p.hole(12, 12, 3.6, 3.6);
+    p.poly(
+      [
+        [9, 12],
+        [13, 12],
+        [11, 15],
+      ],
+      c,
+    );
+    p.ellipse(8, 8, 1.6, 1.6, P.yellow);
+  },
+  wisp_oil: (p, c) => {
+    bottle(p, P.silver, c);
+    p.rect(11, 6, 4, 8, P.stone, 0.7).set(12, 10, c).set(13, 10, c).set(14, 10, WHITE);
+  },
+  quick_fuse: (p, c) => {
+    p.ellipse(11, 8, 3, 3, c).set(11, 8, P.yellow);
+    p.rect(1, 6, 5, 1, WHITE).rect(2, 8, 6, 1, WHITE).rect(1, 10, 5, 1, WHITE);
+  },
+  tar_brand: (p, c) => {
+    p.line(3, 13, 9, 7, P.rust, 2);
+    p.blob(10, 6, 3.6, 3.4, c, mul(c, 0.6));
+    flame(p, 10, 4, 4, P.ember, P.amber);
+    p.set(6, 14, c).set(13, 10, c);
+  },
+  warning_bell: (p, c) => {
+    bell(p, c, 8, 3, 0.9);
+    p.rect(1, 5, 1, 3, WHITE).rect(14, 5, 1, 3, WHITE).set(2, 10, WHITE).set(13, 10, WHITE);
+  },
+  honeyed_wick: (p, c) => {
+    candle(p, P.wax, 8, 8, 4, P.amber);
+    p.rect(6, 8, 4, 2, c).rect(6, 10, 1, 3, c).rect(9, 10, 1, 2, c).set(7, 9, WHITE);
+  },
+  tidal_charm: (p, c) => {
+    taper(p, 8, 2, 9, 4.4, c, 0, 0.55);
+    p.blob(8, 10, 4.4, 4, c, mul(c, 0.7)).set(6, 9, WHITE).line(8, 0, 8, 2, P.silver);
+  },
+  drip_stone: (p, c) => {
+    p.poly(
+      [
+        [3, 1],
+        [13, 1],
+        [9, 9],
+        [7, 9],
+      ],
+      c,
+    );
+    p.line(13, 1, 9, 9, mul(c, 0.7));
+    p.ellipse(8, 13, 1.4, 1.8, P.waterLight).set(8, 11, P.waterLight).set(7, 13, WHITE);
+  },
+  death_knell: (p, c) => {
+    bell(p, c, 8, 3, 0.9);
+    p.rect(6, 7, 1, 2, INK).rect(9, 7, 1, 2, INK).rect(7, 10, 2, 1, INK);
+  },
+  moth_lamp: (p, c) => {
+    lantern(p, P.rust, P.amber);
+    for (const [x, y] of [
+      [2, 4],
+      [13, 9],
+    ] as const)
+      p.rect(x - 1, y - 1, 1, 3, c)
+        .rect(x + 1, y - 1, 1, 3, c)
+        .set(x, y, P.wax);
+  },
+  kindling_purse: (p, c) => {
+    p.blob(8, 10, 5, 4.4, P.rust, mul(P.rust, 0.7));
+    p.rect(6, 4, 4, 2, P.rust).rect(5, 6, 6, 1, P.wax);
+    cog(p, 8, 10, 1.8, c, 0, 6);
+  },
+  grudge_coal: (p, c) => {
+    p.blob(8, 9, 5, 4.4, P.stoneDark, P.ink);
+    p.line(5, 8, 8, 10, c).line(8, 10, 11, 7, c).set(8, 12, c);
+    p.set(2, 4, c).set(13, 3, c).set(14, 11, P.orange).set(2, 12, P.orange);
+  },
+  proud_flame: (p, c) => {
+    flame(p, 8, 13, 10, P.amber, c);
+    p.rect(4, 13, 8, 2, P.brass).set(3, 3, WHITE).set(13, 5, WHITE);
+  },
+  flare_pouch: (p, c) => {
+    p.rect(3, 8, 10, 6, P.rust).rect(3, 8, 10, 1, P.wax).rect(11, 9, 2, 5, mul(P.rust, 0.7));
+    for (const x of [5, 8, 10]) p.rect(x, 3, 2, 5, c).set(x, 2, P.yellow);
+  },
+  burning_soles: (p, c) => {
+    p.rect(3, 6, 5, 6, P.rust).rect(3, 11, 9, 2, P.rust).rect(3, 13, 9, 1, P.ink);
+    flame(p, 13, 14, 4, c);
+    flame(p, 10, 10, 3, c);
+  },
+  thunder_sheet: (p, c) => {
+    p.poly(
+      [
+        [3, 2],
+        [13, 3],
+        [12, 13],
+        [4, 12],
+      ],
+      c,
+    );
+    p.line(9, 4, 6, 8, P.yellow).line(6, 8, 10, 8, P.yellow).line(10, 8, 7, 12, P.yellow);
+    p.rect(7, 0, 2, 2, P.rust);
+  },
+  tinderbox: (p, c) => {
+    p.rect(3, 7, 10, 7, c).rect(11, 7, 2, 7, mul(c, 0.7)).rect(3, 5, 10, 2, mul(c, 1.25));
+    p.rect(7, 9, 2, 2, P.brass);
+    flame(p, 8, 5, 4, P.amber);
+  },
+  wax_ladle: (p, c) => {
+    p.line(12, 1, 8, 8, P.rust, 2);
+    p.blob(6, 11, 4.4, 3.2, P.slate, mul(P.slate, 0.7));
+    p.ellipse(6, 10, 3, 1.6, c).set(5, 10, WHITE);
+  },
   hollow_relic: (p, c) => {
     p.blob(8, 9, 5.5, 5, P.stoneLight, c);
     p.hole(8, 9, 2.4, 2.6);

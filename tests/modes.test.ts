@@ -28,6 +28,33 @@ describe('Hard mode (§24)', () => {
     expect(alcoveChance(h)).toBeCloseTo(t.modes.hardAlcoveBase);
   });
 
+  it('floor scaling toughens enemies placed in a room, not what a summoner makes or anything with 1 HP', () => {
+    for (const hard of [false, true]) {
+      const w = new World({ seed: 'FODDERHP', data, floor: 6, hard });
+      w.start();
+      const mult = hard ? t.floorScaling.hardHpMult : 1;
+      const drip = data.enemies.get('drip')!.hp;
+      const cluster = w.spawnEnemy('barnacle_cluster', 8.5 * T, 3.5 * T, 0)!;
+      expect(cluster.maxHp).toBeCloseTo(
+        data.enemies.get('barnacle_cluster')!.hp * t.floorScaling.enemyHp[5]! * mult,
+      );
+      expect(w.spawnEnemy('drip', 5.5 * T, 3.5 * T, 0)!.maxHp).toBeCloseTo(
+        drip * t.floorScaling.enemyHp[5]! * mult,
+      );
+      const made = w.spawnMinion(cluster, 'drip')!;
+      expect(made.maxHp).toBeCloseTo(drip * mult);
+      // What a summoned Drip splits into is as weak as it was.
+      const before = new Set(w.enemies.items.filter((e) => e.active).map((e) => e.id));
+      w.dealDamage(made, 999, 0, 0, 0);
+      step(w, 60);
+      const born = w.enemies.items.filter((e) => e.active && !before.has(e.id));
+      expect(born.length).toBeGreaterThan(0);
+      for (const e of born) expect(e.maxHp).toBeCloseTo(e.def.hp * mult);
+      expect(w.spawnEnemy('margin_page', 6.5 * T, 3.5 * T, 0)!.maxHp).toBe(1);
+      expect(w.spawnMinion(cluster, 'margin_page')!.maxHp).toBe(1);
+    }
+  });
+
   it('buys more enemies per room and more champions', () => {
     let normal = 0;
     let hard = 0;

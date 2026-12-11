@@ -6,6 +6,7 @@ import type { HookName } from '../../schema/types';
 import type { World } from '../world';
 import { addFamiliar } from './familiars';
 import type { HookContexts } from './hooks';
+import { shotBlast } from './shots';
 
 type Effect = (w: World, params: Record<string, number>, ctx: HookContexts[HookName]) => void;
 
@@ -67,5 +68,58 @@ export const EFFECTS: Record<string, Effect> = {
   /** Hearth Bell: a cleared room sometimes leaves half a wax heart. */
   waxOnClear(w, params) {
     if (w.dropRng.chance(params['chance']!)) w.spawnPickup('wax_half', w.player.x, w.player.y);
+  },
+  /** Kindling Purse: a kill sometimes drops a gear where the enemy fell. */
+  gearOnKill(w, params, ctx) {
+    const c = ctx as HookContexts['onKill'];
+    if (w.dropRng.chance(params['chance']!)) w.spawnPickup('gear_copper', c.x, c.y);
+  },
+  /** Moth Lamp: a kill sometimes calls a friendly moth (shared cap). */
+  mothOnKill(w, params) {
+    if (!w.combatRng.chance(params['chance']!)) return;
+    if (addFamiliar(w, 'moth')) w.bus.emit('mothSpawned', { x: w.player.x, y: w.player.y });
+  },
+  /** Death Knell: a kill stuns the enemies near it. */
+  knell(w, params, ctx) {
+    const c = ctx as HookContexts['onKill'];
+    const r = params['radiusTiles']! * w.tuning.tileSize;
+    const steps = Math.round(params['seconds']! * w.hz);
+    let any = false;
+    for (const e of w.enemies.items) {
+      if (!e.active || e.dying >= 0 || e.hidden || e.charm > 0 || e === c.enemy) continue;
+      if (Math.hypot(e.x - c.x, e.y - c.y) >= r + e.radius) continue;
+      e.stun = Math.max(e.stun, e.def.boss ? Math.round(steps * w.tuning.status.bossDurationMult) : steps);
+      any = true;
+    }
+    if (any) w.bus.emit('ringWave', { x: c.x, y: c.y, radius: r });
+  },
+  /** Grudge Coal: being hurt throws a blast out from Wick. */
+  hurtBlast(w, params, ctx) {
+    const c = ctx as HookContexts['onPlayerHurt'];
+    if (c.cancel || c.halves <= 0) return;
+    const p = w.player;
+    const r = params['radiusTiles']! * w.tuning.tileSize;
+    w.bus.emit('ringWave', { x: p.x, y: p.y, radius: r });
+    shotBlast(w, null, p.x, p.y, r, params['damage']!, params['knockback']!);
+  },
+  /** Flare Pouch: a cleared room sometimes leaves a flare. */
+  flareOnClear(w, params) {
+    if (w.dropRng.chance(params['chance']!)) w.spawnPickup('flare_single', w.player.x, w.player.y);
+  },
+  /** Burning Soles: while Wick is moving, the ground he crosses burns for a moment. */
+  fireTrail(w, params) {
+    const p = w.player;
+    if (p.state !== 'alive' || w.enemies.inUse === 0) return;
+    if (Math.hypot(p.vx, p.vy) < params['minSpeed']!) return;
+    w.addArea(
+      'embers',
+      p.x,
+      p.y,
+      params['radiusTiles']! * w.tuning.tileSize,
+      Math.round(params['seconds']! * w.hz),
+      params['damage']!,
+      params['tickSteps']!,
+      0,
+    );
   },
 };

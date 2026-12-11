@@ -18,7 +18,7 @@ import type { WeaponKind } from '../../schema/types';
 import { shieldBehavior } from '../ai';
 import { shieldBlocks } from '../ai/archive';
 import { sweptCircleHits } from '../collision';
-import { MASK_SHOT, MASK_SPECTRAL, SHOT_INTERACT } from '../roomLoader';
+import { MASK_SHOT, MASK_SPECTRAL, SHOT_BREAKABLE, SHOT_INTERACT } from '../roomLoader';
 import { shotHitsObstacle } from '../terrain';
 import type { World } from '../world';
 import type { ShotSpec } from './hooks';
@@ -479,6 +479,8 @@ function updateOrbiting(w: World, s: Projectile): void {
   const o = w.tuning.weapons.orbit;
   s.a += TAU / o.steps;
   placeOrbit(w, s);
+  // Circling, it strikes the crates, urns, bells and lanterns it sweeps over, as a blade does.
+  sweepCuts(w, s);
   if (--s.life > 0) return;
   // Launch in the direction Wick is shooting (or facing).
   const p = w.player;
@@ -489,6 +491,7 @@ function updateOrbiting(w: World, s: Projectile): void {
   s.phase = PHASE_B;
   s.age = 0;
   s.hitN = 0;
+  s.tx = 0;
   const range = (w.stats.range + w.loadout.rangeBonus) * w.tuning.tileSize;
   s.maxLife = s.life = Math.max(1, Math.round((range / Math.max(1, sp)) * w.hz));
 }
@@ -507,6 +510,7 @@ function updateBlade(w: World, s: Projectile): void {
     const oldBx = s.bx;
     const oldBy = s.by;
     moveShot(w, s);
+    sweepCuts(w, s);
     const wall = w.room.circleHits(s.x, s.y, Math.max(1, s.radius - 1), MASK_SPECTRAL);
     if (wall) {
       s.bx = oldBx;
@@ -518,6 +522,7 @@ function updateBlade(w: World, s: Projectile): void {
       // Farthest point: explode / puddle here, then come back (hitting each enemy again on the way).
       s.phase = PHASE_B;
       s.hitN = 0;
+      s.tx = 0;
       farthestPoint(w, s);
     }
     return;
@@ -530,10 +535,23 @@ function updateBlade(w: World, s: Projectile): void {
   s.vy = (dy / d) * sp;
   s.x = s.bx = s.x + s.vx / w.hz;
   s.y = s.by = s.y + s.vy / w.hz;
+  sweepCuts(w, s);
   if (d < bt.catchRadius + p.radius) {
     w.bus.emit('bladeCaught', { x: p.x, y: p.y });
     endReturnedBlade(w, s);
   }
+}
+
+/**
+ * A blade flies over rocks and crates alike, but it still strikes what a spark would: a crate takes a hit, an
+ * urn breaks, a barrel goes up, a bell rings, a lantern lights. Once for each tile on the way out, and once
+ * more on the way back (`tx` holds the last tile struck, plus one). A circling orbit shot does the same.
+ */
+function sweepCuts(w: World, s: Projectile): void {
+  const tile = w.room.firstTileHit(s.x, s.y, Math.max(1, s.radius - 1), SHOT_INTERACT);
+  if (tile < 0 || s.tx === tile + 1) return;
+  s.tx = tile + 1;
+  shotHitsObstacle(w, tile);
 }
 
 /** A blade that already turned: its puddle and burst happened at the far point, so only the hook is left. */
@@ -570,8 +588,11 @@ function updateLob(w: World, s: Projectile): void {
     x += (-dy / d) * off;
     y += (dx / d) * off;
   }
-  // It flies over rocks and enemies; only walls stop it (it drops where it hit).
-  if (w.room.circleHits(x, y, w.tuning.weapons.lob.wallProbePx, MASK_SPECTRAL)) {
+  // It flies over rocks, pits and enemies. Walls stop it, and so do crates, urns and barrels, which are as tall
+  // as Wick: it drops where it hit, and its blast breaks them.
+  if (
+    w.room.circleHits(x, y, w.tuning.weapons.lob.wallProbePx, MASK_SPECTRAL | (s.flask ? 0 : SHOT_BREAKABLE))
+  ) {
     s.life = 0;
   } else {
     s.x = s.bx = x;
@@ -615,11 +636,25 @@ function updateLob(w: World, s: Projectile): void {
   lobLand(w, s);
 }
 
+/** A lob's blast strikes the crates, urns, barrels, bells and lanterns it reaches, as a spark's hit would. */
+function blastTiles(w: World, x: number, y: number, radius: number): void {
+  const room = w.room;
+  const T = room.tile;
+  const reach = Math.max(radius, T * 0.75);
+  for (let ty = Math.floor((y - reach) / T); ty <= Math.floor((y + reach) / T); ty++)
+    for (let tx = Math.floor((x - reach) / T); tx <= Math.floor((x + reach) / T); tx++) {
+      if (!room.blocks(tx, ty, SHOT_INTERACT)) continue;
+      if (Math.hypot((tx + 0.5) * T - x, (ty + 0.5) * T - y) > reach + T / 2) continue;
+      shotHitsObstacle(w, ty * room.cols + tx);
+    }
+}
+
 function lobLand(w: World, s: Projectile): void {
   const m = s.mods;
   const lt = w.tuning.weapons.lob;
   const dmg = s.damage * (lt.damageMult + (m.explode?.mult ?? 0));
   const first = shotBlast(w, s, s.x, s.y, s.blast, dmg, w.tuning.shotFx.explodeKnockback, true);
+  blastTiles(w, s.x, s.y, s.blast);
   if (m.split && s.depth < w.tuning.shotFx.maxSplitDepth) splitShot(w, s, s.x, s.y, 0, true);
   if (m.puddle) dropPuddle(w, s, s.x, s.y);
   if (m.chain && first) chainFrom(w, s, first);

@@ -26,6 +26,7 @@ import {
   OMEN_IDS,
   PICKUP_KINDS,
   SHOT_BEHAVIOR_KINDS,
+  STAT_CONDITIONS,
   STATUS_KINDS,
   TELL_KINDS,
   HAZARD_KINDS,
@@ -1276,6 +1277,14 @@ export const EFFECT_PARAMS: Record<string, readonly string[]> = {
   dash: ['tiles', 'steps'],
   jar: ['perGear'],
   ferry: [],
+  heal: ['halves'],
+  freeFlare: [],
+  gearOnKill: ['chance'],
+  mothOnKill: ['chance'],
+  knell: ['radiusTiles', 'seconds'],
+  hurtBlast: ['radiusTiles', 'damage', 'knockback'],
+  flareOnClear: ['chance'],
+  fireTrail: ['radiusTiles', 'seconds', 'damage', 'tickSteps', 'minSpeed'],
 };
 
 function checkParams(c: Checker, v: unknown, path: string, effect: unknown): void {
@@ -1368,8 +1377,8 @@ function checkItemSynergyFields(c: Checker, it: Obj, p: string): void {
       const wp = `${p}.statsWhen[${j}]`;
       const wo = c.obj(w, wp);
       if (!wo) return;
-      c.str(wo, 'when', wp, ['lowHealth']);
-      c.int(wo, 'halves', wp, 1, 48);
+      c.str(wo, 'when', wp, STAT_CONDITIONS);
+      c.int(wo, 'halves', wp, 1, 48, wo['when'] !== 'lowHealth');
       checkStatMods(c, wo['stats'], `${wp}.stats`);
     });
   }
@@ -1408,6 +1417,12 @@ export const HOOK_EFFECTS = [
   'roomShield',
   'blockHit',
   'waxOnClear',
+  'gearOnKill',
+  'mothOnKill',
+  'knell',
+  'hurtBlast',
+  'flareOnClear',
+  'fireTrail',
 ] as const;
 
 export function validateTransformations(data: unknown, itemSets: Set<string>): string[] {

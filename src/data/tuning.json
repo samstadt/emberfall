@@ -12,16 +12,16 @@
       "speed": 0.4,
       "fireRate": 0.8,
       "damage": 0.5,
-      "range": 2.0,
+      "range": 2,
       "shotSpeed": 0.5,
       "luck": -5
     },
     "max": {
-      "speed": 2.0,
+      "speed": 2,
       "fireRate": 10,
       "damage": 1000000,
       "range": 16,
-      "shotSpeed": 2.0,
+      "shotSpeed": 2,
       "luck": 10
     }
   },
@@ -194,8 +194,8 @@
     "bigRoomTries": 40
   },
   "floorScaling": {
-    "enemyHp": [1.0, 1.1, 1.25, 1.4, 1.6, 1.8, 2.0, 2.3],
-    "roomBudget": [1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7],
+    "enemyHp": [1.3, 1.6, 2, 2.5, 3.1, 3.7, 4.3, 4.9],
+    "roomBudget": [1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7],
     "championChance": [0, 0.03, 0.05, 0.07, 0.09, 0.11, 0.13, 0.15],
     "hardHpMult": 1.2,
     "hardBudgetMult": 1.15,
@@ -480,7 +480,7 @@
   },
   "specialRooms": {
     "challengeWaves": [0, 2, 2, 2, 3, 3, 3, 0, 0],
-    "challengeWaveBudgetMult": 1.0,
+    "challengeWaveBudgetMult": 1,
     "challengeWaveDifficulty": 3,
     "challengeWaveDelaySteps": 45,
     "sacrificeLowUntil": 2,

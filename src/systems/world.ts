@@ -311,6 +311,8 @@ export class World implements AiWorld {
   shotSizeMult = 1;
   /** Votive Glass: 1 while this room's first hit is still to be blocked. */
   roomShield = 0;
+  /** 1 once Wick has been hurt in the room he's in (Proud Flame). */
+  roomHurt = 0;
 
   /** Steps since the world was created (including hit-stop). */
   step = 0;
@@ -907,8 +909,8 @@ export class World implements AiWorld {
     shotBlast(this, null, p.x, p.y, r, this.stats.damage * fx.belltollerDamageMult, fx.belltollerKnockback);
   }
 
-  /** Drops a flare (Fuse Chain: several, along a line in front of Wick). */
-  private dropFlare(): void {
+  /** Drops a flare (Fuse Chain: several, along a line in front of Wick). The caller has paid for it. */
+  dropFlare(): void {
     const p = this.player;
     let chain = 1;
     let spacing = 0;
@@ -951,8 +953,9 @@ export class World implements AiWorld {
     e.vx = e.vy = e.kbx = e.kby = 0;
     e.kbSteps = 0;
     e.radius = def.radius;
-    // Bosses keep their listed HP (a Trial may ease it); floor scaling is for ordinary enemies.
-    e.maxHp = e.hp = def.boss ? def.hp * (this.trial?.bossHp ?? 1) : def.hp * this.enemyHpScale;
+    // Bosses keep their listed HP (a Trial may ease it); floor scaling is for ordinary enemies. Anything listed
+    // with 1 HP is meant to fall to one hit (the Margin Wraith's decoys), so it is never scaled.
+    e.maxHp = e.hp = this.hpFor(def, false);
     e.flash = 0;
     e.freeze = e.freezeTotal = freeze;
     e.z = 0;
@@ -967,6 +970,7 @@ export class World implements AiWorld {
     e.aimY = 1;
     e.hidden = false;
     e.owner = 0;
+    e.fodder = false;
     e.behaviors = def.behaviors;
     e.phase = 0;
     e.champion = '';
@@ -1156,6 +1160,7 @@ export class World implements AiWorld {
         if (m.active && m !== e && m.owner === e.id && m.dying < 0) this.finishDeath(m, false);
     }
     const split = allowSplit ? splitBehavior(e) : null;
+    const fodder = e.fodder;
     const x = e.x;
     const y = e.y;
     const r = e.radius;
@@ -1172,6 +1177,7 @@ export class World implements AiWorld {
           this.tuning.combat.splitSpawnFreezeSteps,
         );
         if (c) {
+          if (fodder) this.makeFodder(c);
           this.room.resolveCircle(c, c.radius, enemyMask(c.def));
           c.kbx = Math.cos(a) * 60;
           c.kby = Math.sin(a) * 60;
@@ -1386,8 +1392,27 @@ export class World implements AiWorld {
     const r = e.radius + 6;
     const at = this.freeSpotNear(e.x + Math.cos(a) * r, e.y + Math.sin(a) * r, e);
     const m = this.spawnEnemy(defId, at.x, at.y, this.tuning.combat.splitSpawnFreezeSteps);
-    if (m) m.owner = e.id;
+    if (m) {
+      m.owner = e.id;
+      this.makeFodder(m);
+    }
     return m;
+  }
+
+  /**
+   * What a summoner makes keeps its listed HP (Hard's extra still counts): floor scaling toughens the summoner,
+   * not its brood, or two Barnacle Clusters on a late floor would make Drips faster than a weak Wick can clear them.
+   */
+  private makeFodder(m: Enemy): void {
+    m.fodder = true;
+    m.maxHp = m.hp = this.hpFor(m.def, true);
+  }
+
+  private hpFor(def: EnemyDef, fodder: boolean): number {
+    if (def.boss) return def.hp * (this.trial?.bossHp ?? 1);
+    if (def.hp <= 1) return def.hp;
+    if (fodder) return def.hp * (this.hard ? this.tuning.floorScaling.hardHpMult : 1);
+    return def.hp * this.enemyHpScale;
   }
 
   // ---------------------------------------------------------------- shots
@@ -1691,6 +1716,10 @@ export class World implements AiWorld {
     // Soot: every hurt leaves a flare behind.
     if (this.rules.has('flareWhenHurt')) this.inventory.add('flares', 1);
     this.floorHits++;
+    if (!this.roomHurt) {
+      this.roomHurt = 1;
+      if (this.inventory.items.some((i) => i.statsWhen?.length)) this.recalcStats();
+    }
     if (this.roomIndex === this.layout.bossIndex && !this.roomState.cleared) this.bossHit = true;
     for (const loss of losses) this.heartBurst(loss);
     if (p.health.isDead) this.killPlayer(source);
@@ -1863,8 +1892,9 @@ export class World implements AiWorld {
     this.roomFlight = false;
     this.timeStop = 0;
     this.mapForgotten.delete(index);
-    if (this.tempStats.length) {
+    if (this.tempStats.length || this.roomHurt) {
       this.tempStats.length = 0;
+      this.roomHurt = 0;
       this.recalcStats();
     }
 
@@ -3108,7 +3138,7 @@ export class World implements AiWorld {
     const halves = this.player.health.totalHalves;
     for (const it of this.inventory.items)
       for (const c of it.statsWhen ?? [])
-        if (c.when === 'lowHealth' && halves <= c.halves) sources.push(c.stats);
+        if (c.when === 'lowHealth' ? halves <= (c.halves ?? 0) : !this.roomHurt) sources.push(c.stats);
     for (const t of this.transformations) sources.push(t.stats);
     sources.push(...this.tempStats);
     ({ stats: this.stats, breakdown: this.statBreakdown } = computeStats(
@@ -3509,6 +3539,7 @@ export class World implements AiWorld {
     'floorRevealed',
     'shotSizeMult',
     'roomShield',
+    'roomHurt',
     'step',
     'runSteps',
     'hitStop',

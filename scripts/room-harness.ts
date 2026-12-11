@@ -223,8 +223,13 @@ export function clearRoom(w: World, index: number, maxSteps: number): RoomRun {
           distanceField(w, ptx, pty, fromWick, avoid);
           let spot = -1;
           let spotCost = Infinity;
+          // No farther than the shots reach: a short Range, or shots that turn back halfway (boomerang).
+          const lo = w.loadout;
+          const reach =
+            (w.stats.range + lo.rangeBonus) * (lo.mods.boomerang ? w.tuning.shotFx.boomerangTurnFraction : 1);
+          const maxK = lo.weapon === 'lob' ? 6 : Math.max(1, Math.min(6, Math.floor(reach - 0.5)));
           for (const [ox, oy] of DIRS) {
-            for (let k = 1; k <= 6; k++) {
+            for (let k = 1; k <= maxK; k++) {
               const tx = etx + ox * k;
               const ty = ety + oy * k;
               if (blocked(w, tx, ty, MASK_SHOT & ~SHOT_BREAKABLE)) break;
