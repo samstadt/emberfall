@@ -18,7 +18,8 @@
     "room-check": "vitest run --config vitest.roomcheck.config.ts",
     "full-run": "vitest run --config vitest.fullrun.config.ts",
     "balance": "vitest run --config vitest.balance.config.ts",
-    "perf": "vitest run --config vitest.perf.config.ts"
+    "perf": "vitest run --config vitest.perf.config.ts",
+    "mac-app": "npm run build && vitest run --config vitest.macapp.config.ts"
   },
   "dependencies": {
     "phaser": "^3.90.0"

@@ -20,8 +20,12 @@ export const ATLAS_COUNT_KEY = 'atlasFrames';
 
 const textureKey = (name: string): string => `atlas_${name}`;
 
-/** Queues the manifest in a scene's preload. A missing manifest just means no atlases. */
+/**
+ * Queues the manifest in a scene's preload. A missing manifest just means no atlases. A page opened from a file
+ * (the Mac app, `npm run mac-app`) can't read other files, so it doesn't try: it uses the drawn art.
+ */
 export function queueManifest(scene: Phaser.Scene): void {
+  if (typeof location !== 'undefined' && location.protocol === 'file:') return;
   scene.load.json(MANIFEST_KEY, ATLAS_MANIFEST);
 }
 
