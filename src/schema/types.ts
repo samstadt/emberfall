@@ -833,6 +833,7 @@ export const HOOK_NAMES = [
   'onShotHit',
   'onShotExpire',
   'onPlayerHurt',
+  'onPlayerDamaged',
   'onPlayerHeal',
   'onKill',
   'onRoomEnter',
@@ -841,6 +842,7 @@ export const HOOK_NAMES = [
   'onPickup',
   'onActiveUse',
   'onTick',
+  'onStep',
 ] as const;
 export type HookName = (typeof HOOK_NAMES)[number];
 

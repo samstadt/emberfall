@@ -29,7 +29,7 @@ export const EFFECTS: Record<string, Effect> = {
       p.y,
       params['radiusTiles']! * w.tuning.tileSize,
       Math.round(params['seconds']! * w.hz),
-      params['damage']!,
+      params['damage']! * w.fixedDamageScale,
       params['tickSteps']!,
       0,
     );
@@ -94,30 +94,36 @@ export const EFFECTS: Record<string, Effect> = {
     if (any) w.bus.emit('ringWave', { x: c.x, y: c.y, radius: r });
   },
   /** Grudge Coal: being hurt throws a blast out from Wick. */
-  hurtBlast(w, params, ctx) {
-    const c = ctx as HookContexts['onPlayerHurt'];
-    if (c.cancel || c.halves <= 0) return;
+  hurtBlast(w, params) {
     const p = w.player;
     const r = params['radiusTiles']! * w.tuning.tileSize;
     w.bus.emit('ringWave', { x: p.x, y: p.y, radius: r });
-    shotBlast(w, null, p.x, p.y, r, params['damage']!, params['knockback']!);
+    shotBlast(w, null, p.x, p.y, r, params['damage']! * w.fixedDamageScale, params['knockback']!);
   },
   /** Flare Pouch: a cleared room sometimes leaves a flare. */
   flareOnClear(w, params) {
     if (w.dropRng.chance(params['chance']!)) w.spawnPickup('flare_single', w.player.x, w.player.y);
   },
-  /** Burning Soles: while Wick is moving, the ground he crosses burns for a moment. */
+  /**
+   * Burning Soles: while Wick is moving, the ground he crosses burns for a moment. A patch goes down each time he
+   * has moved `spacingTiles` from the last one, so the trail is unbroken however fast he runs, and patches only
+   * just overlap (an enemy standing on the trail is in one or two of them).
+   */
   fireTrail(w, params) {
     const p = w.player;
     if (p.state !== 'alive' || w.enemies.inUse === 0) return;
     if (Math.hypot(p.vx, p.vy) < params['minSpeed']!) return;
+    const T = w.tuning.tileSize;
+    if (Math.hypot(p.x - w.soleX, p.y - w.soleY) < params['spacingTiles']! * T) return;
+    w.soleX = p.x;
+    w.soleY = p.y;
     w.addArea(
       'embers',
       p.x,
       p.y,
-      params['radiusTiles']! * w.tuning.tileSize,
+      params['radiusTiles']! * T,
       Math.round(params['seconds']! * w.hz),
-      params['damage']!,
+      params['damage']! * w.fixedDamageScale,
       params['tickSteps']!,
       0,
     );

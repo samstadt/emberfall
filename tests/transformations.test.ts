@@ -113,7 +113,8 @@ describe('familiars (§12)', () => {
     const e = dummy(w, r, 0);
     step(w, 2 * w.hz);
     expect(damageTaken(e)).toBeGreaterThan(0);
-    expect(damageTaken(e) % w.tuning.familiars.cog.damage).toBe(0);
+    const hits = damageTaken(e) / (w.tuning.familiars.cog.damage * w.fixedDamageScale);
+    expect(hits).toBeCloseTo(Math.round(hits));
   });
 
   it('Moth Swarm: a moth per room cleared; moths chase enemies', () => {

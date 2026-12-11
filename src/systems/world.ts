@@ -313,6 +313,9 @@ export class World implements AiWorld {
   roomShield = 0;
   /** 1 once Wick has been hurt in the room he's in (Proud Flame). */
   roomHurt = 0;
+  /** Burning Soles: where its last patch of fire went down (NaN: none yet in this room). */
+  soleX = NaN;
+  soleY = NaN;
 
   /** Steps since the world was created (including hit-stop). */
   step = 0;
@@ -564,6 +567,7 @@ export class World implements AiWorld {
     tickActive(this);
     if (this.timeStop > 0) this.timeStop--;
     if (this.runSteps % this.tuning.hooks.tickSteps === 0) this.hooks.run('onTick', { step: this.runSteps });
+    if (this.hooks.has('onStep')) this.hooks.run('onStep', { step: this.runSteps });
     // Stats that depend on health (Melting Point).
     const halves = this.player.health.totalHalves;
     if (halves !== this.lastHalves) {
@@ -907,6 +911,26 @@ export class World implements AiWorld {
     const r = fx.belltollerRingRadiusTiles * this.tuning.tileSize;
     this.bus.emit('ringWave', { x: p.x, y: p.y, radius: r });
     shotBlast(this, null, p.x, p.y, r, this.stats.damage * fx.belltollerDamageMult, fx.belltollerKnockback);
+  }
+
+  /**
+   * Healing from an item (Wax Ladle): wax is mended as a wax pickup mends it (Tallow's double, onPlayerHeal
+   * handlers). Spark, Soot and Ghostlight have no wax, so they gain a heart of their own kind instead, as an
+   * ember pickup would give them. Returns the halves gained.
+   */
+  mend(halves: number): number {
+    const h = this.player.health;
+    let gained: number;
+    if (h.noWax)
+      gained = h.addEmber(this.rules.has('emberHalf') ? Math.max(1, Math.floor(halves / 2)) : halves);
+    else {
+      const ctx = this.hooks.run('onPlayerHeal', {
+        halves: halves * (this.rules.has('waxHealsDouble') ? 2 : 1),
+      });
+      gained = h.heal(ctx.halves);
+    }
+    if (gained > 0) this.bus.emit('playerHealed', { hpHalves: h.totalHalves });
+    return gained;
   }
 
   /** Drops a flare (Fuse Chain: several, along a line in front of Wick). The caller has paid for it. */
@@ -1451,7 +1475,13 @@ export class World implements AiWorld {
         if (!e.active || e === c || e.charm > 0 || e.dying >= 0) continue;
         if (!circlesOverlap(c.x, c.y, c.radius, e.x, e.y, e.radius)) continue;
         c.charmHitCd = this.tuning.status.charm.contactCooldownSteps;
-        this.dealDamage(e, this.tuning.status.charm.contactDamage, e.x - c.x, e.y - c.y, 0);
+        this.dealDamage(
+          e,
+          this.tuning.status.charm.contactDamage * this.fixedDamageScale,
+          e.x - c.x,
+          e.y - c.y,
+          0,
+        );
         break;
       }
     }
@@ -1721,6 +1751,8 @@ export class World implements AiWorld {
       if (this.inventory.items.some((i) => i.statsWhen?.length)) this.recalcStats();
     }
     if (this.roomIndex === this.layout.bossIndex && !this.roomState.cleared) this.bossHit = true;
+    // Only now that the hit has landed: Grudge Coal, Sooty Lungs and Cinder Tithe answer it.
+    this.hooks.run('onPlayerDamaged', { halves, source });
     for (const loss of losses) this.heartBurst(loss);
     if (p.health.isDead) this.killPlayer(source);
     return true;
@@ -1731,6 +1763,15 @@ export class World implements AiWorld {
   /** Hard mode: 10% fewer pickups from kills and room clears (§24). */
   get pickupMult(): number {
     return this.hard ? this.tuning.modes.hardPickupMult : 1;
+  }
+
+  /**
+   * Damage that doesn't come from Wick's own shots (flares, familiars, fire, blasts, item effects) is a set number.
+   * It grows by floor so it keeps up with enemy health as it did before the health retune (floorScaling.fixedDamage).
+   */
+  get fixedDamageScale(): number {
+    const list = this.tuning.floorScaling.fixedDamage;
+    return list[Math.min(this.floor, list.length) - 1] ?? 1;
   }
 
   get enemyHpScale(): number {
@@ -1895,6 +1936,7 @@ export class World implements AiWorld {
     this.roomFlight = false;
     this.timeStop = 0;
     this.mapForgotten.delete(index);
+    this.soleX = this.soleY = NaN;
     if (this.tempStats.length || this.roomHurt) {
       this.tempStats.length = 0;
       this.roomHurt = 0;
@@ -3177,7 +3219,7 @@ export class World implements AiWorld {
       // Charmed enemies are on Wick's side for now, as with every other friendly source.
       for (const e of this.enemies.items)
         if (e.active && e.dying < 0 && !e.hidden && e.charm <= 0)
-          this.blastEnemy(e, th.sootBurstDamage, p.x, p.y, 0);
+          this.blastEnemy(e, th.sootBurstDamage * this.fixedDamageScale, p.x, p.y, 0);
     }
   }
 
@@ -3233,7 +3275,8 @@ export class World implements AiWorld {
     if (hurtsEnemies)
       for (const e of this.enemies.items) {
         if (!e.active || e.dying >= 0 || e.hidden) continue;
-        if (Math.hypot(e.x - x, e.y - y) < R + e.radius) this.blastEnemy(e, tf.damage, x, y, tf.knockback);
+        if (Math.hypot(e.x - x, e.y - y) < R + e.radius)
+          this.blastEnemy(e, tf.damage * this.fixedDamageScale, x, y, tf.knockback);
       }
     if (p.state === 'alive' && Math.hypot(p.x - x, p.y - y) < R + p.radius)
       this.hurtPlayer(tf.selfDamageHalves, 'Flare', x, y);
@@ -3245,7 +3288,7 @@ export class World implements AiWorld {
         y,
         ff.radiusTiles * T,
         Math.round(ff.seconds * this.hz),
-        ff.damage,
+        ff.damage * this.fixedDamageScale,
         ff.tickSteps,
         0,
       );

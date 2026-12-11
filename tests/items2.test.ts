@@ -6,8 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { emptyFrame } from '../src/core/input';
 import { RAW_DATA, validateAll } from '../src/schema';
 import { useActive } from '../src/systems/combat/actives';
-import { TILE_FLOOR, TILE_URN } from '../src/systems/roomLoader';
-import type { World } from '../src/systems/world';
+import { TILE_CRATE, TILE_FLOOR, TILE_URN } from '../src/systems/roomLoader';
+import { World } from '../src/systems/world';
 import { arena, damageTaken, data, dummy, RIGHT, shoot, step } from './combatKit';
 
 const NEW = [
@@ -152,7 +152,7 @@ describe('the second set of items', () => {
     const far = dummy(w, 100, 0);
     w.god = false;
     w.hurtPlayer(1, 'Test', 0, 0);
-    expect(damageTaken(near)).toBe(30);
+    expect(damageTaken(near)).toBeCloseTo(30 * w.fixedDamageScale);
     expect(damageTaken(far)).toBe(0);
   });
 
@@ -229,8 +229,105 @@ describe('the second set of items', () => {
     const b = dummy(w, -90, 30);
     expect(useActive(w)).toBe(true);
     for (const e of [a, b]) {
-      expect(damageTaken(e)).toBe(25);
+      expect(damageTaken(e)).toBeCloseTo(25 * w.fixedDamageScale);
       expect(e.stun).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('fixes from the review of the new items', () => {
+  it('set damage grows by floor with enemy health: a flare does more on floor 8 than on floor 1', () => {
+    const t = data.tuning;
+    const one = new World({ seed: 'FIXEDDMG', data, floor: 1 });
+    const eight = new World({ seed: 'FIXEDDMG', data, floor: 8 });
+    expect(one.fixedDamageScale).toBe(t.floorScaling.fixedDamage[0]);
+    expect(eight.fixedDamageScale).toBe(t.floorScaling.fixedDamage[7]);
+    // Against enemy health, set damage is worth what it was before the retune (old scaling 1.0 to 2.3).
+    const old = [1, 1.1, 1.25, 1.4, 1.6, 1.8, 2, 2.3];
+    t.floorScaling.fixedDamage.forEach((f, i) => {
+      const now = f / t.floorScaling.enemyHp[i]!;
+      expect(Math.abs(now - 1 / old[i]!) / (1 / old[i]!)).toBeLessThan(0.1);
+    });
+    const w = arena();
+    const e = dummy(w, 20, 0, 1000);
+    w.explode(e.x, e.y);
+    expect(damageTaken(e)).toBeCloseTo(t.flares.damage * w.fixedDamageScale);
+  });
+
+  it('Burning Soles leaves an unbroken trail, however fast Wick runs', () => {
+    const w = arena(['burning_soles']);
+    dummy(w, 0, 80);
+    const T = w.room.tile;
+    w.player.x = w.player.px = 2.5 * T;
+    step(w, 60, { ...emptyFrame(), moveX: 1 });
+    const patches = w.areas.filter((a) => a.kind === 'embers').sort((a, b) => a.x - b.x);
+    expect(patches.length).toBeGreaterThan(3);
+    for (let i = 1; i < patches.length; i++)
+      expect(patches[i]!.x - patches[i - 1]!.x).toBeLessThanOrEqual(2 * patches[i]!.radius);
+  });
+
+  it('Grudge Coal, Sooty Lungs and Cinder Tithe answer only hits that land', () => {
+    const w = arena(['grudge_coal', 'cinder_tithe', 'sooty_lungs', 'votive_glass']);
+    w.god = false;
+    w.inventory.add('gears', 10);
+    const e = dummy(w, 20, 0, 1000);
+    w.roomShield = 1;
+    expect(w.hurtPlayer(1, 'Test', 0, 0)).toBe(false);
+    expect(damageTaken(e)).toBe(0);
+    expect(w.inventory.gears).toBe(10);
+    expect(w.areas.some((a) => a.kind === 'soot')).toBe(false);
+    w.player.invuln = 0;
+    expect(w.hurtPlayer(1, 'Test', 0, 0)).toBe(true);
+    expect(damageTaken(e)).toBeGreaterThan(0);
+    expect(w.inventory.gears).toBe(7);
+    expect(w.areas.some((a) => a.kind === 'soot')).toBe(true);
+  });
+
+  it('Wax Ladle heals like wax (Tallow double); flames without wax get their own kind of heart', () => {
+    const gained = (character: string): number => {
+      const x = new World({ seed: 'LADLE', data, character, testRoom: 'special_empty' });
+      x.start();
+      x.debugGive('wax_ladle');
+      x.player.invuln = 0;
+      x.hurtPlayer(1, 'Test', 0, 0);
+      const before = x.player.health.totalHalves;
+      x.inventory.active!.charge = x.inventory.active!.item.active!.max;
+      expect(useActive(x)).toBe(true);
+      return x.player.health.totalHalves - before;
+    };
+    expect(gained('wick')).toBe(1);
+    expect(gained('tallow')).toBe(1);
+    expect(gained('spark')).toBe(2);
+    expect(gained('soot')).toBe(2);
+    expect(gained('ghostlight')).toBe(1);
+  });
+
+  it('Wax Ladle mends 2 halves for Wick and 4 for Tallow when that much is missing', () => {
+    for (const [character, want] of [
+      ['wick', 2],
+      ['tallow', 4],
+    ] as const) {
+      const x = new World({ seed: 'LADLE', data, character, testRoom: 'special_empty' });
+      x.start();
+      x.debugGive('wax_ladle');
+      x.player.health.damage(5);
+      const before = x.player.health.totalHalves;
+      x.inventory.active!.charge = x.inventory.active!.item.active!.max;
+      useActive(x);
+      expect(x.player.health.totalHalves - before).toBe(want);
+    }
+  });
+
+  it('with Wisp Oil, a lobbed shot sails over a crate to the enemy behind it', () => {
+    for (const items of [['mortar_cup'], ['mortar_cup', 'wisp_oil']]) {
+      const w = arena(items);
+      const T = w.room.tile;
+      const crate = Math.floor(w.player.y / T) * w.room.cols + Math.floor(w.player.x / T) + 2;
+      w.room.tiles[crate] = TILE_CRATE;
+      const e = dummy(w, 4 * T, 0);
+      shoot(w, RIGHT, 40);
+      if (items.length === 1) expect(damageTaken(e)).toBe(0);
+      else expect(damageTaken(e)).toBeGreaterThan(0);
     }
   });
 });

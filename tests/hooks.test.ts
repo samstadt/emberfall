@@ -58,8 +58,8 @@ describe('hooks (§11)', () => {
     expect(h.errors.length).toBe(1);
   });
 
-  it('has all 13 hooks', () => {
-    expect(HOOK_NAMES.length).toBe(13);
+  it('has all 15 hooks', () => {
+    expect(HOOK_NAMES.length).toBe(15);
   });
 
   it('the World calls every hook at its moment', () => {

@@ -32,7 +32,10 @@ export interface HookContexts {
    */
   onShotHit: { shot: Projectile | null; enemy: Enemy; damage: number };
   onShotExpire: { shot: Projectile; wall: boolean };
+  /** Before a hit lands: handlers may lower it or cancel it (a shield). Nothing has happened yet. */
   onPlayerHurt: { halves: number; source: string; cancel: boolean };
+  /** After a hit has landed (it was not blocked): for things that answer being hurt. */
+  onPlayerDamaged: { halves: number; source: string };
   onPlayerHeal: { halves: number };
   onKill: { enemy: Enemy; x: number; y: number };
   onRoomEnter: { index: number; first: boolean };
@@ -40,7 +43,10 @@ export interface HookContexts {
   onFloorStart: { floor: number };
   onPickup: { defId: string; kind: string; x: number; y: number };
   onActiveUse: { itemId: string };
+  /** Every `tuning.hooks.tickSteps` steps. */
   onTick: { step: number };
+  /** Every step: only for effects that must follow Wick closely (Burning Soles). */
+  onStep: { step: number };
 }
 
 export type HookHandler<K extends HookName> = (ctx: HookContexts[K]) => void;

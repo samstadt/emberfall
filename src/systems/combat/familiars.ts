@@ -74,7 +74,7 @@ export function updateFamiliars(w: World): void {
           w.shots.release(s);
         }
       }
-      touchEnemies(w, f, tf.cog.size, tf.cog.damage, tf.cog.hitCooldownSteps);
+      touchEnemies(w, f, tf.cog.size, tf.cog.damage * w.fixedDamageScale, tf.cog.hitCooldownSteps);
     } else if (f.kind === 'moth') {
       let e = findEnemy(w, f.target);
       if (!e || e.charm > 0) {
@@ -106,7 +106,7 @@ export function updateFamiliars(w: World): void {
         f.x += (dx / d) * sp;
         f.y += (dy / d) * sp;
       }
-      touchEnemies(w, f, tf.moth.size, tf.moth.damage, tf.moth.hitCooldownSteps);
+      touchEnemies(w, f, tf.moth.size, tf.moth.damage * w.fixedDamageScale, tf.moth.hitCooldownSteps);
     } else {
       // Ghost: trails behind Wick and fires where he's shooting.
       const dir = p.facing;
@@ -119,7 +119,15 @@ export function updateFamiliars(w: World): void {
         f.timer = tf.ghost.fireSteps;
         const a = Math.atan2(DIR_Y[p.shooting] ?? 0, DIR_X[p.shooting] ?? 0);
         const speed = w.tuning.shots.baseSpeed * w.stats.shotSpeed;
-        const s = spawnPlainShot(w, f.x, f.y, a, speed, tf.ghost.damage, w.stats.range * T);
+        const s = spawnPlainShot(
+          w,
+          f.x,
+          f.y,
+          a,
+          speed,
+          tf.ghost.damage * w.fixedDamageScale,
+          w.stats.range * T,
+        );
         if (s)
           w.bus.emit('shotFired', { x: f.x, y: f.y, dirX: Math.cos(a), dirY: Math.sin(a), owner: 'player' });
       }

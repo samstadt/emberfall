@@ -156,7 +156,7 @@ const EFFECTS: Record<ActiveEffect, ActiveFn> = {
       // Charmed enemies are on Wick's side for now.
       if (!e.active || e.dying >= 0 || e.hidden || e.charm > 0) continue;
       e.stun = Math.max(e.stun, e.def.boss ? Math.round(steps * w.tuning.status.bossDurationMult) : steps);
-      w.dealDamage(e, p['damage']!, 0, 0, 0);
+      w.dealDamage(e, p['damage']! * w.fixedDamageScale, 0, 0, 0);
     }
     w.bus.emit('bellRung', { x: w.player.x, y: w.player.y });
     return true;
@@ -174,7 +174,7 @@ const EFFECTS: Record<ActiveEffect, ActiveFn> = {
     const th = p['threshold']!;
     for (const e of w.enemies.items) {
       if (!e.active || e.dying >= 0 || e.hidden || e.charm > 0) continue;
-      if (e.def.boss) w.dealDamage(e, p['bossDamage']!, 0, 0, 0);
+      if (e.def.boss) w.dealDamage(e, p['bossDamage']! * w.fixedDamageScale, 0, 0, 0);
       else if (e.hp <= e.maxHp * th) w.dealDamage(e, e.hp, 0, 0, 0);
     }
     w.bus.emit('snuffed', { x: w.player.x, y: w.player.y });
@@ -254,12 +254,9 @@ const EFFECTS: Record<ActiveEffect, ActiveFn> = {
     w.bus.emit('teleported', { from, to: best });
     return true;
   },
-  /** Wax Ladle: mends wax hearts. */
+  /** Wax Ladle: mends wax hearts as a wax pickup would; flames without wax get their own kind of heart. */
   heal(w, p) {
-    const h = w.player.health;
-    if (h.heal(p['halves']!) <= 0) return 'nothing to mend';
-    w.bus.emit('playerHealed', { hpHalves: h.totalHalves });
-    return true;
+    return w.mend(p['halves']!) > 0 ? true : 'nothing to mend';
   },
   /** Tinderbox: a flare at Wick's feet that costs nothing. */
   freeFlare(w) {

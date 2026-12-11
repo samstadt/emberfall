@@ -91,7 +91,7 @@ describe('active items (§11–§12)', () => {
     const w = arena(['bell_of_waking']);
     const e = dummy(w, 40, 0, 50, 'drip');
     use(w);
-    expect(damageTaken(e)).toBe(10);
+    expect(damageTaken(e)).toBeCloseTo(10 * w.fixedDamageScale);
     const x = e.x;
     step(w, 100);
     expect(e.x).toBeCloseTo(x);
@@ -109,7 +109,7 @@ describe('active items (§11–§12)', () => {
     use(w);
     expect(weak.active).toBe(false);
     expect(strong.hp).toBe(100);
-    expect(damageTaken(boss)).toBe(40);
+    expect(damageTaken(boss)).toBeCloseTo(40 * w.fixedDamageScale);
   });
 
   it('Gear Reroller: every pedestal gets a new item from its pool', () => {

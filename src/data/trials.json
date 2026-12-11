@@ -65,7 +65,7 @@
     "items": ["fuse_chain"],
     "flares": 99,
     "itemSet": null,
-    "bossHp": 0.35,
+    "bossHp": 0.7,
     "rules": ["noShooting"]
   }
 ]

@@ -132,7 +132,7 @@ describe('Trials (§24)', () => {
     expect(w.player.facing).toBe(RIGHT);
   });
 
-  it('Flare Runner: bosses have less health (a flare never does more); nothing else changes', () => {
+  it('Flare Runner: bosses have less health (only flares can hurt them); nothing else changes', () => {
     const mult = data.trials.get('flare_runner')!.bossHp!;
     expect(mult).toBeLessThan(1);
     const hp = (w: World, id: string): number => {

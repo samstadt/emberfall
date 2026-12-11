@@ -704,7 +704,7 @@
     },
     "hooks": [
       {
-        "on": "onPlayerHurt",
+        "on": "onPlayerDamaged",
         "effect": "sootCloud",
         "params": {
           "radiusTiles": 2,
@@ -1417,7 +1417,7 @@
     },
     "hooks": [
       {
-        "on": "onPlayerHurt",
+        "on": "onPlayerDamaged",
         "effect": "loseGears",
         "params": {
           "amount": 3
@@ -2551,7 +2551,7 @@
     },
     "hooks": [
       {
-        "on": "onPlayerHurt",
+        "on": "onPlayerDamaged",
         "effect": "hurtBlast",
         "params": {
           "radiusTiles": 2.5,
@@ -2654,14 +2654,15 @@
     },
     "hooks": [
       {
-        "on": "onTick",
+        "on": "onStep",
         "effect": "fireTrail",
         "params": {
           "radiusTiles": 0.6,
           "seconds": 2,
           "damage": 4,
           "tickSteps": 15,
-          "minSpeed": 20
+          "minSpeed": 20,
+          "spacingTiles": 1.1
         }
       }
     ]
@@ -2734,7 +2735,7 @@
     "id": "wax_ladle",
     "name": "Wax Ladle",
     "tagline": "A little, poured back.",
-    "description": "Mend 1 wax heart.",
+    "description": "Mend 1 wax heart. Flames without wax gain a heart of their own kind instead.",
     "type": "active",
     "quality": 3,
     "pools": {

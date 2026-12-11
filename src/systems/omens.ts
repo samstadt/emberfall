@@ -68,7 +68,7 @@ export function useExtraLife(w: World): boolean {
   } else {
     h.forceEmber(t.spareEmberHalves);
     for (const e of w.enemies.items)
-      if (e.active && e.dying < 0) w.dealDamage(e, t.spareEmberDamage, 0, 0, 0);
+      if (e.active && e.dying < 0) w.dealDamage(e, t.spareEmberDamage * w.fixedDamageScale, 0, 0, 0);
   }
   w.afterItemChange();
   w.bus.emit('revived', { item: item.id, name: item.name, x: p.x, y: p.y });

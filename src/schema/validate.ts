@@ -1284,7 +1284,7 @@ export const EFFECT_PARAMS: Record<string, readonly string[]> = {
   knell: ['radiusTiles', 'seconds'],
   hurtBlast: ['radiusTiles', 'damage', 'knockback'],
   flareOnClear: ['chance'],
-  fireTrail: ['radiusTiles', 'seconds', 'damage', 'tickSteps', 'minSpeed'],
+  fireTrail: ['radiusTiles', 'seconds', 'damage', 'tickSteps', 'minSpeed', 'spacingTiles'],
 };
 
 function checkParams(c: Checker, v: unknown, path: string, effect: unknown): void {

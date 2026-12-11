@@ -110,9 +110,15 @@ used to grow 2.3 times, so late rooms were over in three seconds. Room medians a
 | Keeper of Hours     | 1800   | 3400 | (after the Undertow) |
 | Hollow Wick         | 1600   | 3000 | (after the Undertow) |
 
-`src/data/trials.json`: Flare Runner's boss health multiplier went from 0.6 to 0.35, so its bosses keep about the
-total they had (6,140; 6,210 when the Trial was made). Its Wick cannot shoot, so it should not get harder because
-shooting got stronger.
+`src/data/trials.json`: Flare Runner's boss health multiplier went from 0.6 to 0.7 (after the code review below;
+it was 0.35 at first). Flares now grow by floor too, so against flares its bosses weigh about what they did when the
+Trial was made (about 6,100 in floor-1 flare terms; 6,210 then). Its Wick cannot shoot, so it should not get harder
+because shooting got stronger.
+
+`src/data/tuning.json`, `floorScaling.fixedDamage` (added in the code review): 1.3, 1.45, 1.6, 1.8, 1.95, 2.05,
+2.15, 2.15. Damage that is a set number rather than Wick's shots (flares, familiars, oil fire, the soot burst, Bell
+of Waking, Thunder Sheet, Candle Snuffer on bosses, Grudge Coal, Sooty Lungs, Burning Soles, Spare Ember, charmed
+enemies' contact) is multiplied by it, so against enemy health it is worth what it was before the retune.
 
 ### What I left alone, and why
 
@@ -120,7 +126,7 @@ shooting got stronger.
   the time without moving the danger much.
 - **The spread between runs.** A strong build beats the Undertow in 26 bot seconds and a weak one takes 273. That is
   what a roguelike's items do, and squeezing it would mean flattening the items.
-- **Item values.** No existing item was changed.
+- **Item values.** No existing item's numbers were changed (set damage now grows by floor, see above).
 
 ### What to watch in real runs
 
@@ -130,9 +136,30 @@ These numbers come from a bot. When Steve plays, the things most likely to need 
 - Whether floor 1 rooms feel slow with no items: a Drip now takes 3 shots where it took 2.
 - Whether the ÷ 0.65 guess is right. If a person's fights run longer than that, health should come down.
 
+## Code review (after delivery)
+
+Five findings, all fixed:
+
+1. **Set damage lost half its worth late in a run.** Enemy health went up, but flares, familiars, fire and item
+   blasts did the same damage as before, and Flare Runner's ordinary rooms needed up to twice the flares. Fixed with
+   `floorScaling.fixedDamage` above.
+2. **Burning Soles left gaps.** It dropped a patch every half second (60 pixels apart, a third of the path
+   burning). It now runs every step on a new `onStep` hook and drops a patch each time Wick has moved 1.1 tiles.
+3. **Grudge Coal went off on blocked hits** (Votive Glass, Wax Seal), and the older Cinder Tithe and Sooty Lungs did
+   the same: Cinder Tithe took gears for a hit that never landed. A new `onPlayerDamaged` hook runs only once a hit
+   lands, and those three items use it. `onPlayerHurt` is now only for lowering or blocking a hit.
+4. **Wax Ladle did nothing for Spark, Soot and Ghostlight**, and gave Tallow single healing. It now heals as a wax
+   pickup does (`World.mend`: Tallow's double, `onPlayerHeal` items), and flames without wax gain a heart of their
+   own kind (ember; soot for Soot; half for Ghostlight, as with ember pickups).
+5. **Wisp Oil did not carry lobs over crates.** Spectral lobs now sail over crates, urns and barrels.
+
+Balance after the fixes (20 bot runs): rooms median 5.2 s, mini-bosses 24 s, main bosses 43 s, finale 84 s, run
+26 min, 20 of 20 won. Read as a person (÷ 0.65) that is 8 s, 37 s, 66 s and 129 s: still inside every target, with
+the finale nearer its low end than before, since flares and familiars help again.
+
 ## Checks
 
-- `npm test`: 466 tests in 34 files (19 new: `tests/items2.test.ts`, and the summoned-health rule in
+- `npm test`: 476 tests in 35 files (25 new for the items: `tests/items2.test.ts`, and the summoned-health rule in
   `tests/modes.test.ts`).
 - `npm run lint`, `npx tsc --noEmit`: clean.
 - `npm run gen-check`: 10,000 floors for each floor number, none invalid.

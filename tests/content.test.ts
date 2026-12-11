@@ -963,7 +963,7 @@ describe('the finale: the Undertow in the Great Lantern (§19)', () => {
     step(w, 2);
     const hp2 = boss.hp;
     w.explode(boss.x, boss.y);
-    expect(hp2 - boss.hp).toBe(2 * t.flares.damage);
+    expect(hp2 - boss.hp).toBeCloseTo(2 * t.flares.damage * w.fixedDamageScale);
   });
 
   it('no whirlpool comes after the Lantern burns, even one whose tell had started', () => {

@@ -589,10 +589,9 @@ function updateLob(w: World, s: Projectile): void {
     y += (dx / d) * off;
   }
   // It flies over rocks, pits and enemies. Walls stop it, and so do crates, urns and barrels, which are as tall
-  // as Wick: it drops where it hit, and its blast breaks them.
-  if (
-    w.room.circleHits(x, y, w.tuning.weapons.lob.wallProbePx, MASK_SPECTRAL | (s.flask ? 0 : SHOT_BREAKABLE))
-  ) {
+  // as Wick: it drops where it hit, and its blast breaks them. Spectral shots (Wisp Oil) sail over those too.
+  const breakables = s.flask || s.mods.spectral ? 0 : SHOT_BREAKABLE;
+  if (w.room.circleHits(x, y, w.tuning.weapons.lob.wallProbePx, MASK_SPECTRAL | breakables)) {
     s.life = 0;
   } else {
     s.x = s.bx = x;
@@ -609,7 +608,7 @@ function updateLob(w: World, s: Projectile): void {
       s.y,
       pp['radiusTiles']! * w.tuning.tileSize,
       Math.round(pp['seconds']! * w.hz),
-      pp['damage']!,
+      pp['damage']! * w.fixedDamageScale,
       pp['tickSteps']!,
       0,
     );
@@ -716,7 +715,7 @@ export function collideShots(w: World): void {
       } else if (e.charm > 0) continue;
       if (!sweptCircleHits(s.px, s.py, s.x, s.y, s.radius, e.x, e.y - e.z * 0.5, e.radius)) continue;
       if (s.owner === OWNER_CHARMED) {
-        w.dealDamage(e, w.tuning.status.charm.contactDamage, s.vx, s.vy, 0);
+        w.dealDamage(e, w.tuning.status.charm.contactDamage * w.fixedDamageScale, s.vx, s.vy, 0);
         w.shots.release(s);
         break;
       }
