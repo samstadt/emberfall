@@ -1,0 +1,307 @@
+[
+  {
+    "id": "start",
+    "name": "Start",
+    "placement": "start",
+    "door": "normal",
+    "template": "special_start",
+    "mapIcon": "",
+    "minFloor": 1,
+    "maxFloor": 8,
+    "chance": 1,
+    "keyFromFloor": 0,
+    "contents": [],
+    "clearDrop": false,
+    "clearPedestal": ""
+  },
+  {
+    "id": "ordinary",
+    "name": "Room",
+    "placement": "ordinary",
+    "door": "normal",
+    "template": "",
+    "mapIcon": "",
+    "minFloor": 1,
+    "maxFloor": 8,
+    "chance": 1,
+    "keyFromFloor": 0,
+    "contents": [],
+    "clearDrop": true,
+    "clearPedestal": ""
+  },
+  {
+    "id": "boss",
+    "name": "Boss",
+    "placement": "boss",
+    "door": "boss",
+    "template": "special_boss_arena",
+    "mapIcon": "skull",
+    "minFloor": 1,
+    "maxFloor": 8,
+    "chance": 1,
+    "keyFromFloor": 0,
+    "contents": [],
+    "clearDrop": false,
+    "clearPedestal": "boss"
+  },
+  {
+    "id": "treasure",
+    "name": "Treasure",
+    "placement": "required",
+    "door": "treasure",
+    "template": "special_treasure",
+    "mapIcon": "crown",
+    "minFloor": 1,
+    "maxFloor": 7,
+    "chance": 1,
+    "keyFromFloor": 2,
+    "contents": [
+      {
+        "weight": 1,
+        "pedestal": "treasure"
+      }
+    ],
+    "clearDrop": false,
+    "clearPedestal": ""
+  },
+  {
+    "id": "shop",
+    "name": "Shop",
+    "placement": "required",
+    "door": "shop",
+    "template": "special_shop",
+    "mapIcon": "coin",
+    "minFloor": 1,
+    "maxFloor": 7,
+    "chance": 1,
+    "keyFromFloor": 2,
+    "contents": [
+      {
+        "weight": 1,
+        "shop": true
+      }
+    ],
+    "clearDrop": false,
+    "clearPedestal": ""
+  },
+  {
+    "id": "challenge",
+    "name": "Challenge",
+    "placement": "optional",
+    "chance": 0.25,
+    "door": "challenge",
+    "template": "special_empty",
+    "mapIcon": "swords",
+    "minFloor": 2,
+    "maxFloor": 7,
+    "keyFromFloor": 0,
+    "contents": [
+      {
+        "weight": 1,
+        "waves": true
+      }
+    ],
+    "clearDrop": false,
+    "clearPedestal": "treasure"
+  },
+  {
+    "id": "sacrifice",
+    "name": "Sacrifice",
+    "placement": "optional",
+    "chance": 0.15,
+    "door": "sacrifice",
+    "template": "special_empty",
+    "mapIcon": "spike",
+    "minFloor": 2,
+    "maxFloor": 7,
+    "keyFromFloor": 0,
+    "contents": [
+      {
+        "weight": 1,
+        "altar": true
+      }
+    ],
+    "clearDrop": false,
+    "clearPedestal": ""
+  },
+  {
+    "id": "library",
+    "name": "Library",
+    "placement": "optional",
+    "chance": 0.12,
+    "door": "locked",
+    "template": "special_empty",
+    "mapIcon": "book",
+    "minFloor": 2,
+    "maxFloor": 7,
+    "keyFromFloor": 1,
+    "contents": [
+      {
+        "weight": 1,
+        "pedestal": "book"
+      }
+    ],
+    "clearDrop": false,
+    "clearPedestal": ""
+  },
+  {
+    "id": "workshop",
+    "name": "Workshop",
+    "placement": "optional",
+    "chance": 0.1,
+    "door": "locked",
+    "template": "special_empty",
+    "mapIcon": "gear",
+    "minFloor": 3,
+    "maxFloor": 7,
+    "keyFromFloor": 1,
+    "contents": [
+      {
+        "weight": 1,
+        "npcs": ["tinker", "gear_press"]
+      }
+    ],
+    "clearDrop": false,
+    "clearPedestal": ""
+  },
+  {
+    "id": "observatory",
+    "name": "Observatory",
+    "placement": "optional",
+    "chance": 0.01,
+    "door": "normal",
+    "template": "special_empty",
+    "mapIcon": "star",
+    "minFloor": 2,
+    "maxFloor": 7,
+    "keyFromFloor": 0,
+    "contents": [
+      {
+        "weight": 1,
+        "pedestal": "star"
+      }
+    ],
+    "clearDrop": false,
+    "clearPedestal": ""
+  },
+  {
+    "id": "vault",
+    "name": "Vault",
+    "placement": "optional",
+    "chance": 0.08,
+    "door": "locked",
+    "template": "special_empty",
+    "mapIcon": "key",
+    "minFloor": 3,
+    "maxFloor": 7,
+    "keyFromFloor": 1,
+    "contents": [
+      {
+        "weight": 1,
+        "pickups": {
+          "pickup": "chest_locked",
+          "min": 4,
+          "max": 6
+        }
+      }
+    ],
+    "clearDrop": false,
+    "clearPedestal": ""
+  },
+  {
+    "id": "secret",
+    "name": "Secret",
+    "placement": "secret",
+    "door": "secret",
+    "template": "special_secret",
+    "mapIcon": "",
+    "minFloor": 1,
+    "maxFloor": 8,
+    "chance": 1,
+    "keyFromFloor": 0,
+    "contents": [
+      {
+        "weight": 25,
+        "pickups": {
+          "pickup": "gear_copper",
+          "min": 3,
+          "max": 8
+        }
+      },
+      {
+        "weight": 25,
+        "pickups": {
+          "table": "secret_chest",
+          "min": 1,
+          "max": 1
+        }
+      },
+      {
+        "weight": 15,
+        "npc": "beggar"
+      },
+      {
+        "weight": 25,
+        "pedestal": "secret"
+      },
+      {
+        "weight": 10,
+        "pickups": {
+          "pickup": "lore_note",
+          "min": 1,
+          "max": 1
+        }
+      }
+    ],
+    "clearDrop": false,
+    "clearPedestal": ""
+  },
+  {
+    "id": "deepSecret",
+    "name": "Deep secret",
+    "placement": "deepSecret",
+    "door": "secret",
+    "template": "special_secret",
+    "mapIcon": "",
+    "minFloor": 1,
+    "maxFloor": 8,
+    "chance": 1,
+    "keyFromFloor": 0,
+    "contents": [
+      {
+        "weight": 70,
+        "pedestal": "secret"
+      },
+      {
+        "weight": 30,
+        "pickups": {
+          "pickup": "chest_coffer",
+          "min": 1,
+          "max": 1
+        }
+      }
+    ],
+    "clearDrop": false,
+    "clearPedestal": ""
+  },
+  {
+    "id": "alcove",
+    "name": "Alcove",
+    "placement": "alcove",
+    "door": "alcove",
+    "template": "special_empty",
+    "mapIcon": "candle",
+    "minFloor": 2,
+    "maxFloor": 8,
+    "chance": 0,
+    "keyFromFloor": 0,
+    "contents": [
+      {
+        "weight": 1,
+        "alcove": true
+      }
+    ],
+    "clearDrop": false,
+    "clearPedestal": ""
+  }
+]

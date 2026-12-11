@@ -1,0 +1,6 @@
+dist
+node_modules
+package-lock.json
+PROMPT.md
+# Tiled writes these; keep its formatting so re-saving a room in Tiled never fails lint.
+src/data/rooms/

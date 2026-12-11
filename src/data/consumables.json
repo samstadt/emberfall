@@ -1,0 +1,284 @@
+{
+  "bottleColors": [
+    "amber",
+    "orange",
+    "flareRed",
+    "yellow",
+    "teal",
+    "seafoam",
+    "slateBlue",
+    "violet",
+    "rust",
+    "moss",
+    "cyan",
+    "silver"
+  ],
+  "tinctures": [
+    {
+      "id": "warm_draught",
+      "name": "Warm Draught",
+      "description": "Fills your wax hearts.",
+      "good": true,
+      "weight": 1,
+      "effect": { "kind": "fullHeal" }
+    },
+    {
+      "id": "stiff_brew",
+      "name": "Stiff Brew",
+      "description": "+0.5 Damage points.",
+      "good": true,
+      "weight": 1,
+      "effect": { "kind": "stats", "stats": { "damagePoints": 0.5 } }
+    },
+    {
+      "id": "quick_tonic",
+      "name": "Quick Tonic",
+      "description": "+0.15 Speed.",
+      "good": true,
+      "weight": 1,
+      "effect": { "kind": "stats", "stats": { "speed": 0.15 } }
+    },
+    {
+      "id": "fizzy_draught",
+      "name": "Fizzy Draught",
+      "description": "+0.7 Fire Rate points.",
+      "good": true,
+      "weight": 1,
+      "effect": { "kind": "stats", "stats": { "fireRatePoints": 0.7 } }
+    },
+    {
+      "id": "ember_sip",
+      "name": "Ember Sip",
+      "description": "+1 ember heart.",
+      "good": true,
+      "weight": 1,
+      "effect": { "kind": "ember", "halves": 2 }
+    },
+    {
+      "id": "gear_rain",
+      "name": "Gear Rain",
+      "description": "5–8 gears fall around you.",
+      "good": true,
+      "weight": 1,
+      "effect": { "kind": "spawnPickups", "pickup": "gear_copper", "min": 5, "max": 8 }
+    },
+    {
+      "id": "clarity",
+      "name": "Clarity",
+      "description": "Names every tincture.",
+      "good": true,
+      "weight": 1,
+      "effect": { "kind": "identifyAll" }
+    },
+    {
+      "id": "feather_tea",
+      "name": "Feather Tea",
+      "description": "Flight until you leave the room.",
+      "good": true,
+      "weight": 1,
+      "effect": { "kind": "roomFlight" }
+    },
+    {
+      "id": "fogwater",
+      "name": "Fogwater",
+      "description": "You forget the floor's map.",
+      "good": false,
+      "weight": 1,
+      "effect": { "kind": "forgetMap" }
+    },
+    {
+      "id": "cold_sweat",
+      "name": "Cold Sweat",
+      "description": "−0.1 Speed.",
+      "good": false,
+      "weight": 1,
+      "effect": { "kind": "stats", "stats": { "speed": -0.1 } }
+    },
+    {
+      "id": "bitter_dregs",
+      "name": "Bitter Dregs",
+      "description": "Half a heart of damage. It can't put you out.",
+      "good": false,
+      "weight": 1,
+      "effect": { "kind": "hurt", "halves": 1 }
+    },
+    {
+      "id": "sputter",
+      "name": "Sputter",
+      "description": "−0.4 Fire Rate points.",
+      "good": false,
+      "weight": 1,
+      "effect": { "kind": "stats", "stats": { "fireRatePoints": -0.4 } }
+    }
+  ],
+  "cards": [
+    {
+      "id": "midnight",
+      "name": "Midnight",
+      "description": "Takes you to the starting room.",
+      "weight": 1,
+      "effect": { "kind": "teleport", "to": "start" }
+    },
+    {
+      "id": "noon",
+      "name": "Noon",
+      "description": "Takes you to the boss room.",
+      "weight": 1,
+      "effect": { "kind": "teleport", "to": "boss" }
+    },
+    {
+      "id": "quarter_past",
+      "name": "Quarter Past",
+      "description": "Takes you to the treasure room.",
+      "weight": 1,
+      "effect": { "kind": "teleport", "to": "treasure" }
+    },
+    {
+      "id": "half_past",
+      "name": "Half Past",
+      "description": "Takes you to the shop.",
+      "weight": 1,
+      "effect": { "kind": "teleport", "to": "shop" }
+    },
+    {
+      "id": "tick",
+      "name": "Tick",
+      "description": "Shows the floor's map.",
+      "weight": 1,
+      "effect": { "kind": "revealMap" }
+    },
+    {
+      "id": "tock",
+      "name": "Tock",
+      "description": "A locked chest appears.",
+      "weight": 1,
+      "effect": { "kind": "spawnPickups", "pickup": "chest_locked", "min": 1, "max": 1 }
+    },
+    {
+      "id": "chime",
+      "name": "Chime",
+      "description": "+2 keys and +2 flares.",
+      "weight": 1,
+      "effect": { "kind": "resources", "keys": 2, "flares": 2 }
+    },
+    {
+      "id": "alarm",
+      "name": "Alarm",
+      "description": "Stuns every enemy for 3 s.",
+      "weight": 1,
+      "effect": { "kind": "stunAll", "seconds": 3 }
+    },
+    {
+      "id": "pendulum",
+      "name": "Pendulum",
+      "description": "Rerolls the items on pedestals in this room.",
+      "weight": 1,
+      "effect": { "kind": "reroll" }
+    },
+    {
+      "id": "stopped_clock",
+      "name": "Stopped Clock",
+      "description": "Freezes every enemy and enemy shot for 5 s.",
+      "weight": 1,
+      "effect": { "kind": "stopTime", "seconds": 5 }
+    }
+  ],
+  "charms": [
+    {
+      "id": "lucky_button",
+      "name": "Lucky Button",
+      "description": "+1 Luck.",
+      "weight": 1,
+      "color": "brass",
+      "perks": { "luck": 1 }
+    },
+    {
+      "id": "cracked_lens",
+      "name": "Cracked Lens",
+      "description": "6% chance (+1% per Luck) that a shot deals double damage.",
+      "weight": 1,
+      "color": "cyan",
+      "perks": { "critChance": 0.06, "critPerLuck": 0.01, "critMult": 2 }
+    },
+    {
+      "id": "spare_fuse",
+      "name": "Spare Fuse",
+      "description": "+1 flare at the start of each floor.",
+      "weight": 1,
+      "color": "flareRed",
+      "perks": { "floorFlares": 1 }
+    },
+    {
+      "id": "rust_key",
+      "name": "Rust Key",
+      "description": "12% chance a key isn't used up.",
+      "weight": 1,
+      "color": "rust",
+      "perks": { "keySaveChance": 0.12 }
+    },
+    {
+      "id": "thimble",
+      "name": "Thimble",
+      "description": "10% chance a gear counts double.",
+      "weight": 1,
+      "color": "silver",
+      "perks": { "gearDoubleChance": 0.1 }
+    },
+    {
+      "id": "wax_seal",
+      "name": "Wax Seal",
+      "description": "The first hit on each floor is ignored.",
+      "weight": 1,
+      "color": "wax",
+      "perks": { "floorShield": 1 }
+    },
+    {
+      "id": "moth_wing",
+      "name": "Moth Wing",
+      "description": "8% chance a kill brings a friendly moth.",
+      "weight": 1,
+      "color": "violetGray",
+      "perks": { "mothOnKillChance": 0.08 }
+    },
+    {
+      "id": "copper_penny",
+      "name": "Copper Penny",
+      "description": "Shop prices −15% (rounded down).",
+      "weight": 1,
+      "color": "orange",
+      "perks": { "shopPriceMult": 0.85 }
+    },
+    {
+      "id": "ember_locket",
+      "name": "Ember Locket",
+      "description": "Each floor, if you have fewer than 2 ember hearts, you gain 1.",
+      "weight": 1,
+      "color": "ember",
+      "perks": { "floorEmberBelow": 2 }
+    },
+    {
+      "id": "hollow_bead",
+      "name": "Hollow Bead",
+      "description": "Shots are 15% bigger.",
+      "weight": 1,
+      "color": "seafoam",
+      "perks": { "shotSizeMult": 1.15 }
+    },
+    {
+      "id": "tarnished_bell",
+      "name": "Tarnished Bell",
+      "description": "+8% Alcove chance.",
+      "weight": 1,
+      "color": "amber",
+      "perks": { "alcoveChance": 0.08 }
+    },
+    {
+      "id": "chalk_nub",
+      "name": "Chalk Nub",
+      "description": "Walls hiding secret rooms show faint chalk marks.",
+      "weight": 1,
+      "color": "cream",
+      "perks": { "chalkMarks": 1 }
+    }
+  ]
+}

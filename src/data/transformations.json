@@ -1,0 +1,67 @@
+[
+  {
+    "id": "clockheart",
+    "name": "Clockheart",
+    "tagline": "Tick, tock, tick.",
+    "set": "clockwork",
+    "stats": {
+      "speed": 0.15,
+      "fireRatePoints": 0.5
+    },
+    "onGain": {},
+    "perks": ["timeSlow"],
+    "look": {
+      "color": "brass"
+    }
+  },
+  {
+    "id": "mothkin",
+    "name": "Mothkin",
+    "tagline": "Wings of ash.",
+    "set": "moth",
+    "stats": {},
+    "onGain": {},
+    "perks": ["flight", "mothOnKill"],
+    "look": {
+      "color": "violetGray"
+    }
+  },
+  {
+    "id": "sootborn",
+    "name": "Sootborn",
+    "tagline": "Fire can't burn fire.",
+    "set": "soot",
+    "stats": {},
+    "onGain": {
+      "soot": 2
+    },
+    "perks": ["blastImmune", "flareFire"],
+    "look": {
+      "color": "soot"
+    }
+  },
+  {
+    "id": "tidewalker",
+    "name": "Tidewalker",
+    "tagline": "The water parts.",
+    "set": "water",
+    "stats": {},
+    "onGain": {},
+    "perks": ["waterImmune", "slowTrail"],
+    "look": {
+      "color": "teal"
+    }
+  },
+  {
+    "id": "belltoller",
+    "name": "Belltoller",
+    "tagline": "For whom it tolls.",
+    "set": "bell",
+    "stats": {},
+    "onGain": {},
+    "perks": ["bellRing"],
+    "look": {
+      "color": "silver"
+    }
+  }
+]

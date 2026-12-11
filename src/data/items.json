@@ -1,0 +1,1714 @@
+[
+  {
+    "id": "tallow_core",
+    "name": "Tallow Core",
+    "tagline": "A second pour of wax.",
+    "description": "+1 wax heart, and fills all your wax hearts.",
+    "type": "passive",
+    "quality": 1,
+    "pools": {
+      "treasure": 1,
+      "boss": 1,
+      "shop": 0.5,
+      "grace": 1,
+      "beggar": 1
+    },
+    "sets": [],
+    "stats": {},
+    "onGain": {
+      "waxContainers": 1,
+      "fullHeal": true
+    },
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "wax",
+      "label": "TC"
+    }
+  },
+  {
+    "id": "bellows",
+    "name": "Bellows",
+    "tagline": "Breathe on the coals.",
+    "description": "+1.5 Fire Rate points.",
+    "type": "passive",
+    "quality": 1,
+    "pools": {
+      "treasure": 1,
+      "boss": 1,
+      "shop": 0.5,
+      "beggar": 1
+    },
+    "sets": ["soot"],
+    "stats": {
+      "fireRatePoints": 1.5
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "orange",
+      "label": "BW"
+    }
+  },
+  {
+    "id": "flint_shard",
+    "name": "Flint Shard",
+    "tagline": "Sharper sparks.",
+    "description": "+1 Damage point.",
+    "type": "passive",
+    "quality": 1,
+    "pools": {
+      "treasure": 1,
+      "boss": 1,
+      "shop": 0.5,
+      "beggar": 1
+    },
+    "sets": [],
+    "stats": {
+      "damagePoints": 1
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "stoneLight",
+      "label": "FS"
+    }
+  },
+  {
+    "id": "long_wick",
+    "name": "Long Wick",
+    "tagline": "More wick, more reach.",
+    "description": "+2.5 Range, +0.15 Shot Speed.",
+    "type": "passive",
+    "quality": 1,
+    "pools": {
+      "treasure": 1,
+      "boss": 0.5,
+      "shop": 0.5,
+      "beggar": 1
+    },
+    "sets": [],
+    "stats": {
+      "range": 2.5,
+      "shotSpeed": 0.15
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "amber",
+      "label": "LW"
+    }
+  },
+  {
+    "id": "quickstep_gear",
+    "name": "Quickstep Gear",
+    "tagline": "Tick, tock, tiptoe.",
+    "description": "+0.25 Speed.",
+    "type": "passive",
+    "quality": 1,
+    "pools": {
+      "treasure": 1,
+      "boss": 0.5,
+      "shop": 0.5,
+      "beggar": 1
+    },
+    "sets": ["clockwork"],
+    "stats": {
+      "speed": 0.25
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "yellow",
+      "label": "QG"
+    }
+  },
+  {
+    "id": "lamplighters_hat",
+    "name": "Lamplighter's Hat",
+    "tagline": "Every lamp has a room behind it.",
+    "description": "Each floor, the special rooms show on the map.",
+    "type": "passive",
+    "quality": 1,
+    "pools": {
+      "treasure": 0.5,
+      "shop": 1,
+      "secret": 1,
+      "beggar": 1
+    },
+    "sets": ["moth"],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "special",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "violet",
+      "label": "LH"
+    }
+  },
+  {
+    "id": "brass_compass",
+    "name": "Brass Compass",
+    "tagline": "North is always up the stairs.",
+    "description": "Each floor, the whole layout shows on the map (not secret rooms).",
+    "type": "passive",
+    "quality": 1,
+    "pools": {
+      "treasure": 0.5,
+      "shop": 1,
+      "secret": 1,
+      "grace": 1,
+      "beggar": 1
+    },
+    "sets": ["clockwork"],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "all",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "amber",
+      "label": "BC"
+    }
+  },
+  {
+    "id": "wax_mold",
+    "name": "Wax Mold",
+    "tagline": "Poured hot, set warm.",
+    "description": "+2 ember hearts. 10% of wax drops become ember instead.",
+    "type": "passive",
+    "quality": 1,
+    "pools": {
+      "treasure": 0.5,
+      "boss": 0.5,
+      "secret": 0.5,
+      "chest": 1,
+      "grace": 1,
+      "beggar": 1
+    },
+    "sets": [],
+    "stats": {},
+    "onGain": {
+      "ember": 4
+    },
+    "mapReveal": "",
+    "dropRules": [
+      {
+        "chance": 0.1,
+        "fromKind": "wax",
+        "toKind": "ember"
+      }
+    ],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "ember",
+      "label": "WM"
+    }
+  },
+  {
+    "id": "lucky_cog",
+    "name": "Lucky Cog",
+    "tagline": "It always lands teeth up.",
+    "description": "+1 Luck. Gears have a 15% chance to drop as a pair.",
+    "type": "passive",
+    "quality": 1,
+    "pools": {
+      "treasure": 1,
+      "secret": 1,
+      "chest": 1,
+      "grace": 0.5,
+      "beggar": 1
+    },
+    "sets": ["clockwork"],
+    "stats": {
+      "luck": 1
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [
+      {
+        "chance": 0.15,
+        "fromKind": "gear",
+        "pair": true
+      }
+    ],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "seafoam",
+      "label": "LC"
+    }
+  },
+  {
+    "id": "rusted_ring",
+    "name": "Rusted Ring",
+    "tagline": "Every key on it opens something.",
+    "description": "+5 keys. Locked chests have a 20% chance to open without a key.",
+    "type": "passive",
+    "quality": 1,
+    "pools": {
+      "treasure": 0.5,
+      "shop": 1,
+      "chest": 1,
+      "beggar": 1
+    },
+    "sets": [],
+    "stats": {},
+    "onGain": {
+      "keys": 5
+    },
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0.2,
+    "unlock": null,
+    "look": {
+      "color": "rust",
+      "label": "RR"
+    }
+  },
+  {
+    "id": "prism_lens",
+    "name": "Prism Lens",
+    "tagline": "One flame, three colours.",
+    "description": "Fire 3 shots in a 20-degree spread. Damage × 0.8.",
+    "type": "passive",
+    "quality": 3,
+    "pools": {
+      "treasure": 1,
+      "secret": 0.5,
+      "bargain": 1,
+      "star": 1
+    },
+    "sets": [],
+    "stats": {
+      "damageMult": 0.8
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "cyan",
+      "label": "PL"
+    },
+    "shot": {
+      "multiplicity": {
+        "count": 3,
+        "spreadDeg": 20
+      },
+      "tint": "cyan"
+    }
+  },
+  {
+    "id": "twin_flame",
+    "name": "Twin Flame",
+    "tagline": "Two wicks, one wax.",
+    "description": "Fire 2 shots side by side.",
+    "type": "passive",
+    "quality": 2,
+    "pools": {
+      "treasure": 1,
+      "shop": 0.5
+    },
+    "sets": [],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "amber",
+      "label": "TF"
+    },
+    "shot": {
+      "multiplicity": {
+        "count": 2,
+        "parallelPx": 6
+      }
+    }
+  },
+  {
+    "id": "lodestone",
+    "name": "Lodestone",
+    "tagline": "Sparks seek warmth.",
+    "description": "Your shots home in on the nearest enemy. −0.1 Shot Speed.",
+    "type": "passive",
+    "quality": 3,
+    "pools": {
+      "treasure": 1,
+      "secret": 0.5,
+      "bargain": 0.5,
+      "star": 1
+    },
+    "sets": ["clockwork"],
+    "stats": {
+      "shotSpeed": -0.1
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "slateBlue",
+      "label": "LS"
+    },
+    "shot": {
+      "behaviors": [
+        {
+          "kind": "homing",
+          "strength": 0.08,
+          "rangeTiles": 5
+        }
+      ],
+      "tint": "violet"
+    }
+  },
+  {
+    "id": "glass_bead",
+    "name": "Glass Bead",
+    "tagline": "Clear through.",
+    "description": "Shots pierce 2 enemies.",
+    "type": "passive",
+    "quality": 2,
+    "pools": {
+      "treasure": 1,
+      "shop": 0.5
+    },
+    "sets": [],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "silver",
+      "label": "GB"
+    },
+    "shot": {
+      "behaviors": [
+        {
+          "kind": "pierce",
+          "count": 2
+        }
+      ],
+      "tint": "silver"
+    }
+  },
+  {
+    "id": "rubber_seal",
+    "name": "Rubber Seal",
+    "tagline": "Nothing sticks.",
+    "description": "Shots bounce off walls twice.",
+    "type": "passive",
+    "quality": 2,
+    "pools": {
+      "treasure": 1,
+      "shop": 0.5,
+      "grace": 1
+    },
+    "sets": ["water"],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "teal",
+      "label": "RS"
+    },
+    "shot": {
+      "behaviors": [
+        {
+          "kind": "bounce",
+          "count": 2
+        }
+      ],
+      "tint": "teal"
+    }
+  },
+  {
+    "id": "pitch_pot",
+    "name": "Pitch Pot",
+    "tagline": "It keeps burning after.",
+    "description": "Shots leave a burning puddle where they land (1.5 s, 30% of your damage every 0.5 s).",
+    "type": "passive",
+    "quality": 2,
+    "pools": {
+      "treasure": 1,
+      "boss": 0.5
+    },
+    "sets": ["soot"],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "soot",
+      "label": "PP"
+    },
+    "shot": {
+      "behaviors": [
+        {
+          "kind": "puddle",
+          "seconds": 1.5,
+          "damageMult": 0.3,
+          "tickSteps": 30,
+          "radiusTiles": 0.6
+        }
+      ],
+      "tint": "soot"
+    }
+  },
+  {
+    "id": "frost_candle",
+    "name": "Frost Candle",
+    "tagline": "A cold light.",
+    "description": "12% chance (+2% per Luck) to freeze an enemy. Frozen enemies you kill shatter into ice shards (50% of your damage).",
+    "type": "passive",
+    "quality": 3,
+    "pools": {
+      "treasure": 1,
+      "secret": 0.5,
+      "bargain": 0.5,
+      "star": 1
+    },
+    "sets": ["water"],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "cyan",
+      "label": "FC"
+    },
+    "shot": {
+      "behaviors": [
+        {
+          "kind": "status",
+          "effect": "freeze",
+          "chance": 0.12,
+          "perLuck": 0.02,
+          "shardDamageMult": 0.5
+        }
+      ],
+      "tint": "cyan"
+    }
+  },
+  {
+    "id": "smolder",
+    "name": "Smolder",
+    "tagline": "Hold your breath.",
+    "description": "Weapon: beam. Hold to charge (1.2 s, faster with Fire Rate), release a piercing beam that deals Damage × 3 per tick for 0.3 s. Bounce becomes +1 Range.",
+    "type": "passive",
+    "quality": 4,
+    "pools": {
+      "treasure": 1,
+      "secret": 0.5,
+      "bargain": 1,
+      "star": 1
+    },
+    "sets": ["soot"],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "ember",
+      "label": "SM"
+    },
+    "shot": {
+      "weapon": "beam",
+      "tint": "ember"
+    }
+  },
+  {
+    "id": "cinder_core",
+    "name": "Cinder Core",
+    "tagline": "Small bangs.",
+    "description": "Shots explode on impact (1 tile, 60% of your damage). Never hurts you.",
+    "type": "passive",
+    "quality": 3,
+    "pools": {
+      "treasure": 1,
+      "boss": 0.5,
+      "bargain": 1,
+      "star": 1
+    },
+    "sets": [],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "orange",
+      "label": "CC"
+    },
+    "shot": {
+      "behaviors": [
+        {
+          "kind": "explode",
+          "radiusTiles": 1,
+          "damageMult": 0.6
+        }
+      ],
+      "tint": "orange"
+    }
+  },
+  {
+    "id": "clockwork_orbit",
+    "name": "Clockwork Orbit",
+    "tagline": "Round and round.",
+    "description": "Two cogs circle you. They block enemy shots and deal 6 damage to enemies they touch (every 0.25 s).",
+    "type": "passive",
+    "quality": 2,
+    "pools": {
+      "treasure": 1,
+      "shop": 0.5,
+      "grace": 1
+    },
+    "sets": ["clockwork"],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "brass",
+      "label": "CO"
+    },
+    "familiars": [
+      {
+        "kind": "cog",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "moth_swarm",
+    "name": "Moth Swarm",
+    "tagline": "Drawn to the flame.",
+    "description": "Clearing a room gives you a friendly moth (up to 6) that chases enemies for 4 damage a hit.",
+    "type": "passive",
+    "quality": 2,
+    "pools": {
+      "treasure": 1
+    },
+    "sets": ["moth"],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "violetGray",
+      "label": "MS"
+    },
+    "hooks": [
+      {
+        "on": "onRoomClear",
+        "effect": "spawnMoth",
+        "params": {
+          "count": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "oil_reservoir",
+    "name": "Oil Reservoir",
+    "tagline": "Topped up.",
+    "description": "Your active item gains 1 extra charge each time you clear a room.",
+    "type": "passive",
+    "quality": 2,
+    "pools": {
+      "treasure": 1,
+      "shop": 1
+    },
+    "sets": [],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "moss",
+      "label": "OR"
+    },
+    "hooks": [
+      {
+        "on": "onRoomClear",
+        "effect": "chargeActive",
+        "params": {
+          "amount": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "sooty_lungs",
+    "name": "Sooty Lungs",
+    "tagline": "Cough it up.",
+    "description": "+1 soot heart. When you're hurt, you breathe out a soot cloud (2 tiles, 8 damage every 0.5 s for 3 s).",
+    "type": "passive",
+    "quality": 2,
+    "pools": {
+      "treasure": 1,
+      "boss": 0.5
+    },
+    "sets": ["soot"],
+    "stats": {},
+    "onGain": {
+      "soot": 2
+    },
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "soot",
+      "label": "SL"
+    },
+    "hooks": [
+      {
+        "on": "onPlayerHurt",
+        "effect": "sootCloud",
+        "params": {
+          "radiusTiles": 2,
+          "damage": 8,
+          "tickSteps": 30,
+          "seconds": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "melting_point",
+    "name": "Melting Point",
+    "tagline": "Brightest before the end.",
+    "description": "Damage × 1.5 while you're at 1 heart or less (any kind).",
+    "type": "passive",
+    "quality": 2,
+    "pools": {
+      "treasure": 1,
+      "boss": 1,
+      "bargain": 0.5
+    },
+    "sets": [],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "flareRed",
+      "label": "MP"
+    },
+    "statsWhen": [
+      {
+        "when": "lowHealth",
+        "halves": 2,
+        "stats": {
+          "damageMult": 1.5
+        }
+      }
+    ]
+  },
+  {
+    "id": "spiral_spring",
+    "name": "Spiral Spring",
+    "tagline": "Wound tight.",
+    "description": "Shots travel in a corkscrew. +1 Range.",
+    "type": "passive",
+    "quality": 2,
+    "pools": {
+      "treasure": 1,
+      "shop": 0.5
+    },
+    "sets": ["clockwork"],
+    "stats": {
+      "range": 1
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "yellow",
+      "label": "SS"
+    },
+    "shot": {
+      "behaviors": [
+        {
+          "kind": "spiral",
+          "amplitudePx": 6,
+          "periodSteps": 18
+        }
+      ]
+    }
+  },
+  {
+    "id": "echo_chime",
+    "name": "Echo Chime",
+    "tagline": "Again, louder.",
+    "description": "Every 6th shot is twice the size and deals 3× damage.",
+    "type": "passive",
+    "quality": 2,
+    "pools": {
+      "treasure": 1,
+      "shop": 0.5
+    },
+    "sets": ["bell"],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "silver",
+      "label": "EC"
+    },
+    "shot": {
+      "everyNth": {
+        "n": 6,
+        "sizeMult": 2,
+        "damageMult": 3
+      }
+    }
+  },
+  {
+    "id": "alcove_seal",
+    "name": "Alcove Seal",
+    "tagline": "Someone left the door ajar.",
+    "description": "+20% Alcove chance.",
+    "type": "passive",
+    "quality": 2,
+    "pools": {
+      "treasure": 0.5,
+      "shop": 1,
+      "secret": 0.5
+    },
+    "sets": [],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "violet",
+      "label": "AS"
+    },
+    "alcoveChance": 0.2
+  },
+  {
+    "id": "lantern_ghost",
+    "name": "Lantern Ghost",
+    "tagline": "A friend in the dark.",
+    "description": "A small ghost follows you and fires a 3.5-damage shot the way you're shooting, once a second.",
+    "type": "passive",
+    "quality": 2,
+    "pools": {
+      "treasure": 1,
+      "grace": 0.5
+    },
+    "sets": ["moth"],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "wax",
+      "label": "LG"
+    },
+    "familiars": [
+      {
+        "kind": "ghost",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "fuse_chain",
+    "name": "Fuse Chain",
+    "tagline": "One leads to another.",
+    "description": "Your flares go off 3 times in a row along a short line.",
+    "type": "passive",
+    "quality": 3,
+    "pools": {
+      "treasure": 1,
+      "secret": 0.5,
+      "bargain": 1,
+      "star": 1
+    },
+    "sets": ["soot"],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "flareRed",
+      "label": "FU"
+    },
+    "flare": {
+      "chain": 3,
+      "spacingTiles": 1.2,
+      "delaySteps": 8
+    }
+  },
+  {
+    "id": "wet_wick",
+    "name": "Wet Wick",
+    "tagline": "Sputters, but fast.",
+    "description": "+3 Fire Rate points. Damage × 0.75. Shots slow enemies for 1 s.",
+    "type": "passive",
+    "quality": 2,
+    "pools": {
+      "treasure": 1,
+      "shop": 0.5
+    },
+    "sets": ["water"],
+    "stats": {
+      "fireRatePoints": 3,
+      "damageMult": 0.75
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "waterLight",
+      "label": "WW"
+    },
+    "shot": {
+      "behaviors": [
+        {
+          "kind": "status",
+          "effect": "slow",
+          "chance": 1,
+          "seconds": 1
+        }
+      ],
+      "tint": "waterLight"
+    }
+  },
+  {
+    "id": "pocket_sundial",
+    "name": "Pocket Sundial",
+    "tagline": "A moment ago.",
+    "description": "Go back to the room before this one, and get back any health you lost since you entered it. Only in a cleared room.",
+    "type": "active",
+    "quality": 3,
+    "pools": {
+      "treasure": 1,
+      "secret": 0.5,
+      "book": 1,
+      "star": 1
+    },
+    "sets": ["clockwork"],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "amber",
+      "label": "PS"
+    },
+    "active": {
+      "charge": "room",
+      "max": 2,
+      "effect": "rewind",
+      "params": {}
+    }
+  },
+  {
+    "id": "bell_of_waking",
+    "name": "Bell of Waking",
+    "tagline": "Up, all of you.",
+    "description": "Stun every enemy for 2 s and deal 10 damage to each.",
+    "type": "active",
+    "quality": 2,
+    "pools": {
+      "treasure": 1,
+      "shop": 1,
+      "book": 1
+    },
+    "sets": ["bell"],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "brass",
+      "label": "BL"
+    },
+    "active": {
+      "charge": "room",
+      "max": 3,
+      "effect": "stunAll",
+      "params": {
+        "seconds": 2,
+        "damage": 10
+      }
+    }
+  },
+  {
+    "id": "gear_reroller",
+    "name": "Gear Reroller",
+    "tagline": "Spin again.",
+    "description": "Reroll every item pedestal in the room into a new item from the same pool.",
+    "type": "active",
+    "quality": 4,
+    "pools": {
+      "treasure": 1,
+      "secret": 0.5,
+      "book": 1,
+      "star": 1
+    },
+    "sets": [],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "seafoam",
+      "label": "GR"
+    },
+    "active": {
+      "charge": "room",
+      "max": 6,
+      "effect": "reroll",
+      "params": {}
+    }
+  },
+  {
+    "id": "oil_flask",
+    "name": "Oil Flask",
+    "tagline": "Mind the splash.",
+    "description": "Throw a flask the way you're shooting. It bursts into a fire pool (2 tiles) for 4 s. Recharges in 8 s.",
+    "type": "active",
+    "quality": 1,
+    "pools": {
+      "treasure": 1,
+      "shop": 1,
+      "book": 1,
+      "beggar": 1
+    },
+    "sets": [],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "orange",
+      "label": "OF"
+    },
+    "active": {
+      "charge": "timed",
+      "max": 8,
+      "effect": "oilFlask",
+      "params": {
+        "radiusTiles": 2,
+        "seconds": 4,
+        "damage": 3,
+        "tickSteps": 15,
+        "rangeTiles": 4
+      }
+    }
+  },
+  {
+    "id": "candle_snuffer",
+    "name": "Candle Snuffer",
+    "tagline": "Lights out.",
+    "description": "Kill every enemy below 25% health. Bosses take 40 damage instead.",
+    "type": "active",
+    "quality": 3,
+    "pools": {
+      "treasure": 1,
+      "boss": 0.5,
+      "book": 1,
+      "star": 1
+    },
+    "sets": [],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "stoneLight",
+      "label": "CS"
+    },
+    "active": {
+      "charge": "room",
+      "max": 4,
+      "effect": "snuff",
+      "params": {
+        "threshold": 0.25,
+        "bossDamage": 40
+      }
+    }
+  },
+  {
+    "id": "blueprint",
+    "name": "Blueprint",
+    "tagline": "Plans change.",
+    "description": "Turn your held consumable into a different one (consumables arrive in a later build).",
+    "type": "active",
+    "quality": 2,
+    "pools": {
+      "treasure": 1,
+      "shop": 1,
+      "book": 1
+    },
+    "sets": [],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "slateBlue",
+      "label": "BP"
+    },
+    "active": {
+      "charge": "room",
+      "max": 3,
+      "effect": "blueprint",
+      "params": {}
+    }
+  },
+  {
+    "id": "tallow_pact",
+    "name": "Tallow Pact",
+    "tagline": "Pay in wax.",
+    "description": "Costs half a wax heart: +2 Damage points until you leave the room. No charge.",
+    "type": "active",
+    "quality": 2,
+    "pools": {
+      "treasure": 1,
+      "boss": 0.5,
+      "bargain": 1,
+      "book": 1
+    },
+    "sets": [],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "ember",
+      "label": "TP"
+    },
+    "active": {
+      "charge": "none",
+      "max": 0,
+      "effect": "tallowPact",
+      "params": {
+        "halves": 1,
+        "damagePoints": 2
+      }
+    }
+  },
+  {
+    "id": "spare_spring",
+    "name": "Spare Spring",
+    "tagline": "Boing.",
+    "description": "Dash 3 tiles the way you're moving, invulnerable and over pits. Recharges in 3 s.",
+    "type": "active",
+    "quality": 2,
+    "pools": {
+      "treasure": 1,
+      "shop": 1,
+      "book": 1
+    },
+    "sets": ["clockwork"],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "yellow",
+      "label": "SP"
+    },
+    "active": {
+      "charge": "timed",
+      "max": 3,
+      "effect": "dash",
+      "params": {
+        "tiles": 3,
+        "steps": 10
+      }
+    }
+  },
+  {
+    "id": "glass_jar",
+    "name": "Glass Jar",
+    "tagline": "Catch them all.",
+    "description": "Catch every enemy shot on screen. Every 8 caught gives you a gear.",
+    "type": "active",
+    "quality": 2,
+    "pools": {
+      "treasure": 1,
+      "shop": 1,
+      "book": 1
+    },
+    "sets": [],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "silver",
+      "label": "GJ"
+    },
+    "active": {
+      "charge": "room",
+      "max": 3,
+      "effect": "jar",
+      "params": {
+        "perGear": 8
+      }
+    }
+  },
+  {
+    "id": "ferry_bell",
+    "name": "Ferry Bell",
+    "tagline": "Last call.",
+    "description": "Go to the nearest special room you haven't visited. Only in a cleared room.",
+    "type": "active",
+    "quality": 3,
+    "pools": {
+      "treasure": 1,
+      "secret": 0.5,
+      "book": 1,
+      "star": 1
+    },
+    "sets": ["bell"],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "violet",
+      "label": "FB"
+    },
+    "active": {
+      "charge": "room",
+      "max": 12,
+      "effect": "ferry",
+      "params": {}
+    }
+  },
+  {
+    "id": "second_wick",
+    "name": "Second Wick",
+    "tagline": "Keep a spare.",
+    "description": "When you die, come back in the previous room with 2 wax hearts. Used up.",
+    "type": "passive",
+    "quality": 3,
+    "pools": {
+      "treasure": 1,
+      "secret": 1,
+      "grace": 1
+    },
+    "sets": [],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "wax",
+      "label": "2W"
+    },
+    "extraLife": "previousRoom"
+  },
+  {
+    "id": "spare_ember",
+    "name": "Spare Ember",
+    "tagline": "Not out yet.",
+    "description": "When you die, rise where you fell with 1 ember heart, and every enemy in the room takes 50 damage. Used up.",
+    "type": "passive",
+    "quality": 2,
+    "pools": {
+      "secret": 1,
+      "bargain": 1
+    },
+    "sets": [],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "ember",
+      "label": "SE"
+    },
+    "extraLife": "here"
+  },
+  {
+    "id": "ash_crown",
+    "name": "Ash Crown",
+    "tagline": "Heavy is the flame.",
+    "description": "+2 Damage points. −0.15 Speed.",
+    "type": "passive",
+    "quality": 3,
+    "pools": {
+      "bargain": 1
+    },
+    "sets": [],
+    "stats": {
+      "damagePoints": 2,
+      "speed": -0.15
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "soot",
+      "label": "AC"
+    }
+  },
+  {
+    "id": "bitter_wick",
+    "name": "Bitter Wick",
+    "tagline": "Burns hot, burns short.",
+    "description": "Damage × 1.35. −1.5 Range.",
+    "type": "passive",
+    "quality": 3,
+    "pools": {
+      "bargain": 1
+    },
+    "sets": [],
+    "stats": {
+      "damageMult": 1.35,
+      "range": -1.5
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "ember",
+      "label": "BW"
+    }
+  },
+  {
+    "id": "hungry_flame",
+    "name": "Hungry Flame",
+    "tagline": "It eats what it kills.",
+    "description": "Kills have an 8% chance to give half an ember heart. −1 Luck.",
+    "type": "passive",
+    "quality": 3,
+    "pools": {
+      "bargain": 1
+    },
+    "sets": [],
+    "stats": {
+      "luck": -1
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "flareRed",
+      "label": "HF"
+    },
+    "hooks": [
+      {
+        "on": "onKill",
+        "effect": "emberOnKill",
+        "params": {
+          "chance": 0.08,
+          "halves": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cinder_tithe",
+    "name": "Cinder Tithe",
+    "tagline": "Paid in brass, every time.",
+    "description": "+3 Fire Rate points. Each time you're hurt, you lose 3 gears.",
+    "type": "passive",
+    "quality": 2,
+    "pools": {
+      "bargain": 1
+    },
+    "sets": [],
+    "stats": {
+      "fireRatePoints": 3
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "rust",
+      "label": "CT"
+    },
+    "hooks": [
+      {
+        "on": "onPlayerHurt",
+        "effect": "loseGears",
+        "params": {
+          "amount": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "grave_lantern",
+    "name": "Grave Lantern",
+    "tagline": "It knows where they hide.",
+    "description": "Shots pierce 1 enemy and home in. −2 Range.",
+    "type": "passive",
+    "quality": 3,
+    "pools": {
+      "bargain": 1
+    },
+    "sets": [],
+    "stats": {
+      "range": -2
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "violetGray",
+      "label": "GL"
+    },
+    "shot": {
+      "behaviors": [
+        {
+          "kind": "pierce",
+          "count": 1
+        },
+        {
+          "kind": "homing",
+          "strength": 0.06,
+          "rangeTiles": 4
+        }
+      ],
+      "tint": "violet"
+    }
+  },
+  {
+    "id": "black_tallow",
+    "name": "Black Tallow",
+    "tagline": "Every shot a small funeral.",
+    "description": "Shots burst on impact (¾ tile, 40% of your damage). −1 Fire Rate point.",
+    "type": "passive",
+    "quality": 3,
+    "pools": {
+      "bargain": 1
+    },
+    "sets": [],
+    "stats": {
+      "fireRatePoints": -1
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "ink",
+      "label": "BT"
+    },
+    "shot": {
+      "behaviors": [
+        {
+          "kind": "explode",
+          "radiusTiles": 0.75,
+          "damageMult": 0.4
+        }
+      ],
+      "tint": "soot"
+    }
+  },
+  {
+    "id": "mended_wick",
+    "name": "Mended Wick",
+    "tagline": "Patched, but burning.",
+    "description": "+1 wax heart. Each new floor heals 1 heart.",
+    "type": "passive",
+    "quality": 2,
+    "pools": {
+      "grace": 1
+    },
+    "sets": [],
+    "stats": {},
+    "onGain": {
+      "waxContainers": 1
+    },
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "wax",
+      "label": "MW"
+    },
+    "hooks": [
+      {
+        "on": "onFloorStart",
+        "effect": "healPlayer",
+        "params": {
+          "halves": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "votive_glass",
+    "name": "Votive Glass",
+    "tagline": "A small prayer, kept under glass.",
+    "description": "The first hit you take in each room is blocked.",
+    "type": "passive",
+    "quality": 3,
+    "pools": {
+      "grace": 1
+    },
+    "sets": [],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "silver",
+      "label": "VG"
+    },
+    "hooks": [
+      {
+        "on": "onRoomEnter",
+        "effect": "roomShield",
+        "params": {}
+      },
+      {
+        "on": "onPlayerHurt",
+        "effect": "blockHit",
+        "params": {}
+      }
+    ]
+  },
+  {
+    "id": "hearth_bell",
+    "name": "Hearth Bell",
+    "tagline": "Supper's ready.",
+    "description": "Clearing a room has a 25% chance to leave half a wax heart.",
+    "type": "passive",
+    "quality": 1,
+    "pools": {
+      "grace": 1
+    },
+    "sets": [],
+    "stats": {},
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "brass",
+      "label": "HB"
+    },
+    "hooks": [
+      {
+        "on": "onRoomClear",
+        "effect": "waxOnClear",
+        "params": {
+          "chance": 0.25
+        }
+      }
+    ]
+  },
+  {
+    "id": "kind_ember",
+    "name": "Kind Ember",
+    "tagline": "Warm hands.",
+    "description": "+1 Luck, +0.1 Speed.",
+    "type": "passive",
+    "quality": 1,
+    "pools": {
+      "grace": 1
+    },
+    "sets": [],
+    "stats": {
+      "luck": 1,
+      "speed": 0.1
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "amber",
+      "label": "KE"
+    }
+  },
+  {
+    "id": "patient_flame",
+    "name": "Patient Flame",
+    "tagline": "Wait for it.",
+    "description": "+2 Range. Shots slow enemies 25% of the time.",
+    "type": "passive",
+    "quality": 2,
+    "pools": {
+      "grace": 1
+    },
+    "sets": [],
+    "stats": {
+      "range": 2
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "seafoam",
+      "label": "PF"
+    },
+    "shot": {
+      "behaviors": [
+        {
+          "kind": "status",
+          "effect": "slow",
+          "chance": 0.25,
+          "seconds": 1.5
+        }
+      ],
+      "tint": "seafoam"
+    }
+  },
+  {
+    "id": "guiding_light",
+    "name": "Guiding Light",
+    "tagline": "This way.",
+    "description": "Shots home in on enemies. +1 Range.",
+    "type": "passive",
+    "quality": 2,
+    "pools": {
+      "grace": 1
+    },
+    "sets": [],
+    "stats": {
+      "range": 1
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "cream",
+      "label": "GD"
+    },
+    "shot": {
+      "behaviors": [
+        {
+          "kind": "homing",
+          "strength": 0.05,
+          "rangeTiles": 4
+        }
+      ],
+      "tint": "cream"
+    }
+  },
+  {
+    "id": "hollow_relic",
+    "name": "Hollow Relic",
+    "tagline": "Whatever was here is gone.",
+    "description": "+1 Damage point. Found only when every pool is empty.",
+    "type": "passive",
+    "quality": 0,
+    "pools": {},
+    "sets": [],
+    "stats": {
+      "damagePoints": 1
+    },
+    "onGain": {},
+    "mapReveal": "",
+    "dropRules": [],
+    "lockedChestFreeChance": 0,
+    "unlock": null,
+    "look": {
+      "color": "stone",
+      "label": "HR"
+    }
+  }
+]

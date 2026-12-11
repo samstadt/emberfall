@@ -1,0 +1,59 @@
+[
+  {
+    "id": "belfry",
+    "name": "The Flooded Belfry",
+    "floors": [1, 2],
+    "enemyPool": ["drip", "puddlejumper", "bellhop", "wick_eater_moth", "barnacle_cluster"],
+    "budgetByDifficulty": [3, 4, 6, 8, 10],
+    "bosses": ["matron_cistern"],
+    "miniBosses": ["sexton"],
+    "templateFolder": "belfry"
+  },
+  {
+    "id": "gearworks",
+    "name": "The Gearworks",
+    "floors": [3, 4],
+    "enemyPool": ["gnat_gear", "rustcrawler", "clock_sentinel", "barnacle_cluster", "pressure_valve"],
+    "budgetByDifficulty": [4, 6, 8, 10, 12],
+    "bosses": ["gearwright"],
+    "miniBosses": ["foreman_rivet"],
+    "templateFolder": "gearworks",
+    "bossTemplate": "special_boss_gearworks"
+  },
+  {
+    "id": "archive",
+    "name": "The Drowned Archive",
+    "floors": [5, 6],
+    "enemyPool": ["drip", "puddlejumper", "inkblot", "clock_sentinel", "hollow_choir"],
+    "budgetByDifficulty": [5, 7, 9, 11, 13],
+    "bosses": ["bound_librarian"],
+    "miniBosses": ["margin_wraith"],
+    "templateFolder": "archive",
+    "bossTemplate": "special_boss_archive"
+  },
+  {
+    "id": "well",
+    "name": "The Lantern Well",
+    "floors": [7, 8],
+    "enemyPool": ["gnat_gear", "wick_eater_moth", "hollow_choir", "lampjack"],
+    "budgetByDifficulty": [5, 7, 10, 12, 14],
+    "bosses": ["glowmaw"],
+    "miniBosses": ["wickless"],
+    "templateFolder": "well",
+    "bossTemplate": "special_boss_well",
+    "dark": true
+  },
+  {
+    "id": "lantern",
+    "name": "The Great Lantern",
+    "floors": [9],
+    "enemyPool": [],
+    "budgetByDifficulty": [0, 0, 0, 0, 0],
+    "bosses": ["undertow"],
+    "miniBosses": [],
+    "templateFolder": "special",
+    "bossTemplate": "special_finale",
+    "dark": true,
+    "finale": true
+  }
+]

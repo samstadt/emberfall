@@ -1,0 +1,38 @@
+{
+  "name": "How to play",
+  "character": "wick",
+  "biome": "belfry",
+  "rooms": [
+    {
+      "template": "tutorial_move",
+      "hint": ["WASD  MOVE", "ARROWS  SHOOT", "TAKE THE DOOR ON THE RIGHT"],
+      "hintPad": ["L-STICK  MOVE", "R-STICK  SHOOT", "TAKE THE DOOR ON THE RIGHT"]
+    },
+    {
+      "template": "tutorial_fight",
+      "hint": ["DOORS SHUT WHILE ENEMIES LIVE", "PUT THEM OUT TO MOVE ON"]
+    },
+    {
+      "template": "tutorial_flare",
+      "pickups": [{ "pickup": "flare_single", "tx": 3, "ty": 4 }],
+      "hidden": "ember_full",
+      "hint": ["E  DROP A FLARE, THEN STEP BACK", "FLARES BREAK ROCKS", "A MARKED ROCK HIDES SOMETHING"],
+      "hintPad": ["LT  DROP A FLARE, THEN STEP BACK", "FLARES BREAK ROCKS", "A MARKED ROCK HIDES SOMETHING"]
+    },
+    {
+      "template": "tutorial_key",
+      "pickups": [{ "pickup": "key_single", "tx": 7, "ty": 2 }],
+      "hint": ["A KEY OPENS A LOCKED DOOR", "WALK INTO IT WITH A KEY"]
+    },
+    {
+      "template": "tutorial_item",
+      "locked": true,
+      "item": "bellows",
+      "hint": ["WALK INTO AN ITEM TO TAKE IT", "ITEMS CHANGE YOUR FLAME"]
+    },
+    {
+      "template": "tutorial_end",
+      "hint": ["CLEAR THE ROOM", "THE TRAPDOOR LEADS DOWN"]
+    }
+  ]
+}

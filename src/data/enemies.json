@@ -1,0 +1,450 @@
+[
+  {
+    "id": "drip",
+    "name": "Drip",
+    "hp": 6,
+    "radius": 6,
+    "speed": 60,
+    "flying": false,
+    "anchored": false,
+    "biomes": ["belfry", "archive"],
+    "budgetCost": 2,
+    "championAllowed": true,
+    "look": {
+      "shape": "circle",
+      "size": 16,
+      "color": "teal",
+      "label": "DR"
+    },
+    "behaviors": [
+      {
+        "kind": "chase"
+      },
+      {
+        "kind": "splitOnDeath",
+        "into": "droplet",
+        "count": 2,
+        "tell": {
+          "kind": "wobble",
+          "steps": 20
+        }
+      }
+    ],
+    "drops": "enemy_common"
+  },
+  {
+    "id": "droplet",
+    "name": "Droplet",
+    "hp": 2,
+    "radius": 4,
+    "speed": 92,
+    "flying": false,
+    "anchored": false,
+    "biomes": [],
+    "budgetCost": 1,
+    "championAllowed": false,
+    "look": {
+      "shape": "circle",
+      "size": 10,
+      "color": "seafoam",
+      "label": "DL"
+    },
+    "behaviors": [
+      {
+        "kind": "chase"
+      }
+    ],
+    "drops": "none"
+  },
+  {
+    "id": "puddlejumper",
+    "name": "Puddlejumper",
+    "hp": 12,
+    "radius": 7,
+    "speed": 0,
+    "flying": false,
+    "anchored": false,
+    "biomes": ["belfry", "archive"],
+    "budgetCost": 3,
+    "championAllowed": true,
+    "look": {
+      "shape": "circle",
+      "size": 16,
+      "color": "slateBlue",
+      "label": "PJ"
+    },
+    "behaviors": [
+      {
+        "kind": "hop",
+        "interval": 72,
+        "range": 4,
+        "airSteps": 30,
+        "tell": {
+          "kind": "crouch",
+          "steps": 20
+        }
+      },
+      {
+        "kind": "ringShot",
+        "on": "land",
+        "count": 4,
+        "speed": "slow",
+        "color": "cyan"
+      }
+    ],
+    "drops": "enemy_common"
+  },
+  {
+    "id": "bellhop",
+    "name": "Bellhop",
+    "hp": 15,
+    "radius": 7,
+    "speed": 0,
+    "flying": false,
+    "anchored": true,
+    "biomes": ["belfry"],
+    "budgetCost": 3,
+    "championAllowed": true,
+    "look": {
+      "shape": "square",
+      "size": 16,
+      "color": "violetGray",
+      "label": "BH"
+    },
+    "behaviors": [
+      {
+        "kind": "burstShot",
+        "interval": 150,
+        "count": 3,
+        "spacing": 7,
+        "speed": "normal",
+        "color": "violet",
+        "tell": {
+          "kind": "glow",
+          "steps": 36
+        }
+      }
+    ],
+    "drops": "enemy_common"
+  },
+  {
+    "id": "mimic",
+    "name": "Mimic",
+    "hp": 20,
+    "radius": 7,
+    "speed": 55,
+    "flying": false,
+    "anchored": false,
+    "biomes": [],
+    "budgetCost": 0,
+    "championAllowed": false,
+    "look": {
+      "shape": "square",
+      "size": 16,
+      "color": "rust",
+      "label": "MC"
+    },
+    "behaviors": [
+      {
+        "kind": "chase"
+      }
+    ],
+    "drops": "enemy_common"
+  },
+  {
+    "id": "gnat_gear",
+    "name": "Gnat Gear",
+    "hp": 3,
+    "radius": 4,
+    "speed": 95,
+    "flying": true,
+    "anchored": false,
+    "biomes": ["gearworks", "well"],
+    "budgetCost": 3,
+    "championAllowed": true,
+    "look": {
+      "shape": "triangle",
+      "size": 10,
+      "color": "brass",
+      "label": "GN"
+    },
+    "behaviors": [
+      {
+        "kind": "dart",
+        "interval": 24,
+        "towardChance": 0.55
+      }
+    ],
+    "drops": "enemy_common",
+    "group": [3, 5]
+  },
+  {
+    "id": "rustcrawler",
+    "name": "Rustcrawler",
+    "hp": 18,
+    "radius": 7,
+    "speed": 0,
+    "flying": false,
+    "anchored": true,
+    "biomes": ["gearworks"],
+    "budgetCost": 4,
+    "championAllowed": true,
+    "look": {
+      "shape": "circle",
+      "size": 16,
+      "color": "rust",
+      "label": "RC"
+    },
+    "behaviors": [
+      {
+        "kind": "burrow",
+        "interval": 90,
+        "underSteps": 45,
+        "lagSteps": 60,
+        "tell": {
+          "kind": "rumble",
+          "steps": 36
+        }
+      }
+    ],
+    "drops": "enemy_common"
+  },
+  {
+    "id": "wick_eater_moth",
+    "name": "Wick-Eater Moth",
+    "hp": 10,
+    "radius": 6,
+    "speed": 70,
+    "flying": true,
+    "anchored": false,
+    "biomes": ["belfry", "well"],
+    "budgetCost": 3,
+    "championAllowed": true,
+    "look": {
+      "shape": "triangle",
+      "size": 14,
+      "color": "violetGray",
+      "label": "MO"
+    },
+    "behaviors": [
+      {
+        "kind": "circleDive",
+        "interval": 120,
+        "radiusTiles": 3,
+        "diveSpeed": 200,
+        "diveSteps": 40,
+        "tell": {
+          "kind": "flap",
+          "steps": 30
+        }
+      }
+    ],
+    "drops": "enemy_common"
+  },
+  {
+    "id": "clock_sentinel",
+    "name": "Clock Sentinel",
+    "hp": 25,
+    "radius": 8,
+    "speed": 0,
+    "flying": false,
+    "anchored": true,
+    "biomes": ["gearworks", "archive"],
+    "budgetCost": 5,
+    "championAllowed": true,
+    "look": {
+      "shape": "square",
+      "size": 18,
+      "color": "slate",
+      "label": "CS"
+    },
+    "behaviors": [
+      {
+        "kind": "charge",
+        "chargeSpeed": 220,
+        "alignPx": 10,
+        "stunSteps": 60,
+        "cooldown": 40,
+        "tell": {
+          "kind": "rear",
+          "steps": 24
+        }
+      }
+    ],
+    "drops": "enemy_common"
+  },
+  {
+    "id": "barnacle_cluster",
+    "name": "Barnacle Cluster",
+    "hp": 30,
+    "radius": 9,
+    "speed": 0,
+    "flying": false,
+    "anchored": true,
+    "biomes": ["belfry", "gearworks"],
+    "budgetCost": 6,
+    "championAllowed": true,
+    "look": {
+      "shape": "square",
+      "size": 20,
+      "color": "moss",
+      "label": "BC"
+    },
+    "behaviors": [
+      {
+        "kind": "summon",
+        "into": "drip",
+        "interval": 240,
+        "max": 3,
+        "tell": {
+          "kind": "bulge",
+          "steps": 40
+        }
+      }
+    ],
+    "drops": "enemy_common"
+  },
+  {
+    "id": "pressure_valve",
+    "name": "Pressure Valve",
+    "hp": 16,
+    "radius": 7,
+    "speed": 40,
+    "flying": false,
+    "anchored": false,
+    "biomes": ["gearworks"],
+    "budgetCost": 4,
+    "championAllowed": true,
+    "look": {
+      "shape": "circle",
+      "size": 16,
+      "color": "ember",
+      "label": "PV"
+    },
+    "behaviors": [
+      {
+        "kind": "chase"
+      },
+      {
+        "kind": "deathBurst",
+        "count": 8,
+        "speed": "slow",
+        "color": "shotWhite",
+        "warnBelow": 0.3
+      }
+    ],
+    "drops": "enemy_common"
+  },
+  {
+    "id": "inkblot",
+    "name": "Inkblot",
+    "hp": 10,
+    "radius": 7,
+    "speed": 40,
+    "flying": false,
+    "anchored": false,
+    "biomes": ["archive"],
+    "budgetCost": 2,
+    "championAllowed": true,
+    "look": {
+      "shape": "circle",
+      "size": 16,
+      "color": "soot",
+      "label": "IB"
+    },
+    "behaviors": [
+      {
+        "kind": "wander",
+        "turnSteps": 90
+      },
+      {
+        "kind": "trail",
+        "lifeSteps": 240
+      }
+    ],
+    "drops": "enemy_common"
+  },
+  {
+    "id": "hollow_choir",
+    "name": "Hollow Choir",
+    "hp": 14,
+    "radius": 7,
+    "speed": 28,
+    "flying": true,
+    "anchored": false,
+    "ghost": true,
+    "biomes": ["archive", "well"],
+    "budgetCost": 4,
+    "championAllowed": true,
+    "look": {
+      "shape": "triangle",
+      "size": 16,
+      "color": "silver",
+      "label": "HC"
+    },
+    "behaviors": [
+      {
+        "kind": "phase",
+        "visibleSteps": 240,
+        "hiddenSteps": 90,
+        "fadeSteps": 30
+      },
+      {
+        "kind": "aimedShot",
+        "interval": 180,
+        "speed": "slow",
+        "color": "violet",
+        "homingDegPerSec": 60,
+        "lifeSteps": 300,
+        "tell": {
+          "kind": "sing",
+          "steps": 40
+        }
+      }
+    ],
+    "drops": "enemy_common"
+  },
+  {
+    "id": "lampjack",
+    "name": "Lampjack",
+    "hp": 45,
+    "radius": 7,
+    "speed": 24,
+    "flying": false,
+    "anchored": false,
+    "lightTiles": 3,
+    "biomes": ["well"],
+    "budgetCost": 7,
+    "championAllowed": true,
+    "look": {
+      "shape": "square",
+      "size": 20,
+      "color": "brass",
+      "label": "LJ"
+    },
+    "behaviors": [
+      {
+        "kind": "chase"
+      },
+      {
+        "kind": "frontShield",
+        "arcDeg": 110,
+        "turnDegPerSec": 50
+      },
+      {
+        "kind": "fanShot",
+        "interval": 180,
+        "count": 5,
+        "arcDeg": 60,
+        "speed": "normal",
+        "color": "shotWhite",
+        "fromFacing": true,
+        "tell": {
+          "kind": "brighten",
+          "steps": 36
+        }
+      }
+    ],
+    "drops": "enemy_common"
+  }
+]

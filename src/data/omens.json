@@ -1,0 +1,52 @@
+{
+  "omens": [
+    {
+      "id": "gloom",
+      "name": "Gloom",
+      "description": "The light shrinks this floor.",
+      "color": "violet",
+      "weight": 1,
+      "oddFloorsOnly": false
+    },
+    {
+      "id": "fog_of_hours",
+      "name": "Fog of Hours",
+      "description": "No minimap this floor.",
+      "color": "slateBlue",
+      "weight": 1,
+      "oddFloorsOnly": false
+    },
+    {
+      "id": "doubled_floor",
+      "name": "Doubled Floor",
+      "description": "Two floors in one: more rooms, two bosses.",
+      "color": "flareRed",
+      "weight": 1,
+      "oddFloorsOnly": true
+    },
+    {
+      "id": "veiled_wax",
+      "name": "Veiled Wax",
+      "description": "Your hearts are hidden.",
+      "color": "wax",
+      "weight": 1,
+      "oddFloorsOnly": false
+    },
+    {
+      "id": "shuffled_hands",
+      "name": "Shuffled Hands",
+      "description": "Items show as ? until taken.",
+      "color": "teal",
+      "weight": 1,
+      "oddFloorsOnly": false
+    },
+    {
+      "id": "restless_doors",
+      "name": "Restless Doors",
+      "description": "Doors sometimes lead somewhere else.",
+      "color": "brass",
+      "weight": 1,
+      "oddFloorsOnly": false
+    }
+  ]
+}

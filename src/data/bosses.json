@@ -1,0 +1,1292 @@
+[
+  {
+    "id": "sexton",
+    "name": "The Sexton",
+    "introLine": "He rings the hours nobody keeps",
+    "boss": true,
+    "hp": 200,
+    "radius": 11,
+    "speed": 30,
+    "flying": false,
+    "anchored": false,
+    "biomes": ["belfry"],
+    "budgetCost": 0,
+    "championAllowed": false,
+    "look": {
+      "shape": "triangle",
+      "size": 28,
+      "color": "slate",
+      "label": "SXT"
+    },
+    "behaviors": [
+      {
+        "kind": "chase",
+        "speedScale": 0.6
+      },
+      {
+        "kind": "fanShot",
+        "interval": 110,
+        "count": 7,
+        "arcDeg": 120,
+        "speed": "fast",
+        "color": "violet",
+        "rangeTiles": 3.5,
+        "tell": {
+          "kind": "rear",
+          "steps": 30
+        }
+      },
+      {
+        "kind": "summon",
+        "into": "sexton_bell",
+        "interval": 300,
+        "max": 2,
+        "tell": {
+          "kind": "bulge",
+          "steps": 40
+        }
+      }
+    ],
+    "phases": [
+      {
+        "below": 0.5,
+        "behaviors": [
+          {
+            "kind": "chase",
+            "speedScale": 0.8
+          },
+          {
+            "kind": "fanShot",
+            "interval": 90,
+            "count": 9,
+            "arcDeg": 160,
+            "speed": "fast",
+            "color": "violet",
+            "rangeTiles": 4,
+            "tell": {
+              "kind": "rear",
+              "steps": 26
+            }
+          },
+          {
+            "kind": "summon",
+            "into": "sexton_bell",
+            "interval": 240,
+            "max": 3,
+            "tell": {
+              "kind": "bulge",
+              "steps": 36
+            }
+          },
+          {
+            "kind": "ringShot",
+            "on": "interval",
+            "interval": 160,
+            "count": 8,
+            "speed": "slow",
+            "color": "cyan",
+            "tell": {
+              "kind": "glow",
+              "steps": 36
+            }
+          }
+        ]
+      }
+    ],
+    "drops": "none"
+  },
+  {
+    "id": "foreman_rivet",
+    "name": "Foreman Rivet",
+    "introLine": "Quota first. Safety second",
+    "boss": true,
+    "hp": 340,
+    "radius": 12,
+    "speed": 40,
+    "flying": false,
+    "anchored": false,
+    "biomes": ["gearworks"],
+    "budgetCost": 0,
+    "championAllowed": false,
+    "look": {
+      "shape": "hexagon",
+      "size": 28,
+      "color": "rust",
+      "label": "RVT"
+    },
+    "behaviors": [
+      {
+        "kind": "chase",
+        "speedScale": 0.5
+      },
+      {
+        "kind": "charge",
+        "chargeSpeed": 240,
+        "alignPx": 40,
+        "stunSteps": 50,
+        "cooldown": 60,
+        "tell": {
+          "kind": "rear",
+          "steps": 30
+        }
+      },
+      {
+        "kind": "ringShot",
+        "on": "interval",
+        "interval": 170,
+        "count": 8,
+        "speed": "normal",
+        "color": "shotWhite",
+        "tell": {
+          "kind": "crouch",
+          "steps": 40
+        }
+      }
+    ],
+    "phases": [
+      {
+        "below": 0.5,
+        "behaviors": [
+          {
+            "kind": "chase",
+            "speedScale": 0.7
+          },
+          {
+            "kind": "charge",
+            "chargeSpeed": 260,
+            "alignPx": 56,
+            "stunSteps": 40,
+            "cooldown": 40,
+            "tell": {
+              "kind": "rear",
+              "steps": 26
+            }
+          },
+          {
+            "kind": "ringShot",
+            "on": "interval",
+            "interval": 140,
+            "count": 12,
+            "speed": "normal",
+            "color": "shotWhite",
+            "spinDeg": 15,
+            "tell": {
+              "kind": "crouch",
+              "steps": 36
+            }
+          },
+          {
+            "kind": "summon",
+            "into": "gnat_gear",
+            "interval": 360,
+            "max": 3,
+            "count": 3,
+            "tell": {
+              "kind": "bulge",
+              "steps": 40
+            }
+          }
+        ]
+      }
+    ],
+    "drops": "none"
+  },
+  {
+    "id": "matron_cistern",
+    "name": "Matron Cistern",
+    "introLine": "Everything drains to her",
+    "boss": true,
+    "hp": 450,
+    "radius": 16,
+    "speed": 0,
+    "flying": false,
+    "anchored": true,
+    "biomes": ["belfry"],
+    "budgetCost": 0,
+    "championAllowed": false,
+    "look": {
+      "shape": "square",
+      "size": 36,
+      "color": "teal",
+      "label": "MTR"
+    },
+    "behaviors": [
+      {
+        "kind": "burstShot",
+        "interval": 80,
+        "count": 3,
+        "spacing": 8,
+        "speed": "normal",
+        "color": "cyan",
+        "tell": {
+          "kind": "glow",
+          "steps": 30
+        }
+      },
+      {
+        "kind": "sweep",
+        "interval": 240,
+        "arcDeg": 180,
+        "steps": 60,
+        "every": 4,
+        "speed": "normal",
+        "color": "cyan",
+        "tell": {
+          "kind": "bulge",
+          "steps": 48
+        }
+      }
+    ],
+    "phases": [
+      {
+        "below": 0.6,
+        "behaviors": [
+          {
+            "kind": "burstShot",
+            "interval": 90,
+            "count": 3,
+            "spacing": 8,
+            "speed": "normal",
+            "color": "cyan",
+            "tell": {
+              "kind": "glow",
+              "steps": 30
+            }
+          },
+          {
+            "kind": "summon",
+            "into": "drip",
+            "interval": 480,
+            "max": 4,
+            "count": 2,
+            "tell": {
+              "kind": "bulge",
+              "steps": 40
+            }
+          },
+          {
+            "kind": "flood",
+            "interval": 420,
+            "wetSteps": 300,
+            "tell": {
+              "kind": "bulge",
+              "steps": 50
+            }
+          }
+        ]
+      },
+      {
+        "below": 0.25,
+        "behaviors": [
+          {
+            "kind": "ringShot",
+            "on": "interval",
+            "interval": 50,
+            "count": 10,
+            "speed": "slow",
+            "color": "cyan",
+            "spinDeg": 12,
+            "hasteTo": 0.45
+          },
+          {
+            "kind": "burstShot",
+            "interval": 150,
+            "count": 2,
+            "spacing": 10,
+            "speed": "normal",
+            "color": "violet",
+            "tell": {
+              "kind": "glow",
+              "steps": 30
+            }
+          }
+        ]
+      }
+    ],
+    "drops": "none"
+  },
+  {
+    "id": "gearwright",
+    "name": "The Gearwright",
+    "introLine": "Every part in its place. Including you",
+    "boss": true,
+    "hp": 650,
+    "radius": 14,
+    "speed": 60,
+    "flying": false,
+    "anchored": false,
+    "biomes": ["gearworks"],
+    "budgetCost": 0,
+    "championAllowed": false,
+    "look": {
+      "shape": "hexagon",
+      "size": 34,
+      "color": "brass",
+      "label": "GWR"
+    },
+    "behaviors": [
+      {
+        "kind": "rail",
+        "speed": 70,
+        "insetTiles": 1
+      },
+      {
+        "kind": "bounceShot",
+        "interval": 100,
+        "count": 3,
+        "spreadDeg": 40,
+        "speed": "normal",
+        "bounces": 2,
+        "drag": 0.96,
+        "lifeSteps": 300,
+        "color": "shotWhite",
+        "tell": {
+          "kind": "crouch",
+          "steps": 30
+        }
+      }
+    ],
+    "phases": [
+      {
+        "below": 0.66,
+        "behaviors": [
+          {
+            "kind": "pistonPattern",
+            "interval": 150,
+            "spacingTiles": 2
+          },
+          {
+            "kind": "burstShot",
+            "interval": 75,
+            "count": 2,
+            "spacing": 10,
+            "speed": "fast",
+            "color": "violet",
+            "tell": {
+              "kind": "glow",
+              "steps": 24
+            }
+          }
+        ]
+      },
+      {
+        "below": 0.33,
+        "behaviors": [
+          {
+            "kind": "chase",
+            "speedScale": 0.9
+          },
+          {
+            "kind": "fanShot",
+            "interval": 80,
+            "count": 7,
+            "arcDeg": 140,
+            "speed": "fast",
+            "color": "shotWhite",
+            "rangeTiles": 2.5,
+            "tell": {
+              "kind": "rear",
+              "steps": 30
+            }
+          },
+          {
+            "kind": "summon",
+            "into": "gear_mine",
+            "interval": 120,
+            "max": 3,
+            "tell": {
+              "kind": "crouch",
+              "steps": 20
+            }
+          }
+        ]
+      }
+    ],
+    "drops": "none"
+  },
+  {
+    "id": "sexton_bell",
+    "name": "Sexton's Bell",
+    "hp": 10,
+    "radius": 6,
+    "speed": 0,
+    "flying": false,
+    "anchored": true,
+    "biomes": ["belfry"],
+    "budgetCost": 0,
+    "championAllowed": false,
+    "look": {
+      "shape": "circle",
+      "size": 12,
+      "color": "brass",
+      "label": "b"
+    },
+    "behaviors": [
+      {
+        "kind": "ringShot",
+        "on": "interval",
+        "interval": 120,
+        "count": 6,
+        "speed": "slow",
+        "color": "cyan",
+        "tell": {
+          "kind": "glow",
+          "steps": 30
+        }
+      },
+      {
+        "kind": "selfDestruct",
+        "afterSteps": 480,
+        "tell": {
+          "kind": "wobble",
+          "steps": 40
+        }
+      }
+    ],
+    "drops": "none"
+  },
+  {
+    "id": "gear_mine",
+    "name": "Gear Mine",
+    "hp": 6,
+    "radius": 5,
+    "speed": 0,
+    "flying": false,
+    "anchored": true,
+    "biomes": ["gearworks"],
+    "budgetCost": 0,
+    "championAllowed": false,
+    "look": {
+      "shape": "hexagon",
+      "size": 10,
+      "color": "silver",
+      "label": "m"
+    },
+    "behaviors": [
+      {
+        "kind": "selfDestruct",
+        "afterSteps": 120,
+        "tell": {
+          "kind": "glow",
+          "steps": 40
+        }
+      },
+      {
+        "kind": "deathBurst",
+        "count": 8,
+        "speed": "normal",
+        "color": "shotWhite",
+        "warnBelow": 0
+      }
+    ],
+    "drops": "none"
+  },
+  {
+    "id": "margin_wraith",
+    "name": "The Margin Wraith",
+    "introLine": "Every margin holds a note. Most of them lie",
+    "boss": true,
+    "hp": 320,
+    "radius": 9,
+    "speed": 45,
+    "flying": true,
+    "anchored": false,
+    "biomes": ["archive"],
+    "budgetCost": 0,
+    "championAllowed": false,
+    "look": {
+      "shape": "square",
+      "size": 20,
+      "color": "cream",
+      "label": "PG"
+    },
+    "behaviors": [
+      {
+        "kind": "wander",
+        "turnSteps": 60
+      },
+      {
+        "kind": "decoys",
+        "into": "margin_page",
+        "count": 2,
+        "interval": 480,
+        "holdSteps": 300,
+        "tell": {
+          "kind": "flutter",
+          "steps": 45
+        }
+      },
+      {
+        "kind": "aimedShot",
+        "interval": 100,
+        "count": 3,
+        "spreadDeg": 30,
+        "speed": "normal",
+        "color": "violet",
+        "tell": {
+          "kind": "glow",
+          "steps": 30
+        }
+      }
+    ],
+    "phases": [
+      {
+        "below": 0.5,
+        "behaviors": [
+          {
+            "kind": "wander",
+            "turnSteps": 45,
+            "speedScale": 1.3
+          },
+          {
+            "kind": "decoys",
+            "into": "margin_page",
+            "count": 4,
+            "interval": 420,
+            "holdSteps": 300,
+            "tell": {
+              "kind": "flutter",
+              "steps": 40
+            }
+          },
+          {
+            "kind": "aimedShot",
+            "interval": 80,
+            "count": 3,
+            "spreadDeg": 40,
+            "speed": "normal",
+            "color": "violet",
+            "tell": {
+              "kind": "glow",
+              "steps": 28
+            }
+          }
+        ]
+      }
+    ],
+    "drops": "none"
+  },
+  {
+    "id": "margin_page",
+    "name": "Margin Page",
+    "hp": 1,
+    "radius": 9,
+    "speed": 45,
+    "flying": true,
+    "anchored": false,
+    "biomes": [],
+    "budgetCost": 0,
+    "championAllowed": false,
+    "look": {
+      "shape": "square",
+      "size": 20,
+      "color": "cream",
+      "label": "PG"
+    },
+    "behaviors": [
+      {
+        "kind": "wander",
+        "turnSteps": 60
+      }
+    ],
+    "drops": "none"
+  },
+  {
+    "id": "wickless",
+    "name": "Wickless",
+    "introLine": "No flame. Only your aim, a moment late",
+    "boss": true,
+    "hp": 640,
+    "radius": 7,
+    "speed": 70,
+    "flying": false,
+    "anchored": false,
+    "lightTiles": 1.5,
+    "biomes": ["well"],
+    "budgetCost": 0,
+    "championAllowed": false,
+    "look": {
+      "shape": "circle",
+      "size": 18,
+      "color": "soot",
+      "label": "W"
+    },
+    "behaviors": [
+      {
+        "kind": "mirror",
+        "keepTiles": 3,
+        "delaySteps": 40,
+        "fireEvery": 18,
+        "speed": "normal",
+        "color": "violet"
+      },
+      {
+        "kind": "aimedShot",
+        "interval": 240,
+        "count": 3,
+        "spreadDeg": 30,
+        "speed": "slow",
+        "color": "violet",
+        "tell": {
+          "kind": "glow",
+          "steps": 36
+        }
+      }
+    ],
+    "phases": [
+      {
+        "below": 0.5,
+        "behaviors": [
+          {
+            "kind": "mirror",
+            "keepTiles": 3,
+            "delaySteps": 28,
+            "fireEvery": 14,
+            "speed": "normal",
+            "color": "violet",
+            "count": 2
+          },
+          {
+            "kind": "aimedShot",
+            "interval": 160,
+            "count": 5,
+            "spreadDeg": 60,
+            "speed": "slow",
+            "color": "violet",
+            "tell": {
+              "kind": "glow",
+              "steps": 32
+            }
+          }
+        ]
+      }
+    ],
+    "drops": "none"
+  },
+  {
+    "id": "bound_librarian",
+    "name": "The Bound Librarian",
+    "introLine": "Silence. The flood is reading",
+    "boss": true,
+    "hp": 850,
+    "radius": 11,
+    "speed": 0,
+    "flying": true,
+    "anchored": true,
+    "biomes": ["archive"],
+    "budgetCost": 0,
+    "championAllowed": false,
+    "look": {
+      "shape": "hexagon",
+      "size": 30,
+      "color": "silver",
+      "label": "LIB"
+    },
+    "behaviors": [
+      {
+        "kind": "teleport",
+        "interval": 300,
+        "goneSteps": 40,
+        "tell": {
+          "kind": "fade",
+          "steps": 36
+        }
+      },
+      {
+        "kind": "lineShot",
+        "interval": 150,
+        "spacingTiles": 1,
+        "gap": 3,
+        "speed": "slow",
+        "color": "violet",
+        "tell": {
+          "kind": "glow",
+          "steps": 40
+        }
+      }
+    ],
+    "phases": [
+      {
+        "below": 0.66,
+        "behaviors": [
+          {
+            "kind": "teleport",
+            "interval": 420,
+            "goneSteps": 40,
+            "tell": {
+              "kind": "fade",
+              "steps": 36
+            }
+          },
+          {
+            "kind": "pageRing",
+            "interval": 480,
+            "count": 28,
+            "gap": 4,
+            "radiusTiles": 7.5,
+            "shrinkTilesPerSec": 1.1,
+            "spinDegPerSec": 25,
+            "color": "shotWhite",
+            "tell": {
+              "kind": "flutter",
+              "steps": 50
+            }
+          },
+          {
+            "kind": "lineShot",
+            "interval": 200,
+            "spacingTiles": 1,
+            "gap": 3,
+            "speed": "slow",
+            "color": "violet",
+            "tell": {
+              "kind": "glow",
+              "steps": 40
+            }
+          }
+        ]
+      },
+      {
+        "below": 0.33,
+        "behaviors": [
+          {
+            "kind": "fanShot",
+            "interval": 110,
+            "count": 5,
+            "arcDeg": 70,
+            "speed": "slow",
+            "color": "violet",
+            "inks": true,
+            "tell": {
+              "kind": "glow",
+              "steps": 36
+            }
+          },
+          {
+            "kind": "summon",
+            "into": "hollow_choir",
+            "interval": 600,
+            "max": 2,
+            "count": 2,
+            "tell": {
+              "kind": "sing",
+              "steps": 50
+            }
+          },
+          {
+            "kind": "lineShot",
+            "interval": 170,
+            "spacingTiles": 1,
+            "gap": 3,
+            "speed": "slow",
+            "color": "shotWhite",
+            "tell": {
+              "kind": "crouch",
+              "steps": 40
+            }
+          }
+        ]
+      }
+    ],
+    "drops": "none"
+  },
+  {
+    "id": "glowmaw",
+    "name": "The Glowmaw",
+    "introLine": "Follow the light. It is hungry",
+    "boss": true,
+    "hp": 1700,
+    "radius": 14,
+    "speed": 25,
+    "flying": true,
+    "anchored": false,
+    "biomes": ["well"],
+    "budgetCost": 0,
+    "championAllowed": false,
+    "look": {
+      "shape": "hexagon",
+      "size": 36,
+      "color": "teal",
+      "label": "GM"
+    },
+    "behaviors": [
+      {
+        "kind": "lure",
+        "speed": 40,
+        "reachTiles": 4,
+        "orbitTiles": 1.2,
+        "orbitDegPerSec": 50
+      },
+      {
+        "kind": "lunge",
+        "interval": 200,
+        "speed": 260,
+        "steps": 40,
+        "tell": {
+          "kind": "jaw",
+          "steps": 36
+        }
+      }
+    ],
+    "phases": [
+      {
+        "below": 0.6,
+        "behaviors": [
+          {
+            "kind": "lure",
+            "speed": 40,
+            "reachTiles": 4,
+            "orbitTiles": 1.2,
+            "orbitDegPerSec": 50
+          },
+          {
+            "kind": "lunge",
+            "interval": 240,
+            "speed": 260,
+            "steps": 40,
+            "tell": {
+              "kind": "jaw",
+              "steps": 36
+            }
+          },
+          {
+            "kind": "aimedShot",
+            "interval": 90,
+            "speed": "slow",
+            "color": "cyan",
+            "glows": true,
+            "lifeSteps": 150,
+            "tell": {
+              "kind": "glow",
+              "steps": 30
+            }
+          }
+        ]
+      },
+      {
+        "below": 0.3,
+        "behaviors": [
+          {
+            "kind": "douse"
+          },
+          {
+            "kind": "lure",
+            "speed": 55,
+            "reachTiles": 4,
+            "orbitTiles": 1.2,
+            "orbitDegPerSec": 50
+          },
+          {
+            "kind": "lunge",
+            "interval": 150,
+            "speed": 300,
+            "steps": 40,
+            "tell": {
+              "kind": "jaw",
+              "steps": 30
+            }
+          },
+          {
+            "kind": "aimedShot",
+            "interval": 110,
+            "count": 2,
+            "spreadDeg": 30,
+            "speed": "slow",
+            "color": "violet",
+            "homingDegPerSec": 50,
+            "lifeSteps": 300,
+            "tell": {
+              "kind": "glow",
+              "steps": 30
+            }
+          }
+        ]
+      }
+    ],
+    "drops": "none"
+  },
+  {
+    "id": "undertow",
+    "name": "The Undertow",
+    "introLine": "The flood has a face. It wants the last light",
+    "boss": true,
+    "hp": 4800,
+    "radius": 22,
+    "speed": 0,
+    "flying": true,
+    "anchored": true,
+    "biomes": ["lantern"],
+    "budgetCost": 0,
+    "championAllowed": false,
+    "look": {
+      "shape": "circle",
+      "size": 52,
+      "color": "cyan",
+      "label": "UT"
+    },
+    "behaviors": [
+      {
+        "kind": "wave",
+        "interval": 210,
+        "speed": 60,
+        "spacingTiles": 0.75,
+        "gapTiles": 3,
+        "color": "cyan",
+        "tell": {
+          "kind": "surge",
+          "steps": 50
+        }
+      },
+      {
+        "kind": "hands",
+        "interval": 240,
+        "count": 2,
+        "rippleSteps": 42,
+        "upSteps": 18,
+        "radiusTiles": 0.8
+      }
+    ],
+    "phases": [
+      {
+        "below": 0.66,
+        "behaviors": [
+          {
+            "kind": "riseWater",
+            "sides": ["S", "W", "E"],
+            "warnSteps": 90
+          },
+          {
+            "kind": "wave",
+            "interval": 230,
+            "speed": 65,
+            "spacingTiles": 0.75,
+            "gapTiles": 3,
+            "color": "cyan",
+            "tell": {
+              "kind": "surge",
+              "steps": 50
+            }
+          },
+          {
+            "kind": "whirlpool",
+            "interval": 320,
+            "max": 2,
+            "lifeSteps": 480,
+            "radiusTiles": 3,
+            "pull": 55,
+            "tell": {
+              "kind": "swirl",
+              "steps": 40
+            }
+          },
+          {
+            "kind": "hands",
+            "interval": 300,
+            "count": 1,
+            "rippleSteps": 42,
+            "upSteps": 18,
+            "radiusTiles": 0.8
+          }
+        ]
+      },
+      {
+        "below": 0.33,
+        "behaviors": [
+          {
+            "kind": "lanternRite",
+            "standSteps": 180,
+            "radiusTiles": 1.1,
+            "decay": 0.5,
+            "damageMult": 2
+          },
+          {
+            "kind": "wave",
+            "interval": 280,
+            "speed": 55,
+            "spacingTiles": 0.75,
+            "gapTiles": 3.5,
+            "color": "cyan",
+            "tell": {
+              "kind": "surge",
+              "steps": 55
+            }
+          },
+          {
+            "kind": "hands",
+            "interval": 260,
+            "count": 1,
+            "rippleSteps": 42,
+            "upSteps": 18,
+            "radiusTiles": 0.8
+          },
+          {
+            "kind": "whirlpool",
+            "interval": 400,
+            "max": 1,
+            "lifeSteps": 360,
+            "radiusTiles": 2.5,
+            "pull": 45,
+            "tell": {
+              "kind": "swirl",
+              "steps": 40
+            }
+          }
+        ]
+      },
+      {
+        "below": 0.32,
+        "behaviors": [
+          {
+            "kind": "lanternRite",
+            "standSteps": 180,
+            "radiusTiles": 1.1,
+            "decay": 0.5,
+            "damageMult": 2
+          },
+          {
+            "kind": "wave",
+            "interval": 130,
+            "speed": 85,
+            "spacingTiles": 0.75,
+            "gapTiles": 3,
+            "color": "cyan",
+            "tell": {
+              "kind": "surge",
+              "steps": 40
+            }
+          },
+          {
+            "kind": "hands",
+            "interval": 150,
+            "count": 2,
+            "rippleSteps": 42,
+            "upSteps": 18,
+            "radiusTiles": 0.8
+          }
+        ]
+      }
+    ],
+    "drops": "none"
+  },
+  {
+    "id": "keeper_of_hours",
+    "name": "The Keeper of Hours",
+    "introLine": "It has counted every hour since the dark. It would like you to stop",
+    "boss": true,
+    "hp": 1800,
+    "radius": 20,
+    "speed": 0,
+    "flying": true,
+    "anchored": true,
+    "biomes": ["lantern"],
+    "budgetCost": 0,
+    "championAllowed": false,
+    "look": {
+      "shape": "hexagon",
+      "size": 48,
+      "color": "brass",
+      "label": "KH"
+    },
+    "behaviors": [
+      {
+        "kind": "rewindShot",
+        "interval": 150,
+        "pattern": "ring",
+        "count": 12,
+        "speed": "slow",
+        "outSteps": 70,
+        "holdSteps": 40,
+        "spinDeg": 15,
+        "color": "shotWhite",
+        "tell": {
+          "kind": "glow",
+          "steps": 36
+        }
+      },
+      {
+        "kind": "sweep",
+        "interval": 260,
+        "arcDeg": 150,
+        "steps": 90,
+        "every": 6,
+        "speed": "normal",
+        "color": "shotWhite",
+        "tell": {
+          "kind": "wobble",
+          "steps": 40
+        }
+      }
+    ],
+    "phases": [
+      {
+        "below": 0.66,
+        "behaviors": [
+          {
+            "kind": "rewindShot",
+            "interval": 170,
+            "pattern": "ring",
+            "count": 14,
+            "speed": "slow",
+            "outSteps": 70,
+            "holdSteps": 36,
+            "spinDeg": 13,
+            "color": "shotWhite",
+            "tell": {
+              "kind": "glow",
+              "steps": 34
+            }
+          },
+          {
+            "kind": "rewindShot",
+            "interval": 130,
+            "pattern": "fan",
+            "count": 7,
+            "arcDeg": 70,
+            "speed": "normal",
+            "outSteps": 50,
+            "holdSteps": 30,
+            "color": "shotWhite",
+            "tell": {
+              "kind": "crouch",
+              "steps": 30
+            }
+          }
+        ]
+      },
+      {
+        "below": 0.33,
+        "behaviors": [
+          {
+            "kind": "rewindShot",
+            "interval": 120,
+            "pattern": "ring",
+            "count": 18,
+            "speed": "slow",
+            "outSteps": 80,
+            "holdSteps": 30,
+            "spinDeg": 10,
+            "color": "shotWhite",
+            "tell": {
+              "kind": "glow",
+              "steps": 30
+            }
+          },
+          {
+            "kind": "rewindShot",
+            "interval": 140,
+            "pattern": "fan",
+            "count": 9,
+            "arcDeg": 90,
+            "speed": "normal",
+            "outSteps": 55,
+            "holdSteps": 24,
+            "color": "shotWhite",
+            "tell": {
+              "kind": "crouch",
+              "steps": 28
+            }
+          },
+          {
+            "kind": "sweep",
+            "interval": 300,
+            "arcDeg": 200,
+            "steps": 100,
+            "every": 5,
+            "speed": "normal",
+            "color": "shotWhite",
+            "tell": {
+              "kind": "wobble",
+              "steps": 40
+            }
+          }
+        ]
+      }
+    ],
+    "drops": "none"
+  },
+  {
+    "id": "hollow_wick",
+    "name": "The Hollow Wick",
+    "introLine": "It burns with your light, and it has learned your hands",
+    "boss": true,
+    "hp": 1600,
+    "radius": 10,
+    "speed": 70,
+    "flying": true,
+    "anchored": false,
+    "biomes": ["lantern"],
+    "budgetCost": 0,
+    "championAllowed": false,
+    "look": {
+      "shape": "circle",
+      "size": 24,
+      "color": "violet",
+      "label": "HW"
+    },
+    "behaviors": [
+      {
+        "kind": "chase",
+        "speedScale": 0.55
+      },
+      {
+        "kind": "mirrorVolley",
+        "rateMult": 2.2,
+        "speedMult": 0.75,
+        "burst": 3,
+        "restSteps": 70,
+        "color": "violet"
+      }
+    ],
+    "phases": [
+      {
+        "below": 0.66,
+        "behaviors": [
+          {
+            "kind": "dart",
+            "interval": 50,
+            "towardChance": 0.6
+          },
+          {
+            "kind": "mirrorVolley",
+            "rateMult": 1.8,
+            "speedMult": 0.8,
+            "burst": 4,
+            "restSteps": 60,
+            "color": "violet"
+          }
+        ]
+      },
+      {
+        "below": 0.33,
+        "behaviors": [
+          {
+            "kind": "chase",
+            "speedScale": 0.7
+          },
+          {
+            "kind": "mirrorVolley",
+            "rateMult": 1.6,
+            "speedMult": 0.85,
+            "burst": 4,
+            "restSteps": 50,
+            "color": "violet"
+          },
+          {
+            "kind": "ringShot",
+            "on": "interval",
+            "interval": 200,
+            "count": 10,
+            "speed": "slow",
+            "color": "violet",
+            "spinDeg": 18,
+            "tell": {
+              "kind": "flap",
+              "steps": 30
+            }
+          }
+        ]
+      }
+    ],
+    "drops": "none"
+  }
+]

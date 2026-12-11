@@ -1,0 +1,72 @@
+{
+  "intro": [
+    {
+      "art": "wake",
+      "text": "In the drowned valley, one small flame wakes in the dark."
+    },
+    {
+      "art": "lantern_dark",
+      "text": "Far below, the Great Lantern gutters, and goes out."
+    },
+    {
+      "art": "tower",
+      "text": "The Tower of Hours turns its broken gears. The water rises."
+    },
+    {
+      "art": "descend",
+      "text": "Wick is the last flame. Wick goes down."
+    }
+  ],
+  "endings": {
+    "undertow": [
+      {
+        "art": "relight",
+        "text": "The Great Lantern catches. The flood draws back from the stones."
+      },
+      {
+        "art": "tower",
+        "text": "Above, the gears of the tower find their hours again."
+      },
+      {
+        "art": "wake",
+        "text": "Wick burns on, small and stubborn, in the light."
+      }
+    ],
+    "keeper": [
+      {
+        "art": "keeper",
+        "text": "The Keeper's hands stop. Its long count is over."
+      },
+      {
+        "art": "ledger",
+        "text": "In its chest, a ledger: the hour the Lantern was put out, signed in a steady hand."
+      },
+      {
+        "art": "relight",
+        "text": "It was not the flood. Someone chose the dark, and wound the clock to keep it."
+      },
+      {
+        "art": "wake",
+        "text": "Wick keeps the Lantern lit, and keeps the ledger too."
+      }
+    ],
+    "hollow": [
+      {
+        "art": "hollow",
+        "text": "The hollow flame gutters, wearing Wick's face to the end."
+      },
+      {
+        "art": "snuffer",
+        "text": "Beside it lies a brass snuffer, worn bright from use."
+      },
+      {
+        "art": "relight",
+        "text": "The Lantern did not die. It was put out, on purpose, by a flame that wanted to be the only one."
+      },
+      {
+        "art": "wake",
+        "text": "Wick lights it again, and does not take the snuffer."
+      }
+    ]
+  }
+}

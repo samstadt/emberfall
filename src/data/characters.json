@@ -1,0 +1,289 @@
+[
+  {
+    "id": "wick",
+    "name": "Wick",
+    "blurb": "The last flame.",
+    "hint": "",
+    "stats": {
+      "speed": 1.0,
+      "fireRate": 2.7,
+      "damage": 3.5,
+      "range": 6.5,
+      "shotSpeed": 1.0,
+      "luck": 0
+    },
+    "hearts": {
+      "wax": 3,
+      "ember": 0,
+      "soot": 0
+    },
+    "start": {
+      "gears": 0,
+      "flares": 1,
+      "keys": 0,
+      "items": [],
+      "active": null,
+      "consumable": null,
+      "charm": null
+    },
+    "rules": [],
+    "unlock": null,
+    "look": {
+      "outer": "yellow",
+      "rim": "amber",
+      "mid": "orange",
+      "core": "ember",
+      "width": 1.0,
+      "height": 1.0,
+      "alt": {
+        "outer": "cyan",
+        "rim": "slateBlue",
+        "mid": "violet",
+        "core": "white"
+      }
+    },
+    "twist": "No tricks. A balanced flame."
+  },
+  {
+    "id": "tallow",
+    "name": "Tallow",
+    "blurb": "Slow to burn, slow to go out.",
+    "hint": "",
+    "stats": {
+      "speed": 0.85,
+      "fireRate": 2.7,
+      "damage": 4.0,
+      "range": 6.5,
+      "shotSpeed": 1.0,
+      "luck": 0
+    },
+    "hearts": {
+      "wax": 4,
+      "ember": 0,
+      "soot": 0
+    },
+    "start": {
+      "gears": 0,
+      "flares": 1,
+      "keys": 0,
+      "items": [],
+      "active": "tallow_pact",
+      "consumable": null,
+      "charm": null
+    },
+    "rules": ["waxHealsDouble"],
+    "unlock": null,
+    "radius": 8,
+    "look": {
+      "outer": "wax",
+      "rim": "brass",
+      "mid": "amber",
+      "core": "orange",
+      "width": 1.25,
+      "height": 0.95,
+      "alt": {
+        "outer": "seafoam",
+        "rim": "teal",
+        "mid": "wax",
+        "core": "amber"
+      }
+    },
+    "twist": "Big and slow. Wax heals double. Starts with Tallow Pact."
+  },
+  {
+    "id": "spark",
+    "name": "Spark",
+    "blurb": "Too quick to hold a heart.",
+    "hint": "",
+    "stats": {
+      "speed": 1.3,
+      "fireRate": 2.7,
+      "damage": 2.8,
+      "range": 6.5,
+      "shotSpeed": 1.0,
+      "luck": 0
+    },
+    "hearts": {
+      "wax": 0,
+      "ember": 2,
+      "soot": 0
+    },
+    "start": {
+      "gears": 0,
+      "flares": 1,
+      "keys": 0,
+      "items": [],
+      "active": null,
+      "consumable": null,
+      "charm": null
+    },
+    "rules": ["noWax"],
+    "unlock": null,
+    "shot": {
+      "multiplicity": {
+        "count": 2,
+        "parallelPx": 5
+      }
+    },
+    "shotSize": 0.75,
+    "look": {
+      "outer": "yellow",
+      "rim": "orange",
+      "mid": "white",
+      "core": "yellow",
+      "width": 0.8,
+      "height": 0.9,
+      "alt": {
+        "outer": "violet",
+        "rim": "flareRed",
+        "mid": "white",
+        "core": "cyan"
+      }
+    },
+    "twist": "Fast. Ember hearts only. Fires two small sparks side by side."
+  },
+  {
+    "id": "soot",
+    "name": "Soot",
+    "blurb": "Burns black, and burns anyway.",
+    "hint": "Beat Matron Cistern without taking a hit.",
+    "stats": {
+      "speed": 1.0,
+      "fireRate": 2.7,
+      "damage": 3.5,
+      "range": 6.5,
+      "shotSpeed": 1.0,
+      "luck": 0
+    },
+    "hearts": {
+      "wax": 0,
+      "ember": 0,
+      "soot": 3
+    },
+    "start": {
+      "gears": 0,
+      "flares": 1,
+      "keys": 0,
+      "items": [],
+      "active": null,
+      "consumable": null,
+      "charm": null
+    },
+    "rules": ["sootOnly", "flareWhenHurt", "flareImmune"],
+    "unlock": "soot",
+    "look": {
+      "outer": "soot",
+      "rim": "outline",
+      "mid": "violetGray",
+      "core": "ember",
+      "width": 1.0,
+      "height": 1.0,
+      "alt": {
+        "outer": "ink",
+        "rim": "outline",
+        "mid": "flareRed",
+        "core": "yellow"
+      }
+    },
+    "twist": "Soot hearts only. Gains a flare when hurt. Its own flares and fire can't hurt it."
+  },
+  {
+    "id": "gilda",
+    "name": "Gilda",
+    "blurb": "Every debt has a price in brass.",
+    "hint": "Spend 300 gears, over any number of runs.",
+    "stats": {
+      "speed": 1.1,
+      "fireRate": 2.7,
+      "damage": 3.5,
+      "range": 6.5,
+      "shotSpeed": 1.0,
+      "luck": 2
+    },
+    "hearts": {
+      "wax": 2,
+      "ember": 0,
+      "soot": 0,
+      "gilded": 2
+    },
+    "start": {
+      "gears": 15,
+      "flares": 1,
+      "keys": 0,
+      "items": [],
+      "active": null,
+      "consumable": null,
+      "charm": null
+    },
+    "rules": ["extraShopSlot", "bargainInGears"],
+    "unlock": "gilda",
+    "look": {
+      "outer": "brass",
+      "rim": "rust",
+      "mid": "yellow",
+      "core": "cream",
+      "width": 1.0,
+      "height": 1.0,
+      "alt": {
+        "outer": "silver",
+        "rim": "slate",
+        "mid": "white",
+        "core": "brass"
+      }
+    },
+    "twist": "Lucky, with 15 gears and gilded hearts. Shops sell one more item. Pays Bargains in gears (15 a heart)."
+  },
+  {
+    "id": "ghostlight",
+    "name": "Ghostlight",
+    "blurb": "What's left when the candle is gone.",
+    "hint": "Beat the Undertow.",
+    "stats": {
+      "speed": 1.1,
+      "fireRate": 2.7,
+      "damage": 3.0,
+      "range": 6.5,
+      "shotSpeed": 1.0,
+      "luck": 0
+    },
+    "hearts": {
+      "wax": 0,
+      "ember": 1,
+      "soot": 0
+    },
+    "start": {
+      "gears": 0,
+      "flares": 1,
+      "keys": 0,
+      "items": [],
+      "active": null,
+      "consumable": null,
+      "charm": null
+    },
+    "rules": ["noWax", "emberHalf", "flight"],
+    "unlock": "undertow",
+    "shot": {
+      "behaviors": [
+        {
+          "kind": "spectral"
+        }
+      ],
+      "tint": "cyan"
+    },
+    "look": {
+      "outer": "cyan",
+      "rim": "slateBlue",
+      "mid": "shotWhite",
+      "core": "seafoam",
+      "width": 0.95,
+      "height": 1.05,
+      "alt": {
+        "outer": "violet",
+        "rim": "violetGray",
+        "mid": "shotWhite",
+        "core": "flareRed"
+      }
+    },
+    "twist": "Flies. Shots pass through rocks. One ember heart, never wax; ember pickups count half."
+  }
+]

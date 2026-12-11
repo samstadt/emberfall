@@ -1,0 +1,36 @@
+{
+  "pools": {
+    "treasure": {
+      "qualityWeights": [1, 1, 1, 1, 0.5]
+    },
+    "shop": {
+      "qualityWeights": [1, 1, 1, 0.75, 0.5]
+    },
+    "boss": {
+      "qualityWeights": [1, 1, 1, 1, 1]
+    },
+    "secret": {
+      "qualityWeights": [0.5, 1, 1, 1, 1]
+    },
+    "bargain": {
+      "qualityWeights": [1, 1, 1, 1, 1]
+    },
+    "grace": {
+      "qualityWeights": [1, 1, 1, 1, 1]
+    },
+    "book": {
+      "qualityWeights": [1, 1, 1, 1, 1]
+    },
+    "star": {
+      "qualityWeights": [1, 1, 1, 1, 1]
+    },
+    "beggar": {
+      "qualityWeights": [1, 1, 1, 1, 1]
+    },
+    "chest": {
+      "qualityWeights": [1, 1, 0.75, 0.5, 0.25]
+    }
+  },
+  "fallbackPool": "treasure",
+  "emptyRelic": "hollow_relic"
+}

@@ -1,0 +1,71 @@
+[
+  {
+    "id": "dark_hours",
+    "name": "Dark Hours",
+    "blurb": "The Gloom never lifts. Every floor is dark.",
+    "character": "wick",
+    "omen": "gloom",
+    "hearts": null,
+    "items": [],
+    "flares": null,
+    "itemSet": null,
+    "bossHp": null,
+    "rules": []
+  },
+  {
+    "id": "glass_flame",
+    "name": "Glass Flame",
+    "blurb": "One ember heart and no wax. Start with Smolder.",
+    "character": "wick",
+    "omen": null,
+    "hearts": {
+      "wax": 0,
+      "ember": 1,
+      "soot": 0
+    },
+    "items": ["smolder"],
+    "flares": null,
+    "itemSet": null,
+    "bossHp": null,
+    "rules": []
+  },
+  {
+    "id": "penniless",
+    "name": "Penniless",
+    "blurb": "No gears ever drop. Shops are for looking.",
+    "character": "wick",
+    "omen": null,
+    "hearts": null,
+    "items": [],
+    "flares": null,
+    "itemSet": null,
+    "bossHp": null,
+    "rules": ["noGearDrops"]
+  },
+  {
+    "id": "clockwork_only",
+    "name": "Clockwork Only",
+    "blurb": "Only Clockwork items appear on pedestals.",
+    "character": "wick",
+    "omen": null,
+    "hearts": null,
+    "items": [],
+    "flares": null,
+    "itemSet": "clockwork",
+    "bossHp": null,
+    "rules": []
+  },
+  {
+    "id": "flare_runner",
+    "name": "Flare Runner",
+    "blurb": "Wick can't shoot. Start with 99 flares and Fuse Chain.",
+    "character": "wick",
+    "omen": null,
+    "hearts": null,
+    "items": ["fuse_chain"],
+    "flares": 99,
+    "itemSet": null,
+    "bossHp": 0.6,
+    "rules": ["noShooting"]
+  }
+]

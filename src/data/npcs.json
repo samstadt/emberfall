@@ -1,0 +1,267 @@
+{
+  "altar": {
+    "lowTable": "sacrifice_low",
+    "chestPickup": "chest_crate",
+    "itemPool": "bargain"
+  },
+  "npcs": [
+    {
+      "id": "tinker",
+      "name": "Tinker",
+      "kind": "beggar",
+      "description": "Takes a gear. Sometimes gives something back.",
+      "color": "brass",
+      "cost": {
+        "gears": 1
+      },
+      "payChance": 0.3,
+      "payouts": [
+        {
+          "weight": 11,
+          "table": "tinker_payout"
+        },
+        {
+          "weight": 1,
+          "item": "beggar"
+        }
+      ],
+      "broken": null
+    },
+    {
+      "id": "waxmonger",
+      "name": "Waxmonger",
+      "kind": "beggar",
+      "description": "Takes half a wax heart. Pays in gears and embers.",
+      "color": "wax",
+      "cost": {
+        "waxHalves": 1
+      },
+      "payChance": 0.45,
+      "payouts": [
+        {
+          "weight": 5,
+          "pickup": "gear_copper",
+          "min": 2,
+          "max": 4
+        },
+        {
+          "weight": 2,
+          "pickup": "ember_half"
+        },
+        {
+          "weight": 1,
+          "item": "bargain"
+        }
+      ],
+      "broken": null
+    },
+    {
+      "id": "keyfinder",
+      "name": "Keyfinder",
+      "kind": "beggar",
+      "description": "Takes a gear. Finds keys.",
+      "color": "silver",
+      "cost": {
+        "gears": 1
+      },
+      "payChance": 0.3,
+      "payouts": [
+        {
+          "weight": 10,
+          "pickup": "key_single"
+        },
+        {
+          "weight": 2,
+          "pickup": "key_ring"
+        },
+        {
+          "weight": 0.4,
+          "itemId": "rusted_ring"
+        }
+      ],
+      "broken": null
+    },
+    {
+      "id": "flarewright",
+      "name": "Flarewright",
+      "kind": "beggar",
+      "description": "Takes a gear. Makes flares.",
+      "color": "flareRed",
+      "cost": {
+        "gears": 1
+      },
+      "payChance": 0.3,
+      "payouts": [
+        {
+          "weight": 10,
+          "pickup": "flare_single"
+        },
+        {
+          "weight": 2,
+          "pickup": "flare_bundle"
+        },
+        {
+          "weight": 0.4,
+          "itemId": "fuse_chain"
+        }
+      ],
+      "broken": null
+    },
+    {
+      "id": "lampwright",
+      "name": "Lampwright",
+      "kind": "beggar",
+      "description": "Takes a gear. Fills lamps.",
+      "color": "amber",
+      "cost": {
+        "gears": 1
+      },
+      "payChance": 0.3,
+      "payouts": [
+        {
+          "weight": 8,
+          "pickup": "oil_small"
+        },
+        {
+          "weight": 2,
+          "pickup": "oil_full"
+        },
+        {
+          "weight": 0.6,
+          "item": "book"
+        }
+      ],
+      "broken": null
+    },
+    {
+      "id": "gear_press",
+      "name": "Gear Press",
+      "kind": "machine",
+      "description": "A gear in, maybe something out.",
+      "color": "rust",
+      "cost": {
+        "gears": 1
+      },
+      "payChance": 1,
+      "payouts": [
+        {
+          "weight": 60,
+          "nothing": true
+        },
+        {
+          "weight": 20,
+          "pickup": "gear_copper",
+          "min": 2,
+          "max": 3
+        },
+        {
+          "weight": 12,
+          "table": "tinker_payout"
+        },
+        {
+          "weight": 6,
+          "spawn": "gnat_gear",
+          "min": 3,
+          "max": 3
+        },
+        {
+          "weight": 2,
+          "item": "beggar"
+        }
+      ],
+      "broken": {
+        "pickup": "gear_copper",
+        "min": 2,
+        "max": 4
+      }
+    },
+    {
+      "id": "wax_font",
+      "name": "Wax Font",
+      "kind": "machine",
+      "description": "Half a wax heart for a few gears.",
+      "color": "wax",
+      "cost": {
+        "waxHalves": 1
+      },
+      "payChance": 1,
+      "payouts": [
+        {
+          "weight": 1,
+          "pickup": "gear_copper",
+          "min": 1,
+          "max": 3
+        }
+      ],
+      "broken": {
+        "pickup": "wax_half",
+        "min": 3,
+        "max": 3
+      }
+    },
+    {
+      "id": "fortune_clock",
+      "name": "Fortune Clock",
+      "kind": "machine",
+      "description": "A gear for a fortune.",
+      "color": "slateBlue",
+      "cost": {
+        "gears": 1
+      },
+      "payChance": 1,
+      "payouts": [
+        {
+          "weight": 90,
+          "hint": true
+        },
+        {
+          "weight": 6,
+          "pickup": "ember_half"
+        },
+        {
+          "weight": 4,
+          "table": "charm_any"
+        }
+      ],
+      "broken": {
+        "pickup": "gear_copper",
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "id": "shell_swap",
+      "name": "Shell Swap",
+      "kind": "machine",
+      "description": "A gear to play. Keep your eye on the spark.",
+      "color": "teal",
+      "cost": {
+        "gears": 1
+      },
+      "payChance": 1,
+      "payouts": [
+        {
+          "weight": 1,
+          "cups": true
+        }
+      ],
+      "prizes": [
+        {
+          "weight": 1,
+          "pickup": "gear_copper",
+          "min": 3,
+          "max": 3
+        },
+        {
+          "weight": 1,
+          "table": "tinker_payout"
+        }
+      ],
+      "broken": {
+        "pickup": "gear_copper",
+        "min": 1,
+        "max": 3
+      }
+    }
+  ]
+}

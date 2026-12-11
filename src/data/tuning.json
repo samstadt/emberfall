@@ -1,0 +1,547 @@
+{
+  "sim": {
+    "hz": 60,
+    "maxCatchUpSteps": 5
+  },
+  "tileSize": 16,
+  "stats": {
+    "fireRateCurveMax": 2.6,
+    "fireRateCurveRate": 0.35,
+    "damageCurveRate": 0.6,
+    "min": {
+      "speed": 0.4,
+      "fireRate": 0.8,
+      "damage": 0.5,
+      "range": 2.0,
+      "shotSpeed": 0.5,
+      "luck": -5
+    },
+    "max": {
+      "speed": 2.0,
+      "fireRate": 10,
+      "damage": 1000000,
+      "range": 16,
+      "shotSpeed": 2.0,
+      "luck": 10
+    }
+  },
+  "hearts": {
+    "cap": 12,
+    "sootBurstDamage": 40,
+    "sootDarkenSteps": 30,
+    "gildedGearsMin": 3,
+    "gildedGearsMax": 7
+  },
+  "resources": {
+    "gearCap": 99,
+    "flareCap": 99,
+    "keyCap": 99
+  },
+  "player": {
+    "baseSpeed": 120,
+    "accelSteps": 6,
+    "decelSteps": 4,
+    "radius": 6,
+    "knockbackImpulse": 90,
+    "knockbackDecaySteps": 8,
+    "invulnSteps": 60,
+    "flickerHz": 10,
+    "shotInheritance": 0.3,
+    "tapFireBonus": 0,
+    "recoilSteps": 3,
+    "deathSteps": 48,
+    "inputBufferSteps": 6
+  },
+  "shots": {
+    "baseSpeed": 260,
+    "baseRadius": 4,
+    "sizeDamageRef": 3.5,
+    "maxSizeMult": 2.5,
+    "knockback": 40,
+    "bossKnockbackResist": 0.8,
+    "fallSteps": 8,
+    "flightHeight": 5,
+    "spawnOffset": 5
+  },
+  "enemyShots": {
+    "slow": 90,
+    "normal": 140,
+    "fast": 200,
+    "maxSpeed": 220,
+    "radius": 3,
+    "life": 240
+  },
+  "combat": {
+    "contactHalvesByFloor": [1, 1, 1, 1, 2, 2, 2, 2, 2],
+    "hazardHalves": 1,
+    "enemyFlashSteps": 4,
+    "bigHitThreshold": 0.25,
+    "bigHitStopSteps": 3,
+    "playerHurtHitStopSteps": 3,
+    "enemyKnockbackDecaySteps": 8,
+    "spawnFreezeSteps": 30,
+    "splitSpawnFreezeSteps": 12,
+    "separationStrength": 0.5
+  },
+  "feel": {
+    "screenShake": 0.7,
+    "shakeEnemyDeathPx": 2,
+    "shakeEnemyDeathSteps": 6,
+    "shakePlayerHurtPx": 4,
+    "shakePlayerHurtSteps": 10,
+    "hurtVignetteSteps": 20,
+    "restartHoldMs": 1500,
+    "lowHealthHalves": 2,
+    "heartbeatSteps": 60,
+    "deathParticles": 14,
+    "hitParticles": 5,
+    "shakeBossDeathPx": 6,
+    "shakeBossDeathSteps": 24,
+    "bannerSteps": 84,
+    "bannerFadeSteps": 24,
+    "shakeFlarePx": 6,
+    "shakeFlareSteps": 14,
+    "itemHoldSteps": 24,
+    "deathFrameSteps": 4,
+    "corpseSteps": 600,
+    "corpseMax": 24,
+    "markSteps": 2400,
+    "scorchSteps": 600,
+    "flareFlashMs": 120,
+    "phasePushPx": 8,
+    "phasePushSteps": 36,
+    "transformSpinSteps": 40,
+    "markFadeSteps": 400,
+    "markMax": 48,
+    "markAlpha": 0.7,
+    "splatsPerKill": 3,
+    "splatsPerBigKill": 7,
+    "attackPoseSteps": 14,
+    "walkFrameSteps": 6,
+    "idleFrameSteps": 10
+  },
+  "arena": {
+    "minSpawnDistance": 48
+  },
+  "input": {
+    "deadZone": 0.25
+  },
+  "darkness": {
+    "lightRadiusTiles": 6,
+    "shade": 0.94,
+    "softEdge": 0.4,
+    "lanternTiles": 4,
+    "fungusTiles": 1.4,
+    "unlitLanternTiles": 0.9,
+    "shotTiles": 0.8,
+    "glowShotTiles": 2,
+    "glowSpotTiles": 3,
+    "glowSpotSteps": 180,
+    "maxGlowSpots": 12,
+    "lureTiles": 2.2,
+    "fireTiles": 1.5
+  },
+  "terrain": {
+    "waterSlow": 0.15,
+    "inkSlow": 0.3,
+    "inkStainSteps": 180,
+    "inkTrailSteps": 180,
+    "inkWaveSteps": 300,
+    "conveyorSpeed": 48,
+    "spikeHalves": 1
+  },
+  "obstacles": {
+    "crateHits": 3,
+    "crateDropChance": 0.2,
+    "urnDropChance": 0.4,
+    "barrelFuseSteps": 6
+  },
+  "hazards": {
+    "maxPerRoom": 6,
+    "maxPerBigRoom": 10,
+    "piston": {
+      "periodSteps": 180,
+      "hissSteps": 45,
+      "upSteps": 24,
+      "halves": 1,
+      "enemyDamage": 12
+    },
+    "steamVent": {
+      "periodSteps": 240,
+      "tellSteps": 36,
+      "burstSteps": 40,
+      "radiusTiles": 1.3,
+      "halves": 1
+    },
+    "leak": {
+      "periodSteps": 360,
+      "dripSteps": 30,
+      "wetSteps": 240,
+      "radiusTiles": 1.5
+    }
+  },
+  "floorGen": {
+    "gridWidth": 11,
+    "gridHeight": 9,
+    "roomsPerFloor": 3.2,
+    "extraRoomsMin": 6,
+    "extraRoomsMax": 8,
+    "maxRooms": 22,
+    "branchChance": 0.5,
+    "maxAttempts": 200,
+    "bigRoomFromFloor": 2,
+    "bigRoomsMax": 2,
+    "bigRoomTries": 40
+  },
+  "floorScaling": {
+    "enemyHp": [1.0, 1.1, 1.25, 1.4, 1.6, 1.8, 2.0, 2.3],
+    "roomBudget": [1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7],
+    "championChance": [0, 0.03, 0.05, 0.07, 0.09, 0.11, 0.13, 0.15],
+    "hardHpMult": 1.2,
+    "hardBudgetMult": 1.15,
+    "hardChampionBonus": 0.05
+  },
+  "modes": {
+    "hardPickupMult": 0.9,
+    "hardShopPriceMult": 1.2,
+    "hardAlcoveBase": 0.15,
+    "dailyPerFloor": 1000,
+    "dailyPerBoss": 500,
+    "dailyPerGear": 10,
+    "dailyPerHalfHeart": 50,
+    "dailyTimeBonusPerSecond": 2,
+    "dailyTimeBonusSeconds": 1800
+  },
+  "bosses": {
+    "phasePauseSteps": 45,
+    "phaseHitStopSteps": 6
+  },
+  "finale": {
+    "endingSteps": 240,
+    "eyeTiles": 0.5,
+    "foamTiles": 0.4,
+    "keeperGrace": 3,
+    "hollowDebt": 3,
+    "mirrorHomingTurn": 0.03
+  },
+  "champions": {
+    "hardenedHpMult": 2,
+    "hardenedSpeedMult": 0.85,
+    "swiftSpeedMult": 1.4,
+    "shieldedSteps": 60,
+    "leechRadiusTiles": 3,
+    "leechStepsPerHp": 60,
+    "shroudPeriodSteps": 240,
+    "shroudSteps": 60,
+    "splitCount": 2,
+    "splitHpMult": 0.5,
+    "splitRadiusMult": 0.7,
+    "gildedGearsMin": 3,
+    "gildedGearsMax": 5,
+    "auraAlpha": 0.35
+  },
+  "rooms": {
+    "transitionSteps": 18,
+    "entryMomentum": 0.5,
+    "bossIntroSteps": 90,
+    "trapdoorDelaySteps": 45,
+    "pedestalSpacingTiles": 1.5,
+    "trapdoorTriggerRadius": 0.45,
+    "floorCardSteps": 90,
+    "doorLaneAssist": 40,
+    "doorPushThreshold": 0.3,
+    "lastFloor": 8,
+    "finaleFloor": 9,
+    "lockedNoticeSteps": 20
+  },
+  "drops": {
+    "roomClearBase": 0.35,
+    "roomClearPerLuck": 0.03,
+    "roomClearCap": 0.8,
+    "lowHealthHalves": 2,
+    "lowHealthWaxMult": 2,
+    "enemyDropBase": 0.04,
+    "enemyDropPerLuck": 0.005,
+    "rockPickupChance": 0.03
+  },
+  "pickups": {
+    "radius": 5,
+    "popSpeed": 70,
+    "popUpSpeed": 110,
+    "gravity": 420,
+    "bounce": 0.35,
+    "friction": 0.88,
+    "separation": 0.5,
+    "pushSpeed": 90,
+    "collectDelaySteps": 20,
+    "pairOffset": 6,
+    "bounceMinSpeed": 20,
+    "restSpeed": 0.5,
+    "touchHeight": 4,
+    "denySteps": 20
+  },
+  "flares": {
+    "fuseSteps": 45,
+    "damage": 60,
+    "radiusTiles": 2.5,
+    "selfDamageHalves": 1,
+    "knockback": 140,
+    "pickupKnock": 160,
+    "pickupLift": 0.6
+  },
+  "shop": {
+    "itemPrice": 15,
+    "highQualityPrice": 20,
+    "highQualityFrom": 3,
+    "pickupPriceMin": 3,
+    "pickupPriceMax": 5,
+    "pickupSlotsMin": 3,
+    "pickupSlotsMax": 4,
+    "statueGearsMin": 3,
+    "statueGearsMax": 8,
+    "statuePriceMult": 1.5,
+    "statueRadius": 7
+  },
+  "hud": {
+    "statArrowSteps": 180,
+    "itemBannerSteps": 150,
+    "popupSteps": 60
+  },
+  "weapons": {
+    "priority": ["beam", "blade", "lob", "orbit", "spark"],
+    "beam": {
+      "chargeSeconds": 1.2,
+      "tickSteps": 6,
+      "lifeSteps": 18,
+      "damageMult": 3,
+      "widthPx": 4,
+      "segmentPx": 8,
+      "homingTurnDeg": 6,
+      "splitCount": 2,
+      "splitAngleDeg": 35,
+      "splitLengthMult": 0.5,
+      "splitDamageMult": 0.5,
+      "bounceRangeBonus": 1,
+      "minChargeFraction": 1,
+      "knockbackMult": 0.5,
+      "bigWidthMult": 2,
+      "spiralAmpMult": 0.25,
+      "spiralPeriodMult": 4
+    },
+    "lob": {
+      "peakHeightPx": 28,
+      "explodeRadiusTiles": 1,
+      "damageMult": 1,
+      "bounceSpeedMult": 0.5,
+      "bounceSteps": 14,
+      "flaskSpeedMult": 0.8,
+      "flaskRadiusPx": 4,
+      "minArcSteps": 6,
+      "wallProbePx": 2
+    },
+    "orbit": {
+      "radiusTiles": 1.5,
+      "steps": 36,
+      "launchSpeedMult": 1
+    },
+    "blade": {
+      "returnSpeedMult": 1.2,
+      "hitCooldownSteps": 10,
+      "catchRadius": 8,
+      "maxSteps": 240
+    },
+    "conversions": {
+      "rangeTiles": 0.5,
+      "lobPierceBlastMult": 1.25
+    }
+  },
+  "shotFx": {
+    "pierceHitCooldownSteps": 10,
+    "splitAngleDeg": 30,
+    "splitLifeMult": 0.5,
+    "explodeKnockback": 60,
+    "maxSplitDepth": 1,
+    "belltollerRingRadiusTiles": 2.5,
+    "belltollerDamageMult": 2,
+    "belltollerKnockback": 160,
+    "boomerangTurnFraction": 0.5,
+    "accelMaxMult": 2.5,
+    "defaultParallelPx": 6,
+    "homingRetargetSteps": 6,
+    "shardDamageMult": 0.5,
+    "puddleMax": 24,
+    "maxHitList": 8
+  },
+  "status": {
+    "burn": {
+      "seconds": 3,
+      "tickSteps": 30,
+      "damageMult": 0.2,
+      "minDamage": 1
+    },
+    "freeze": {
+      "seconds": 1.5,
+      "immuneSeconds": 2,
+      "shards": 4,
+      "shardSpeed": 180,
+      "shardRangeTiles": 3
+    },
+    "slow": {
+      "seconds": 2,
+      "mult": 0.6
+    },
+    "fear": {
+      "seconds": 2,
+      "speedMult": 1
+    },
+    "charm": {
+      "seconds": 4,
+      "contactDamage": 4,
+      "contactCooldownSteps": 30
+    },
+    "soak": {
+      "seconds": 3,
+      "fireRateMult": 0.8
+    },
+    "playerSlowMult": 0.7,
+    "bossDurationMult": 0.3,
+    "bossFreezeSlowSeconds": 0.3
+  },
+  "hooks": {
+    "tickSteps": 30
+  },
+  "areas": {
+    "max": 64
+  },
+  "familiars": {
+    "cog": {
+      "radiusTiles": 1.5,
+      "turnsPerSecond": 0.5,
+      "size": 5,
+      "damage": 6,
+      "hitCooldownSteps": 15
+    },
+    "moth": {
+      "max": 6,
+      "speed": 80,
+      "size": 4,
+      "damage": 4,
+      "hitCooldownSteps": 30,
+      "followDistance": 20
+    },
+    "ghost": {
+      "fireSteps": 60,
+      "damage": 3.5,
+      "followDistance": 16,
+      "followRate": 0.08
+    }
+  },
+  "actives": {
+    "roomCharge": 1,
+    "bossRoomCharge": 2,
+    "dashInvulnExtraSteps": 6,
+    "dashStuckPx": 0.25,
+    "roomHistoryMax": 64,
+    "teleportNeedsCleared": true
+  },
+  "transformations": {
+    "need": 3,
+    "bannerSteps": 150,
+    "timeSlow": {
+      "periodSteps": 480,
+      "slowSteps": 60,
+      "radiusTiles": 4,
+      "factor": 0.5
+    },
+    "mothOnKill": {
+      "count": 1
+    },
+    "flareFire": {
+      "radiusTiles": 1.5,
+      "seconds": 3,
+      "damage": 3,
+      "tickSteps": 15
+    },
+    "slowTrail": {
+      "everySteps": 4,
+      "lifeSteps": 24,
+      "radiusTiles": 0.5,
+      "slowSeconds": 1
+    },
+    "bellRing": {
+      "every": 10
+    }
+  },
+  "consumables": {
+    "slots": 1,
+    "charmSlots": 1,
+    "shopCharmChance": 0.35,
+    "shopCharmPrice": 10
+  },
+  "specialRooms": {
+    "challengeWaves": [0, 2, 2, 2, 3, 3, 3, 0, 0],
+    "challengeWaveBudgetMult": 1.0,
+    "challengeWaveDifficulty": 3,
+    "challengeWaveDelaySteps": 45,
+    "sacrificeLowUntil": 2,
+    "sacrificeChestUntil": 5,
+    "sacrificeItemChance": 0.333,
+    "sacrificeItemAt": 6,
+    "sacrificeTeleportFrom": 7,
+    "sacrificeTeleportChance": 0.25,
+    "altarRadius": 7,
+    "observatoryBase": 0.01,
+    "observatoryPerSkip": 0.15,
+    "observatoryMax": 0.6
+  },
+  "npcs": {
+    "radius": 6,
+    "useCooldownSteps": 20,
+    "ordinaryChance": 0.05,
+    "ordinaryFromFloor": 2,
+    "ordinaryMachineShare": 0.4,
+    "flareAlcovePenalty": 0.1,
+    "spacingTiles": 3,
+    "cupShowSteps": 60,
+    "cupSwaps": 5,
+    "cupSwapSteps": 24,
+    "cupRevealSteps": 50,
+    "cupSpacingTiles": 1.5,
+    "cupOffsetTiles": 1.6,
+    "cupRadius": 5,
+    "fortuneHintChance": 0.6
+  },
+  "alcoves": {
+    "fromFloor": 2,
+    "toFloor": 8,
+    "base": 0.25,
+    "perMissedFloor": 0.15,
+    "hitlessBoss": 0.2,
+    "hitlessFloor": 0.1,
+    "cap": 0.85,
+    "twoContainersFrom": 3,
+    "emberHalvesPerContainer": 6,
+    "pedestalGapTiles": 2.5,
+    "lightHeightTiles": 1.6,
+    "graceLightRadius": 6,
+    "graceLightHits": 2,
+    "graceSecretChance": 0.01,
+    "gearsPerContainer": 15
+  },
+  "omens": {
+    "chance": 0.2,
+    "fromFloor": 2,
+    "toFloor": 8,
+    "gloomLightTiles": 5,
+    "gloomLightTilesDark": 3.5,
+    "restlessChance": 0.15,
+    "doubledRoomsMult": 1.6
+  },
+  "extraLives": {
+    "secondWickWaxHearts": 2,
+    "spareEmberHalves": 2,
+    "secondWickFallbackEmberHalves": 2,
+    "spareEmberDamage": 50,
+    "reviveInvulnSteps": 120
+  }
+}

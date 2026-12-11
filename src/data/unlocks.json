@@ -1,0 +1,358 @@
+[
+  {
+    "id": "gearworks",
+    "name": "The Gearworks",
+    "goal": "Beat Matron Cistern.",
+    "reward": "The Gearworks: floors 3 and 4.",
+    "condition": {
+      "type": "boss",
+      "id": "matron_cistern"
+    },
+    "gives": ["biome:gearworks"]
+  },
+  {
+    "id": "archive",
+    "name": "The Drowned Archive",
+    "goal": "Beat the Gearwright.",
+    "reward": "The Drowned Archive: floors 5 and 6.",
+    "condition": {
+      "type": "boss",
+      "id": "gearwright"
+    },
+    "gives": ["biome:archive"]
+  },
+  {
+    "id": "well",
+    "name": "The Lantern Well",
+    "goal": "Beat the Bound Librarian.",
+    "reward": "The Lantern Well: floors 7 and 8.",
+    "condition": {
+      "type": "boss",
+      "id": "bound_librarian"
+    },
+    "gives": ["biome:well"]
+  },
+  {
+    "id": "finale",
+    "name": "The Great Lantern",
+    "goal": "Beat the Glowmaw.",
+    "reward": "The Great Lantern, and the Undertow below it.",
+    "condition": {
+      "type": "boss",
+      "id": "glowmaw"
+    },
+    "gives": ["finale"]
+  },
+  {
+    "id": "undertow",
+    "name": "Ghostlight",
+    "goal": "Beat the Undertow.",
+    "reward": "Ghostlight, and Hard mode.",
+    "condition": {
+      "type": "boss",
+      "id": "undertow"
+    },
+    "gives": ["character:ghostlight", "mode:hard"]
+  },
+  {
+    "id": "soot",
+    "name": "Soot",
+    "goal": "Beat Matron Cistern without taking a hit.",
+    "reward": "Soot, who burns black.",
+    "condition": {
+      "type": "bossHitless",
+      "id": "matron_cistern"
+    },
+    "gives": ["character:soot"]
+  },
+  {
+    "id": "gilda",
+    "name": "Gilda",
+    "goal": "Spend 300 gears, over any number of runs.",
+    "reward": "Gilda, who pays in brass.",
+    "condition": {
+      "type": "stat",
+      "key": "gearsSpent",
+      "n": 300
+    },
+    "gives": ["character:gilda"]
+  },
+  {
+    "id": "bargain_items",
+    "name": "Dark Bargains",
+    "goal": "Take 5 Bargains, over any number of runs.",
+    "reward": "6 new Bargain items.",
+    "condition": {
+      "type": "stat",
+      "key": "bargains",
+      "n": 5
+    },
+    "gives": [
+      "item:ash_crown",
+      "item:bitter_wick",
+      "item:hungry_flame",
+      "item:cinder_tithe",
+      "item:grave_lantern",
+      "item:black_tallow"
+    ]
+  },
+  {
+    "id": "grace_items",
+    "name": "Small Graces",
+    "goal": "Take 5 Graces, over any number of runs.",
+    "reward": "6 new Grace items.",
+    "condition": {
+      "type": "stat",
+      "key": "graces",
+      "n": 5
+    },
+    "gives": [
+      "item:mended_wick",
+      "item:votive_glass",
+      "item:hearth_bell",
+      "item:kind_ember",
+      "item:patient_flame",
+      "item:guiding_light"
+    ]
+  },
+  {
+    "id": "chalk_nub",
+    "name": "Chalk Nub",
+    "goal": "Find 10 secret rooms.",
+    "reward": "The Chalk Nub charm.",
+    "condition": {
+      "type": "stat",
+      "key": "secretRooms",
+      "n": 10
+    },
+    "gives": ["charm:chalk_nub"]
+  },
+  {
+    "id": "fuse_chain",
+    "name": "Fuse Chain",
+    "goal": "Blow up 20 machines.",
+    "reward": "Fuse Chain in the item pools.",
+    "condition": {
+      "type": "stat",
+      "key": "machinesBroken",
+      "n": 20
+    },
+    "gives": ["item:fuse_chain"]
+  },
+  {
+    "id": "second_wick",
+    "name": "Second Wick",
+    "goal": "Go out 10 times.",
+    "reward": "Second Wick in the item pools. Even flames go out.",
+    "condition": {
+      "type": "stat",
+      "key": "deaths",
+      "n": 10
+    },
+    "gives": ["item:second_wick"]
+  },
+  {
+    "id": "gear_reroller",
+    "name": "Gear Reroller",
+    "goal": "Hold 20 items in one run.",
+    "reward": "Gear Reroller in the item pools.",
+    "condition": {
+      "type": "stat",
+      "key": "mostItems",
+      "n": 20
+    },
+    "gives": ["item:gear_reroller"]
+  },
+  {
+    "id": "alcove_seal",
+    "name": "Alcove Seal",
+    "goal": "Become every transformation at least once.",
+    "reward": "Alcove Seal in the item pools.",
+    "condition": {
+      "type": "allTransformations"
+    },
+    "gives": ["item:alcove_seal"]
+  },
+  {
+    "id": "daily_history",
+    "name": "Daily Ledger",
+    "goal": "Finish a Daily Run.",
+    "reward": "A table of your past Dailies on the Daily Run screen.",
+    "condition": {
+      "type": "stat",
+      "key": "dailies",
+      "n": 1
+    },
+    "gives": ["feature:dailyHistory"]
+  },
+  {
+    "id": "grace_path",
+    "name": "The Grace Path",
+    "goal": "Beat the Undertow in a run where you took a Grace.",
+    "reward": "Runs with 3 or more Graces and no Debt meet the Keeper of Hours.",
+    "condition": {
+      "type": "run",
+      "won": true,
+      "minGrace": 1
+    },
+    "gives": ["path:keeper"]
+  },
+  {
+    "id": "debt_path",
+    "name": "The Debt Path",
+    "goal": "Beat the Undertow in a run where you took a Bargain.",
+    "reward": "Runs with 3 or more Debt meet the Hollow Wick.",
+    "condition": {
+      "type": "run",
+      "won": true,
+      "minDebt": 1
+    },
+    "gives": ["path:hollow"]
+  },
+  {
+    "id": "keeper_ending",
+    "name": "The Keeper's Hour",
+    "goal": "Put out the Keeper of Hours.",
+    "reward": "The Clarity tincture.",
+    "condition": {
+      "type": "ending",
+      "id": "keeper"
+    },
+    "gives": ["tincture:clarity"]
+  },
+  {
+    "id": "hollow_ending",
+    "name": "The Hollow Hour",
+    "goal": "Put out the Hollow Wick.",
+    "reward": "The Stopped Clock card.",
+    "condition": {
+      "type": "ending",
+      "id": "hollow"
+    },
+    "gives": ["card:stopped_clock"]
+  },
+  {
+    "id": "trial_dark_hours",
+    "name": "Ember Locket",
+    "goal": "Win the Dark Hours trial.",
+    "reward": "The Ember Locket charm.",
+    "condition": {
+      "type": "trial",
+      "id": "dark_hours"
+    },
+    "gives": ["charm:ember_locket"]
+  },
+  {
+    "id": "trial_glass_flame",
+    "name": "Hollow Bead",
+    "goal": "Win the Glass Flame trial.",
+    "reward": "The Hollow Bead charm.",
+    "condition": {
+      "type": "trial",
+      "id": "glass_flame"
+    },
+    "gives": ["charm:hollow_bead"]
+  },
+  {
+    "id": "trial_penniless",
+    "name": "Copper Penny",
+    "goal": "Win the Penniless trial.",
+    "reward": "The Copper Penny charm.",
+    "condition": {
+      "type": "trial",
+      "id": "penniless"
+    },
+    "gives": ["charm:copper_penny"]
+  },
+  {
+    "id": "trial_clockwork_only",
+    "name": "Tarnished Bell",
+    "goal": "Win the Clockwork Only trial.",
+    "reward": "The Tarnished Bell charm.",
+    "condition": {
+      "type": "trial",
+      "id": "clockwork_only"
+    },
+    "gives": ["charm:tarnished_bell"]
+  },
+  {
+    "id": "trial_flare_runner",
+    "name": "Spare Fuse",
+    "goal": "Win the Flare Runner trial.",
+    "reward": "The Spare Fuse charm.",
+    "condition": {
+      "type": "trial",
+      "id": "flare_runner"
+    },
+    "gives": ["charm:spare_fuse"]
+  },
+  {
+    "id": "challenger",
+    "name": "Alarm",
+    "goal": "Win 10 challenge rooms.",
+    "reward": "The Alarm card.",
+    "condition": {
+      "type": "stat",
+      "key": "challengesWon",
+      "n": 10
+    },
+    "gives": ["card:alarm"]
+  },
+  {
+    "id": "lorekeeper",
+    "name": "Feather Tea",
+    "goal": "Read every lore note.",
+    "reward": "The Feather Tea tincture.",
+    "condition": {
+      "type": "allLore"
+    },
+    "gives": ["tincture:feather_tea"]
+  },
+  {
+    "id": "thousand",
+    "name": "Pendulum",
+    "goal": "Put out 1,000 enemies, over any number of runs.",
+    "reward": "The Pendulum card.",
+    "condition": {
+      "type": "stat",
+      "key": "kills",
+      "n": 1000
+    },
+    "gives": ["card:pendulum"]
+  },
+  {
+    "id": "flarewright",
+    "name": "Gear Rain",
+    "goal": "Drop 50 flares, over any number of runs.",
+    "reward": "The Gear Rain tincture.",
+    "condition": {
+      "type": "stat",
+      "key": "flaresUsed",
+      "n": 50
+    },
+    "gives": ["tincture:gear_rain"]
+  },
+  {
+    "id": "untouched",
+    "name": "Midnight",
+    "goal": "Beat 5 different bosses without taking a hit.",
+    "reward": "The Midnight card.",
+    "condition": {
+      "type": "hitlessBosses",
+      "n": 5
+    },
+    "gives": ["card:midnight"]
+  },
+  {
+    "id": "veteran",
+    "name": "Ember Sip",
+    "goal": "Win 3 runs.",
+    "reward": "The Ember Sip tincture.",
+    "condition": {
+      "type": "stat",
+      "key": "wins",
+      "n": 3
+    },
+    "gives": ["tincture:ember_sip"]
+  }
+]

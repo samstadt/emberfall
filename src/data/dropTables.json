@@ -1,0 +1,288 @@
+{
+  "room_clear": [
+    {
+      "kind": "gear",
+      "weight": 30
+    },
+    {
+      "kind": "wax",
+      "weight": 15
+    },
+    {
+      "kind": "key",
+      "weight": 12
+    },
+    {
+      "kind": "flare",
+      "weight": 12
+    },
+    {
+      "pickup": "chest_crate",
+      "weight": 8
+    },
+    {
+      "pickup": "chest_locked",
+      "weight": 6
+    },
+    {
+      "kind": "ember",
+      "weight": 6
+    },
+    {
+      "kind": "oil",
+      "weight": 5
+    },
+    {
+      "kind": "tincture",
+      "weight": 3
+    },
+    {
+      "kind": "card",
+      "weight": 3
+    }
+  ],
+  "enemy_common": [
+    {
+      "kind": "gear",
+      "weight": 40
+    },
+    {
+      "kind": "wax",
+      "weight": 25
+    },
+    {
+      "kind": "key",
+      "weight": 10
+    },
+    {
+      "kind": "flare",
+      "weight": 10
+    },
+    {
+      "kind": "ember",
+      "weight": 5
+    }
+  ],
+  "chest_basic": [
+    {
+      "kind": "gear",
+      "weight": 40
+    },
+    {
+      "kind": "wax",
+      "weight": 20
+    },
+    {
+      "kind": "key",
+      "weight": 15
+    },
+    {
+      "kind": "flare",
+      "weight": 15
+    },
+    {
+      "kind": "ember",
+      "weight": 8
+    },
+    {
+      "kind": "soot",
+      "weight": 2
+    },
+    {
+      "kind": "oil",
+      "weight": 5
+    }
+  ],
+  "ember_only": [
+    {
+      "kind": "ember",
+      "weight": 1
+    }
+  ],
+  "secret_chest": [
+    {
+      "pickup": "chest_locked",
+      "weight": 50
+    },
+    {
+      "pickup": "chest_trapped",
+      "weight": 30
+    },
+    {
+      "pickup": "chest_ember",
+      "weight": 20
+    }
+  ],
+  "shop_stock": [
+    {
+      "kind": "wax",
+      "weight": 30
+    },
+    {
+      "kind": "key",
+      "weight": 25
+    },
+    {
+      "kind": "flare",
+      "weight": 25
+    },
+    {
+      "pickup": "chest_locked",
+      "weight": 10
+    },
+    {
+      "kind": "ember",
+      "weight": 10
+    },
+    {
+      "kind": "oil",
+      "weight": 6
+    }
+  ],
+  "rock": [
+    {
+      "kind": "gear",
+      "weight": 40
+    },
+    {
+      "kind": "key",
+      "weight": 20
+    },
+    {
+      "kind": "flare",
+      "weight": 20
+    },
+    {
+      "kind": "wax",
+      "weight": 20
+    }
+  ],
+  "statue": [
+    {
+      "pickup": "gear_copper",
+      "weight": 1
+    }
+  ],
+  "gilded_burst": [
+    {
+      "pickup": "gear_copper",
+      "weight": 1
+    }
+  ],
+  "crate": [
+    {
+      "kind": "gear",
+      "weight": 40
+    },
+    {
+      "kind": "wax",
+      "weight": 20
+    },
+    {
+      "kind": "key",
+      "weight": 15
+    },
+    {
+      "kind": "flare",
+      "weight": 15
+    },
+    {
+      "kind": "oil",
+      "weight": 10
+    }
+  ],
+  "urn": [
+    {
+      "kind": "gear",
+      "weight": 50
+    },
+    {
+      "kind": "wax",
+      "weight": 25
+    },
+    {
+      "kind": "key",
+      "weight": 10
+    },
+    {
+      "kind": "flare",
+      "weight": 10
+    },
+    {
+      "kind": "ember",
+      "weight": 5
+    }
+  ],
+  "marked_rock": [
+    {
+      "pickup": "chest_locked",
+      "weight": 30
+    },
+    {
+      "kind": "ember",
+      "weight": 20
+    },
+    {
+      "kind": "key",
+      "weight": 20
+    },
+    {
+      "kind": "flare",
+      "weight": 15
+    },
+    {
+      "pickup": "gear_copper",
+      "weight": 15
+    }
+  ],
+  "charm_any": [
+    {
+      "kind": "charm",
+      "weight": 1
+    }
+  ],
+  "tinker_payout": [
+    {
+      "kind": "gear",
+      "weight": 30
+    },
+    {
+      "kind": "wax",
+      "weight": 15
+    },
+    {
+      "kind": "key",
+      "weight": 15
+    },
+    {
+      "kind": "flare",
+      "weight": 15
+    },
+    {
+      "kind": "ember",
+      "weight": 8
+    },
+    {
+      "kind": "oil",
+      "weight": 5
+    },
+    {
+      "kind": "tincture",
+      "weight": 6
+    },
+    {
+      "kind": "card",
+      "weight": 6
+    }
+  ],
+  "sacrifice_low": [
+    {
+      "pickup": "gear_copper",
+      "weight": 2
+    },
+    {
+      "pickup": "ember_half",
+      "weight": 1
+    }
+  ]
+}

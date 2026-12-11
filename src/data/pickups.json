@@ -1,0 +1,293 @@
+[
+  {
+    "id": "gear_copper",
+    "kind": "gear",
+    "name": "Copper gear",
+    "weight": 70,
+    "amount": 1
+  },
+  {
+    "id": "gear_brass",
+    "kind": "gear",
+    "name": "Brass gear",
+    "weight": 10,
+    "amount": 5
+  },
+  {
+    "id": "gear_silver",
+    "kind": "gear",
+    "name": "Silver gear",
+    "weight": 2,
+    "amount": 10
+  },
+  {
+    "id": "gear_lucky",
+    "kind": "gear",
+    "name": "Lucky gear",
+    "weight": 0.5,
+    "amount": 1,
+    "luck": 1
+  },
+  {
+    "id": "flare_single",
+    "kind": "flare",
+    "name": "Flare",
+    "weight": 60,
+    "amount": 1
+  },
+  {
+    "id": "flare_bundle",
+    "kind": "flare",
+    "name": "Flare bundle",
+    "weight": 8,
+    "amount": 2
+  },
+  {
+    "id": "flare_golden",
+    "kind": "flare",
+    "name": "Golden flare",
+    "weight": 0.5,
+    "amount": 0,
+    "golden": true
+  },
+  {
+    "id": "key_single",
+    "kind": "key",
+    "name": "Key",
+    "weight": 60,
+    "amount": 1
+  },
+  {
+    "id": "key_ring",
+    "kind": "key",
+    "name": "Key ring",
+    "weight": 5,
+    "amount": 2
+  },
+  {
+    "id": "key_golden",
+    "kind": "key",
+    "name": "Golden key",
+    "weight": 0.5,
+    "amount": 0,
+    "golden": true
+  },
+  {
+    "id": "key_charged",
+    "kind": "key",
+    "name": "Charged key",
+    "weight": 3,
+    "amount": 1,
+    "oil": 2
+  },
+  {
+    "id": "wax_half",
+    "kind": "wax",
+    "name": "Half wax heart",
+    "weight": 40,
+    "amount": 1
+  },
+  {
+    "id": "wax_full",
+    "kind": "wax",
+    "name": "Wax heart",
+    "weight": 30,
+    "amount": 2
+  },
+  {
+    "id": "wax_double",
+    "kind": "wax",
+    "name": "Double wax heart",
+    "weight": 5,
+    "amount": 4
+  },
+  {
+    "id": "ember_half",
+    "kind": "ember",
+    "name": "Half ember heart",
+    "weight": 15,
+    "amount": 1
+  },
+  {
+    "id": "ember_full",
+    "kind": "ember",
+    "name": "Ember heart",
+    "weight": 8,
+    "amount": 2
+  },
+  {
+    "id": "soot_full",
+    "kind": "soot",
+    "name": "Soot heart",
+    "weight": 3,
+    "amount": 2
+  },
+  {
+    "id": "gilded",
+    "kind": "gilded",
+    "name": "Gilded heart",
+    "weight": 1,
+    "amount": 1
+  },
+  {
+    "id": "oil_small",
+    "kind": "oil",
+    "name": "Oil Drop",
+    "weight": 6,
+    "amount": 2
+  },
+  {
+    "id": "oil_full",
+    "kind": "oil",
+    "name": "Oil Can",
+    "weight": 2,
+    "amount": 12
+  },
+  {
+    "id": "chest_crate",
+    "kind": "chest",
+    "name": "Crate",
+    "weight": 1,
+    "amount": 1,
+    "chest": {
+      "opens": "touch",
+      "cost": 0,
+      "touchDamageHalves": 0,
+      "mimicChance": 0,
+      "mimic": "",
+      "outcomes": [
+        {
+          "weight": 1,
+          "pickups": {
+            "table": "chest_basic",
+            "min": 1,
+            "max": 3
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "chest_locked",
+    "kind": "chest",
+    "name": "Locked chest",
+    "weight": 1,
+    "amount": 1,
+    "chest": {
+      "opens": "key",
+      "cost": 1,
+      "touchDamageHalves": 0,
+      "mimicChance": 0,
+      "mimic": "",
+      "outcomes": [
+        {
+          "weight": 95,
+          "pickups": {
+            "table": "chest_basic",
+            "min": 2,
+            "max": 5
+          }
+        },
+        {
+          "weight": 5,
+          "pedestal": "chest"
+        }
+      ],
+      "extra": {
+        "chance": 0.1,
+        "kind": "charm"
+      }
+    }
+  },
+  {
+    "id": "chest_trapped",
+    "kind": "chest",
+    "name": "Trapped chest",
+    "weight": 1,
+    "amount": 1,
+    "chest": {
+      "opens": "touch",
+      "cost": 0,
+      "touchDamageHalves": 1,
+      "mimicChance": 0.15,
+      "mimic": "mimic",
+      "outcomes": [
+        {
+          "weight": 95,
+          "pickups": {
+            "table": "chest_basic",
+            "min": 2,
+            "max": 5
+          }
+        },
+        {
+          "weight": 5,
+          "pedestal": "chest"
+        }
+      ]
+    }
+  },
+  {
+    "id": "chest_ember",
+    "kind": "chest",
+    "name": "Ember chest",
+    "weight": 1,
+    "amount": 1,
+    "chest": {
+      "opens": "touch",
+      "cost": 0,
+      "touchDamageHalves": 0,
+      "mimicChance": 0,
+      "mimic": "",
+      "outcomes": [
+        {
+          "weight": 52,
+          "pickups": {
+            "table": "ember_only",
+            "min": 1,
+            "max": 2
+          }
+        },
+        {
+          "weight": 8,
+          "pedestal": "bargain"
+        },
+        {
+          "weight": 25,
+          "fight": 3
+        },
+        {
+          "weight": 15,
+          "teleport": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "chest_coffer",
+    "kind": "chest",
+    "name": "Sealed coffer",
+    "weight": 1,
+    "amount": 1,
+    "chest": {
+      "opens": "flares",
+      "cost": 2,
+      "touchDamageHalves": 0,
+      "mimicChance": 0,
+      "mimic": "",
+      "outcomes": [
+        {
+          "weight": 1,
+          "pedestal": "secret"
+        }
+      ]
+    }
+  },
+  {
+    "id": "lore_note",
+    "kind": "note",
+    "name": "Lore note",
+    "weight": 1,
+    "amount": 0
+  }
+]
