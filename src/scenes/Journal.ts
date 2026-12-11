@@ -311,13 +311,13 @@ export class JournalScene extends Phaser.Scene {
       this.text(
         BASE_WIDTH / 2,
         TOP + 121,
-        'A MARK FOR EACH BOSS BEATEN, A HARD CLEAR',
+        'MARKS: THE FLOOR 2, 4, 6 AND 8 BOSSES, THE THREE',
         PALETTE.stoneLight,
       ).setOrigin(0.5, 0);
       this.text(
         BASE_WIDTH / 2,
         TOP + 130,
-        'AND A DAILY CLEAR. DOWN TO READ EACH ONE.',
+        'LAST BOSSES, HARD AND DAILY. DOWN TO READ THEM.',
         PALETTE.stoneLight,
       ).setOrigin(0.5, 0);
     }

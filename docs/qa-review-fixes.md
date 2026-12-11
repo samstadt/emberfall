@@ -20,3 +20,13 @@ fixes. Steve said "Please do". What changed:
 Found on the way: one item description (Black Tallow's "¾") and one tincture (Gear Rain's "5–8") used characters the pixel
 font can't draw. Both reworded; a test now checks every item and consumable name and description against the
 font.
+
+## Code review (after delivery)
+
+Steve chose "Fix all 3":
+
+1. The preview and the pickup banner drew over the gear, flare and key counters and the minimap. Both bands now
+   sit under the rest of the HUD, and their text wraps at 40 characters (up to four lines in the preview) so it
+   stays between the counters and the minimap.
+2. The Journal's mark line said "each boss"; it now names which bosses give a mark.
+3. The stat panel fades when any part of Wick, an enemy or an enemy shot reaches it, not just its centre.

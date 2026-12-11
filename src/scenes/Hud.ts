@@ -55,8 +55,11 @@ interface Popup {
   steps: number;
 }
 
-/** Characters that fit across the screen in the item banner's line. */
-const BANNER_CHARS = 56;
+/**
+ * Characters per line in the item banner and the preview: narrow enough to stay clear of the counters on the left
+ * and the minimap on the right.
+ */
+const BANNER_CHARS = 40;
 
 /** Splits a long line in two at the space nearest its middle (lore notes, fortunes). */
 export function wrapLine(text: string, max: number): string {
@@ -186,7 +189,12 @@ export class HudScene extends Phaser.Scene {
     this.statSteps = STAT_NAMES.map(() => 0);
     this.statArrows = this.add.graphics();
     this.godText = this.add.bitmapText(70, 3, FONT_KEY, 'GOD').setTint(PALETTE.flareRed).setVisible(false);
-    this.itemBand = this.add.rectangle(0, 24, BASE_WIDTH, 28, PALETTE.void, 0.75).setOrigin(0).setAlpha(0);
+    // The bands sit under the rest of the HUD, so the counters and minimap stay readable on top of them.
+    this.itemBand = this.add
+      .rectangle(0, 24, BASE_WIDTH, 28, PALETTE.void, 0.75)
+      .setOrigin(0)
+      .setAlpha(0)
+      .setDepth(-0.5);
     this.itemName = this.add
       .bitmapText(BASE_WIDTH / 2, 32, FONT_KEY, '')
       .setOrigin(0.5)
@@ -201,7 +209,8 @@ export class HudScene extends Phaser.Scene {
     this.previewBand = this.add
       .rectangle(0, 24, BASE_WIDTH, 10, PALETTE.void, 0.8)
       .setOrigin(0)
-      .setVisible(false);
+      .setVisible(false)
+      .setDepth(-0.5);
     this.previewName = this.add
       .bitmapText(BASE_WIDTH / 2, 27, FONT_KEY, '')
       .setOrigin(0.5, 0)
@@ -301,7 +310,7 @@ export class HudScene extends Phaser.Scene {
     const bus = w.bus;
     bus.on('itemGained', (e) => {
       this.itemName.setText(e.name.toUpperCase());
-      this.itemTag.setText(e.tagline.toUpperCase());
+      this.itemTag.setText(wrapLine(e.tagline.toUpperCase(), BANNER_CHARS));
       this.itemSteps = this.services.data.tuning.hud.itemBannerSteps;
     });
     bus.on('statsChanged', (e) => {
@@ -314,7 +323,7 @@ export class HudScene extends Phaser.Scene {
     });
     bus.on('transformed', (e) => {
       this.itemName.setText(e.name.toUpperCase());
-      this.itemTag.setText(e.tagline.toUpperCase());
+      this.itemTag.setText(wrapLine(e.tagline.toUpperCase(), BANNER_CHARS));
       this.itemSteps = this.services.data.tuning.transformations.bannerSteps;
     });
     bus.on('activeFailed', (e) => {
@@ -608,6 +617,7 @@ export class HudScene extends Phaser.Scene {
     this.itemSteps = Math.max(0, this.itemSteps - stepped);
     const ia = Math.min(1, this.itemSteps / Math.max(1, this.services.data.tuning.feel.bannerFadeSteps));
     this.itemBand.setAlpha(ia * 0.75);
+    if (ia > 0) this.itemBand.setSize(BASE_WIDTH, this.itemTag.text.includes('\n') ? 36 : 28);
     this.itemName.setAlpha(ia);
     this.itemTag.setAlpha(ia);
     this.drawPreview(w, ia > 0);
@@ -690,11 +700,14 @@ export class HudScene extends Phaser.Scene {
     const x1 = STAT_X + 36 + h.statClearPx;
     const y0 = STAT_Y - h.statClearPx;
     const y1 = STAT_Y + STAT_NAMES.length * 8 + h.statClearPx;
-    const under = (x: number, y: number): boolean => x < x1 && y > y0 && y < y1;
-    let busy = under(w.player.x, w.player.y);
-    for (const e of w.enemies.items) if (!busy && e.active && e.dying < 0 && under(e.x, e.y)) busy = true;
+    // Anything whose body reaches into the panel counts, not just its centre (big enemies, wide shots).
+    const under = (x: number, y: number, r: number): boolean => x - r < x1 && y + r > y0 && y - r < y1;
+    const p = w.player;
+    let busy = under(p.x, p.y, p.radius);
+    for (const e of w.enemies.items)
+      if (!busy && e.active && e.dying < 0 && under(e.x, e.y, e.radius)) busy = true;
     for (const sh of w.shots.items)
-      if (!busy && sh.active && sh.owner !== OWNER_PLAYER && under(sh.x, sh.y)) busy = true;
+      if (!busy && sh.active && sh.owner !== OWNER_PLAYER && under(sh.x, sh.y, sh.radius)) busy = true;
     const target = busy ? h.statFadeAlpha : 1;
     const k = Math.min(1, stepped / Math.max(1, h.statFadeSteps));
     return this.statFade + (target - this.statFade) * k;

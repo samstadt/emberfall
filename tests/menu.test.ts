@@ -46,12 +46,12 @@ describe('settings screen helpers', () => {
 });
 
 describe('fixes from the UX and QA review', () => {
-  it('every item description fits the preview band whole: three lines at most, nothing cut', () => {
+  it('every item description fits the preview band whole: four lines of 40 at most, nothing cut', () => {
     for (const it of data.items.values()) {
-      const text = previewLines(it.description, 56);
+      const text = previewLines(it.description, 40);
       const lines = text.split('\n');
-      expect(lines.length, it.id).toBeLessThanOrEqual(3);
-      for (const l of lines) expect(l.length, it.id).toBeLessThanOrEqual(56);
+      expect(lines.length, it.id).toBeLessThanOrEqual(4);
+      for (const l of lines) expect(l.length, it.id).toBeLessThanOrEqual(40);
       expect(text.endsWith('...'), it.id).toBe(false);
       for (const ch of text.replace(/\n/g, '')) expect(FONT_CHARS, `${it.id}: ${ch}`).toContain(ch);
     }
@@ -64,7 +64,7 @@ describe('fixes from the UX and QA review', () => {
       ]),
     ];
     for (const t of texts) for (const ch of t.toUpperCase()) expect(FONT_CHARS, `${t}: ${ch}`).toContain(ch);
-    expect(previewLines('a '.repeat(200), 10).split('\n')).toHaveLength(3);
+    expect(previewLines('a '.repeat(200), 10).split('\n')).toHaveLength(4);
     expect(previewLines('a '.repeat(200), 10).endsWith('...')).toBe(true);
   });
 

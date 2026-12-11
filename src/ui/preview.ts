@@ -15,7 +15,7 @@ function wrapAt(words: string[], max: number): string[] {
 }
 
 /**
- * Word-wraps an item description for the preview band: upper case, at most three lines, and as even as it can
+ * Word-wraps an item description for the preview band: upper case, at most four lines, and as even as it can
  * be (so a last word doesn't sit alone on its own line).
  */
 export function previewLines(text: string, max: number): string {
@@ -30,9 +30,9 @@ export function previewLines(text: string, max: number): string {
       break;
     }
   }
-  if (lines.length > 3) {
-    lines.length = 3;
-    lines[2] = `${lines[2]!.slice(0, max - 3)}...`;
+  if (lines.length > 4) {
+    lines.length = 4;
+    lines[3] = `${lines[3]!.slice(0, max - 3)}...`;
   }
   return lines.join('\n');
 }
