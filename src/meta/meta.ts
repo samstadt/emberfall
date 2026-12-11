@@ -69,7 +69,8 @@ export interface MetaState {
   endings: string[];
   /** Trials won (§24). */
   trials: string[];
-  introSeen: boolean;
+  /** The intro's version last shown (story.json introVersion): a rewritten intro plays once more. */
+  introSeen: number;
   /** The title screen has put "How to play" first once (a new save's first visit). */
   tutorialOffered: boolean;
   /** Each Daily's first try, newest first (the Daily table, §24). */
@@ -131,7 +132,7 @@ export function freshMeta(): MetaState {
     deathsBy: {},
     endings: [],
     trials: [],
-    introSeen: false,
+    introSeen: 0,
     tutorialOffered: false,
     dailyScores: [],
   };
@@ -221,7 +222,8 @@ export function checkMeta(data: unknown): MetaState {
     deathsBy: counts(data['deathsBy']),
     endings: strings(data['endings']),
     trials: strings(data['trials']),
-    introSeen: data['introSeen'] === true,
+    // Saves from before the intro had versions stored true for "seen": that was version 1.
+    introSeen: data['introSeen'] === true ? 1 : Math.max(0, Math.floor(num(data['introSeen']))),
     tutorialOffered: data['tutorialOffered'] === true,
     dailyScores: (Array.isArray(data['dailyScores']) ? data['dailyScores'] : [])
       .map(checkDaily)
@@ -273,7 +275,7 @@ function migrate1to2(old: unknown): unknown {
     history,
     stats: { ...totals, deaths: num(totals['runs']) - num(totals['wins']) },
     deathsBy: {},
-    introSeen: true,
+    introSeen: 1,
   };
 }
 

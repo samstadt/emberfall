@@ -1060,6 +1060,10 @@ export interface TrialDef {
 
 /** The placeholder pictures the Story scene can draw (until Milestone 8's art). */
 export const STORY_ARTS = [
+  'valley',
+  'lantern_lit',
+  'flood',
+  'spark',
   'wake',
   'lantern_dark',
   'tower',
@@ -1077,7 +1081,11 @@ export interface StoryPanel {
   text: string;
 }
 export interface StoryDef {
+  /** Raise it when the intro is rewritten: saves that saw an older one are shown it once more. */
+  introVersion: number;
   intro: StoryPanel[];
+  /** The goal, on the first floor's card in place of a whisper. */
+  goal: string;
   /** Ending panels by ending id (undertow, keeper, hollow). */
   endings: Record<string, StoryPanel[]>;
 }

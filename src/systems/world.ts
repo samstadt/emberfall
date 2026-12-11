@@ -1830,9 +1830,12 @@ export class World implements AiWorld {
   private emitFloorStarted(): void {
     const b = biomeForFloor(this.data, this.floor);
     // The whisper has its own little stream, so it never moves gameplay randomness.
+    // The first floor of a run says what the run is for (§2) instead.
     const lines = this.data.whispers;
     const whisper =
-      lines[Rng.fromString(`${this.seed}|whisper|${this.floor}`).int(0, lines.length - 1)] ?? '';
+      this.floor === 1 && !this.tutorial
+        ? this.data.story.goal
+        : (lines[Rng.fromString(`${this.seed}|whisper|${this.floor}`).int(0, lines.length - 1)] ?? '');
     this.floorInfo = {
       floor: this.floor,
       seed: this.seed,

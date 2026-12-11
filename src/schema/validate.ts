@@ -2090,7 +2090,7 @@ export function validateTrials(
   return c.errors;
 }
 
-/** story.json: the intro and an ending for each final boss, a line under each placeholder picture. */
+/** story.json: the intro and an ending for each final boss, a line under each picture; the goal line. */
 export function validateStory(data: unknown, arts: readonly string[]): string[] {
   const c = new Checker('story.json');
   const root = c.obj(data, 'root');
@@ -2110,6 +2110,12 @@ export function validateStory(data: unknown, arts: readonly string[]): string[] 
     });
   };
   panels(root['intro'], 'intro');
+  const v = root['introVersion'];
+  if (typeof v !== 'number' || !Number.isInteger(v) || v < 1)
+    c.fail('introVersion', 'expected a whole number, 1 or more');
+  c.str(root, 'goal', 'root');
+  if (typeof root['goal'] === 'string' && root['goal'].length > 58)
+    c.fail('goal', 'over 58 characters (it has to fit on the floor card)');
   const endings = c.obj(root['endings'], 'endings');
   if (endings) for (const id of ['undertow', 'keeper', 'hollow']) panels(endings[id], `endings.${id}`);
   return c.errors;

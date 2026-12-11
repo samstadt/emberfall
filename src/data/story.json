@@ -1,31 +1,49 @@
 {
+  "introVersion": 2,
   "intro": [
     {
-      "art": "wake",
-      "text": "In the drowned valley, one small flame wakes in the dark."
+      "art": "valley",
+      "text": "Once, the valley of Emberfall glowed with a thousand candles, and every one was lit from the same flame."
+    },
+    {
+      "art": "lantern_lit",
+      "text": "That flame was the Great Lantern, deep under the Tower of Hours. While it burned, the dark water stayed down."
     },
     {
       "art": "lantern_dark",
-      "text": "Far below, the Great Lantern gutters, and goes out."
+      "text": "Then, one night, the Lantern went out."
     },
     {
-      "art": "tower",
-      "text": "The Tower of Hours turns its broken gears. The water rises."
+      "art": "flood",
+      "text": "The Undertow rose. The valley drowned, the tower sank, and the candles went out one by one."
+    },
+    {
+      "art": "spark",
+      "text": "But the Lantern's last spark drifted up through the drowned tower, looking for anything that could still burn."
+    },
+    {
+      "art": "wake",
+      "text": "At the very top it found a stub of candle that everyone had forgotten. It found you."
     },
     {
       "art": "descend",
-      "text": "Wick is the last flame. Wick goes down."
+      "text": "You are Wick, and you carry the Lantern's last fire. Go down. Light it again, before the water takes the rest."
     }
   ],
+  "goal": "Reach the Great Lantern at the bottom. Light it again.",
   "endings": {
     "undertow": [
       {
         "art": "relight",
-        "text": "The Great Lantern catches. The flood draws back from the stones."
+        "text": "Wick gives the spark back. The Great Lantern catches, and the flood draws back from the stones."
       },
       {
         "art": "tower",
         "text": "Above, the gears of the tower find their hours again."
+      },
+      {
+        "art": "valley",
+        "text": "One by one, the candles of Emberfall wake."
       },
       {
         "art": "wake",

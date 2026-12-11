@@ -1,10 +1,10 @@
 /**
  * Story panels (§2): the intro before the first run, and the ending after each final boss. One picture and one
- * line each. Confirm goes to the next panel, Back skips the rest. The pictures are placeholders drawn with
- * shapes until Milestone 8's art.
+ * line each. Confirm goes to the next panel, Back skips the rest. The pictures are drawn with shapes.
  */
 import Phaser from 'phaser';
 import { addArt } from '../art/sheet';
+import { Rng } from '../core/rng';
 import { PALETTE } from '../art/palette';
 import { BASE_HEIGHT, BASE_WIDTH } from '../config';
 import type { StoryPanel } from '../schema/types';
@@ -26,15 +26,17 @@ const FRAME_H = 100;
 const FRAME_Y = 12;
 
 /**
- * On to choosing a flame for a new run. The first time on a save, the intro's panels come first (§2). Every
- * way into a first run goes through here, so the intro can't be skipped by coming in sideways.
+ * On to choosing a flame for a new run. The first time on a save, the intro's panels come first (§2), and once
+ * more whenever the intro is rewritten (story.json introVersion). Every way into a first run goes through here,
+ * so the intro can't be skipped by coming in sideways.
  */
 export function toCharacterSelect(scene: Phaser.Scene, s: Services): void {
-  if (s.saves.meta.introSeen) {
+  const version = s.data.story.introVersion;
+  if (s.saves.meta.introSeen >= version) {
     scene.scene.start('CharacterSelect');
     return;
   }
-  s.saves.meta.introSeen = true;
+  s.saves.meta.introSeen = version;
   s.saves.saveMeta();
   const story: StoryData = { panels: s.data.story.intro, then: { scene: 'CharacterSelect', start: true } };
   scene.scene.start('Story', story);
@@ -173,6 +175,85 @@ export function drawPanelArt(
   g.fillStyle(PALETTE.night, 1);
   g.fillRect(0, 0, w, h);
   switch (art) {
+    case 'valley': {
+      // Night hills full of candle lights, the tower standing over them; dry ground, no flood yet.
+      g.fillStyle(PALETTE.stoneDark, 1);
+      g.fillRect(cx - 12, 14, 24, h - 14);
+      g.fillTriangle(cx - 15, 16, cx + 15, 16, cx, 2);
+      g.fillStyle(PALETTE.amber, 1);
+      for (let y = 22; y < h - 34; y += 12) g.fillRect(cx - 2, y, 4, 6);
+      // Two hills and the valley floor between them, in 2-pixel columns that stay inside the frame.
+      for (let x = 0; x < w; x += 2) {
+        const left = 62 + Math.cos(Math.min(1, x / 90) * Math.PI) * -12;
+        const right = 64 + Math.cos(Math.min(1, (w - x) / 80) * Math.PI) * -10;
+        g.fillStyle(PALETTE.stone, 1);
+        const top = Math.min(left, right);
+        g.fillRect(x, top, 2, h - top);
+        g.fillStyle(PALETTE.ink, 1);
+        const floor = 86 - Math.abs(x - cx) * 0.04;
+        g.fillRect(x, floor, 2, h - floor);
+      }
+      // The thousand candles: a fixed scatter, so the picture is the same every time.
+      const rng = Rng.fromString('emberfall valley');
+      for (let k = 0; k < 46; k++) {
+        const x = rng.int(4, w - 5);
+        const y = rng.int(h - 36, h - 6);
+        if (Math.abs(x - cx) < 14 && y < h - 10) continue;
+        glow(x, y, 4, PALETTE.amber, 0.5);
+        g.fillStyle(PALETTE.yellow, 1);
+        g.fillRect(x, y, 1, 2);
+      }
+      break;
+    }
+    case 'lantern_lit':
+      // Under the tower: its foundation arch above, the Lantern burning below it.
+      g.fillStyle(PALETTE.stoneDark, 1);
+      g.fillRect(0, 0, w, 14);
+      g.fillRect(0, 0, 18, h);
+      g.fillRect(w - 18, 0, 18, h);
+      g.fillStyle(PALETTE.night, 1);
+      g.fillEllipse(cx, 14, w - 36, 16);
+      water(h - 10);
+      lantern(cx, 56, true);
+      break;
+    case 'flood':
+      // The tower half under the risen water, a few lights left above it.
+      g.fillStyle(PALETTE.stoneDark, 1);
+      g.fillRect(cx - 16, 8, 32, h - 8);
+      g.fillTriangle(cx - 20, 12, cx + 20, 12, cx + 4, 1);
+      gear(cx + 30, 46, 11, PALETTE.rust);
+      g.fillStyle(PALETTE.amber, 1);
+      g.fillRect(cx - 3, 20, 6, 8);
+      g.fillStyle(PALETTE.stone, 1);
+      g.fillRect(cx - 3, 36, 6, 8);
+      water(52);
+      g.fillStyle(PALETTE.waterLight, 0.35);
+      g.fillRect(cx - 16, 52, 32, h - 52);
+      g.lineStyle(1, PALETTE.waterLight, 1);
+      for (let x = 10; x < w; x += 22) g.lineBetween(x, 64 + ((x * 7) % 18), x + 8, 64 + ((x * 7) % 18));
+      break;
+    case 'spark': {
+      // A dark shaft; one spark climbs it, leaving a fading trail.
+      g.fillStyle(PALETTE.stoneDark, 1);
+      g.fillRect(0, 0, 40, h);
+      g.fillRect(w - 40, 0, 40, h);
+      g.lineStyle(1, PALETTE.ink, 1);
+      for (let y = 6; y < h; y += 10) {
+        g.lineBetween(0, y, 40, y);
+        g.lineBetween(w - 40, y, w, y);
+      }
+      water(h - 14);
+      for (let k = 0; k < 10; k++) {
+        const y = h - 20 - k * 6;
+        const x = cx + Math.sin(k * 0.9) * 8;
+        g.fillStyle(PALETTE.amber, 0.1 + k * 0.06);
+        g.fillCircle(x, y, 1 + k * 0.12);
+      }
+      glow(cx + Math.sin(9.9) * 8, 26, 12, PALETTE.amber, 0.6);
+      g.fillStyle(PALETTE.yellow, 1);
+      g.fillCircle(cx + Math.sin(9.9) * 8, 26, 2);
+      break;
+    }
     case 'wake':
       water(h - 18);
       glow(cx, h / 2, 34, PALETTE.amber, 0.35);
@@ -191,7 +272,7 @@ export function drawPanelArt(
     case 'tower':
       g.fillStyle(PALETTE.stoneDark, 1);
       g.fillRect(cx - 26, 6, 52, h - 6);
-      g.fillTriangle(cx - 30, 10, cx + 30, 10, cx, -8);
+      g.fillTriangle(cx - 30, 10, cx + 30, 10, cx, 1);
       gear(cx - 34, 40, 12, PALETTE.brass);
       gear(cx + 36, 58, 15, PALETTE.rust);
       g.fillStyle(PALETTE.amber, 1);
