@@ -62,7 +62,8 @@ export interface GameEvents {
   enemyTell: { id: number; defId: string; kind: string; x: number; y: number };
   enemyAttack: { id: number; defId: string; kind: string; x: number; y: number };
   enemyLanded: { id: number; x: number; y: number };
-  playerHurt: { x: number; y: number; halves: number; hpHalves: number; source: string };
+  /** `twin`: it was The Pair's second flame that was hit. */
+  playerHurt: { x: number; y: number; halves: number; hpHalves: number; source: string; twin?: boolean };
   playerHealed: { hpHalves: number };
   playerDied: { source: string; x: number; y: number };
   hitStop: { steps: number };

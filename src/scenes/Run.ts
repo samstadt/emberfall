@@ -221,6 +221,8 @@ export class RunScene extends Phaser.Scene {
   private shakeAmp = 0;
   private shakeSteps = 0;
   private hurtSteps = 0;
+  /** The same for The Pair's second flame, so the flame that was hit is the one that flashes. */
+  private twinHurtSteps = 0;
   private muzzleSteps = 0;
   private heartbeat = 0;
   /** The run is over: its ending's music plays and the rooms no longer choose the track. */
@@ -359,7 +361,13 @@ export class RunScene extends Phaser.Scene {
     this.paused = false;
     this.restartHoldMs = 0;
     this.gameOverShown = false;
-    this.shakeAmp = this.shakeSteps = this.hurtSteps = this.muzzleSteps = this.heartbeat = 0;
+    this.shakeAmp =
+      this.shakeSteps =
+      this.hurtSteps =
+      this.twinHurtSteps =
+      this.muzzleSteps =
+      this.heartbeat =
+        0;
     this.cameras.main.setScroll(0, 0);
 
     this.roomTextures = new Map();
@@ -806,7 +814,8 @@ export class RunScene extends Phaser.Scene {
     bus.on('playerHurt', (e) => {
       sfx.play('playerHurt');
       this.shake(feel.shakePlayerHurtPx, feel.shakePlayerHurtSteps);
-      this.hurtSteps = feel.hurtVignetteSteps;
+      if (e.twin) this.twinHurtSteps = feel.hurtVignetteSteps;
+      else this.hurtSteps = feel.hurtVignetteSteps;
       fx.burst(e.x, e.y, 10, PALETTE.orange, 0.6, 1.8, 14, 0.03);
     });
     bus.on('playerDied', () => sfx.play('playerDeath'));
@@ -1299,6 +1308,7 @@ export class RunScene extends Phaser.Scene {
     this.particles.step();
     if (this.shakeSteps > 0) this.shakeSteps--;
     if (this.hurtSteps > 0) this.hurtSteps--;
+    if (this.twinHurtSteps > 0) this.twinHurtSteps--;
     if (this.holdSteps > 0) this.holdSteps--;
     for (const c of this.corpses) c.t++;
     for (const m of this.stains) m.t++;
@@ -1832,8 +1842,8 @@ export class RunScene extends Phaser.Scene {
     this.blasts.end();
 
     // Hurt / low-health vignette
-    let v =
-      this.hurtSteps > 0 ? (this.hurtSteps / this.services.data.tuning.feel.hurtVignetteSteps) * 0.8 : 0;
+    const hurt = Math.max(this.hurtSteps, this.twinHurtSteps);
+    let v = hurt > 0 ? (hurt / this.services.data.tuning.feel.hurtVignetteSteps) * 0.8 : 0;
     if (lowHealth && p.state === 'alive') v = Math.max(v, 0.15 + 0.12 * Math.sin(w.step * 0.105));
     this.hurtVignette.setAlpha(v);
     this.hurtVignette.setPosition(cam.scrollX, cam.scrollY);
@@ -2050,7 +2060,6 @@ export class RunScene extends Phaser.Scene {
     }
   }
 
-  /** The dark (Lantern Well, and later Gloom): light around Wick, lit lanterns, shots, fungus and fire. */
   /** The Pair's second flame: the same frames as the first, in its own colours. */
   private drawTwin(lerp: (a: number, b: number) => number): void {
     const t = this.world.twin;
@@ -2072,7 +2081,8 @@ export class RunScene extends Phaser.Scene {
     if (t.state === 'dying') {
       const k = 1 - t.deathTimer / tp.deathSteps;
       frame = `death_${Math.max(0, Math.min(7, Math.floor(k * 8)))}`;
-    } else if (t.recoil > 0) frame = `shoot_${dir}_${t.recoil > 1 ? 0 : 1}`;
+    } else if (this.twinHurtSteps > 0) frame = `hurt_${Math.floor(this.twinHurtSteps / 4) % 2}`;
+    else if (t.recoil > 0) frame = `shoot_${dir}_${t.recoil > 1 ? 0 : 1}`;
     else if (Math.hypot(t.vx, t.vy) > 12)
       frame = `walk_${dir}_${Math.floor(w.runSteps / feel.walkFrameSteps) % 4}`;
     else frame = `idle_${dir}_${Math.floor(w.step / feel.idleFrameSteps) % 4}`;
@@ -2084,8 +2094,11 @@ export class RunScene extends Phaser.Scene {
     const flickerPeriod = Math.max(1, Math.round(this.loop.hz / (2 * tp.flickerHz)));
     const blink = t.invuln > 0 && t.state === 'alive' && Math.floor(t.invuln / flickerPeriod) % 2 === 1;
     sp.setAlpha(blink ? 0.25 : 1);
+    if (this.twinHurtSteps > feel.hurtVignetteSteps - 4) sp.setTintFill(PALETTE.white);
+    else sp.clearTint();
   }
 
+  /** The dark (Lantern Well, and later Gloom): light around Wick, lit lanterns, shots, fungus and fire. */
   private drawDarkness(lerp: (a: number, b: number) => number): void {
     const rt = this.darkLayer;
     if (!this.dark || this.world.finale.lit || this.world.cutscene === 'ending') {

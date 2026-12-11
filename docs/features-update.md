@@ -62,3 +62,14 @@ Pair in about 30 bot minutes) pass. Browser checks: FILL at 1088x704, 1366x768 a
 movement, fight, hurt and death; the summary page; character select and Journal with seven characters.
 
 Balance of The Pair is from the bot only, which steers the first flame and ignores the second.
+
+## Code review (Steve, 2026-12-11, "Fix all 4")
+
+1. A hit on the second flame now flashes and plays the hurt frames on that flame, not the first
+   (`playerHurt` carries `twin`; Run keeps `twinHurtSteps`).
+2. Pocket Sundial gives back what both flames lost (room snapshots keep `twinHearts`).
+3. A Bargain takes its price from both flames, each out of its own hearts, and needs both able to pay; the
+   label says "EACH".
+4. Boomerang shots fired by the second flame come back to it (`Projectile.fromTwin`).
+
+495 tests; full-run 7/7 and combo-check clean.

@@ -66,6 +66,7 @@ export function spawnPlayerShot(
   s.pierceLeft = mods.pierce;
   s.bounceLeft = mods.bounce;
   s.source = 'Wick';
+  s.fromTwin = w.twinPhase;
   s.x = s.bx = p.x + cx * ts.spawnOffset + ox;
   s.y = s.by = p.y + cy * ts.spawnOffset + oy;
   // The first step's sweep starts at Wick's centre (see collideShots).
@@ -101,6 +102,7 @@ export function spawnPlayerShot(
 }
 
 function resetShot(s: Projectile): void {
+  s.fromTwin = false;
   s.tint = SHOT_TINT_PLAYER;
   s.color = -1;
   s.age = 0;
@@ -413,8 +415,8 @@ function moveShot(w: World, s: Projectile): void {
     s.vy = (s.vy / sp) * next;
   }
   if (m.boomerang && s.age >= s.maxLife * w.tuning.shotFx.boomerangTurnFraction) {
-    // Coming back: head for Wick.
-    const p = w.player;
+    // Coming back: head for Wick (or The Pair's second flame, for its own shots).
+    const p = s.fromTwin && w.twin ? w.twin : w.player;
     const dx = p.x - s.bx;
     const dy = p.y - s.by;
     const d = Math.hypot(dx, dy) || 1;

@@ -3,9 +3,11 @@ import { emptyFrame, type InputFrame, type ShootDir } from '../src/core/input';
 import { OWNER_PLAYER } from '../src/entities/projectile';
 import { Rng } from '../src/core/rng';
 import { mirrorDir } from '../src/systems/pair';
+import { bargainPrice, payBargain } from '../src/systems/alcoves';
 import type { RoomCheckpoint } from '../src/systems/runSave';
 import { World } from '../src/systems/world';
 import { data, dummy, LEFT, RIGHT, UP } from './combatKit';
+import { testItem, withItems } from './combatKit';
 
 function pair(seed = 'PAIR', testRoom?: string): World {
   const w = new World({ seed, data, character: 'pair', ...(testRoom ? { testRoom } : {}) });
@@ -144,5 +146,78 @@ describe('The Pair (after M8)', () => {
     }
     expect(b.stateHash()).toBe(a.stateHash());
     expect(b.capturePersistent()).toEqual(a.capturePersistent());
+  });
+});
+
+describe('The Pair: code review fixes', () => {
+  it('a hit on the second flame says so, so the right flame flashes', () => {
+    const w = pair('PAIR', 'special_empty');
+    const seen: (boolean | undefined)[] = [];
+    w.bus.on('playerHurt', (e) => seen.push(e.twin));
+    const t = w.twin!;
+    w.asTwin(() => w.hurtPlayer(1, 'test', t.x + 5, t.y));
+    w.player.invuln = 0;
+    w.hurtPlayer(1, 'test', w.player.x + 5, w.player.y);
+    expect(seen).toEqual([true, false]);
+  });
+
+  it('Pocket Sundial gives back what both flames lost', () => {
+    const w = new World({ seed: 'PAIRSUN', data, character: 'pair' });
+    w.start();
+    w.cutscene = null;
+    w.god = true;
+    const n = w.currentRoom.links.find((i) => i >= 0)!;
+    w.debugGoto(n);
+    w.roomState.cleared = true;
+    w.debugGive('pocket_sundial');
+    const mine = w.player.health.totalHalves;
+    const theirs = w.twin!.health.totalHalves;
+    w.player.health.damage(1);
+    w.twin!.health.damage(2);
+    w.player.buffer[0] = 5;
+    w.update(emptyFrame());
+    expect(w.player.health.totalHalves).toBe(mine);
+    expect(w.twin!.health.totalHalves).toBe(theirs);
+  });
+
+  it('a Bargain takes hearts from both flames, and both must be able to pay', () => {
+    const w = pair('PAIR', 'special_empty');
+    const item = [...data.items.values()].find((i) => i.quality === 2)!;
+    const p = w.player.health;
+    const t = w.twin!.health;
+    p.addContainer(true);
+    t.addContainer(true);
+    const price = bargainPrice(w, item)!;
+    expect(price.twin).toEqual({ containers: 1, emberHalves: 0 });
+    const [pc, tc] = [p.waxContainers, t.waxContainers];
+    payBargain(w, price);
+    expect(p.waxContainers).toBe(pc - 1);
+    expect(t.waxContainers).toBe(tc - 1);
+    // The second flame down to its last container: no deal, even though the first could pay.
+    p.addContainer(true);
+    while (t.waxContainers > 1) t.removeContainer();
+    expect(bargainPrice(w, item)).toBe(null);
+  });
+
+  it("the second flame's boomerang shots come back to it", () => {
+    const boom = testItem('t_boom', { behaviors: [{ kind: 'boomerang' }] });
+    const d = withItems(boom);
+    const w = new World({ seed: 'PAIRBOOM', data: d, character: 'pair', testRoom: 'special_empty' });
+    w.start();
+    w.cutscene = null;
+    w.god = true;
+    w.debugGive('t_boom');
+    w.update(frame(0, 0, UP));
+    const mine = w.shots.items.filter((s) => s.active && s.owner === OWNER_PLAYER && s.fromTwin);
+    expect(mine.length).toBeGreaterThan(0);
+    const t = w.twin!;
+    let closest = Infinity;
+    for (let i = 0; i < 240; i++) {
+      w.update(emptyFrame());
+      for (const s of mine) if (s.active) closest = Math.min(closest, Math.abs(s.x - t.x));
+    }
+    // Caught by the second flame: it came back to its x, not the first flame's across the room.
+    expect(closest).toBeLessThan(6);
+    expect(Math.abs(t.x - w.player.x)).toBeGreaterThan(30);
   });
 });

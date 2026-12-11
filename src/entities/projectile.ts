@@ -99,6 +99,8 @@ export class Projectile implements Poolable {
   blast = 0;
   /** Oil Flask: a fire pool where it lands. */
   flask = false;
+  /** Fired by The Pair's second flame (a boomerang comes back to it). */
+  fromTwin = false;
   /** Oil Flask: the fire pool's numbers (the active's params when thrown). */
   flaskPool: Readonly<Record<string, number>> | null = null;
   /** Steps until the next slowing-trail patch (Tidewalker). */

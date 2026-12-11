@@ -22,6 +22,8 @@ export interface ActiveSlot {
 export interface RoomSnapshot {
   index: number;
   hearts: Heart[];
+  /** The Pair's second flame's hearts (missing for everyone else, and in saves from before it). */
+  twinHearts?: Heart[];
 }
 
 /**
@@ -146,6 +148,7 @@ const EFFECTS: Record<ActiveEffect, ActiveFn> = {
     w.roomHistory[w.roomHistory.length - 1] = prev;
     // Gears, flares and keys stay as they are: what they bought is kept, so giving them back would make it free.
     rewindHearts(w.player.health, prev.hearts);
+    if (w.twin && prev.twinHearts) rewindHearts(w.twin.health, prev.twinHearts);
     w.recalcStats();
     w.bus.emit('rewound', { to: prev.index });
     return true;

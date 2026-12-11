@@ -10,6 +10,7 @@ import type { ItemDef } from '../schema/types';
 import { slotSide, type FloorRoom } from './floorGen';
 import { doorSlots } from '../schema/shapes';
 import type { World } from './world';
+import type { Health } from './health';
 
 const SIDE_STEP: Record<string, [number, number]> = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] };
 
@@ -118,19 +119,35 @@ export function bargainLabel(w: World, item: ItemDef): string {
   const parts: string[] = [];
   if (fromWax > 0) parts.push(`-${fromWax} HEART${fromWax > 1 ? 'S' : ''}`);
   if (ember > 0) parts.push(`-${ember} EMBER`);
+  // The Pair: both flames pay (each out of its own hearts).
+  if (w.twin && parts.length) parts.push('EACH');
   return parts.join(' ');
 }
 
+/** A Bargain price in hearts. `twin`: what The Pair's second flame pays as well, out of its own hearts. */
+export interface BargainPrice {
+  containers: number;
+  emberHalves: number;
+  gears?: number;
+  twin?: { containers: number; emberHalves: number };
+}
+
 /** What the Bargain will take, or null if Wick can't pay (it never takes the last of his health). */
-export function bargainPrice(
-  w: World,
-  item: ItemDef,
-): { containers: number; emberHalves: number; gears?: number } | null {
-  const h = w.player.health;
+export function bargainPrice(w: World, item: ItemDef): BargainPrice | null {
   const n = bargainContainers(w, item);
   // Gilda pays in gears when she has them.
   const gears = gildaGears(w, n);
   if (gears > 0) return { containers: 0, emberHalves: 0, gears };
+  const own = heartPrice(w, w.player.health, n);
+  if (!own) return null;
+  // The Pair: both flames pay, each out of its own hearts, and both must be able to.
+  if (!w.twin) return own;
+  const twin = heartPrice(w, w.twin.health, n);
+  return twin ? { ...own, twin } : null;
+}
+
+/** The price of `n` containers out of one flame's hearts, or null if it can't pay. */
+function heartPrice(w: World, h: Health, n: number): { containers: number; emberHalves: number } | null {
   // Wax containers first; the rest in ember hearts (3 per container).
   const fromWax = Math.min(n, h.waxContainers);
   const emberHalves = (n - fromWax) * w.tuning.alcoves.emberHalvesPerContainer;
@@ -150,10 +167,7 @@ function gildaGears(w: World, containers: number): number {
   return w.inventory.gears >= g ? g : 0;
 }
 
-export function payBargain(
-  w: World,
-  price: { containers: number; emberHalves: number; gears?: number },
-): void {
+export function payBargain(w: World, price: BargainPrice): void {
   if (price.gears) {
     w.inventory.spend('gears', price.gears);
     w.bus.emit('gearsPaid', { gears: price.gears });
@@ -162,6 +176,11 @@ export function payBargain(
   const h = w.player.health;
   for (let i = 0; i < price.containers; i++) h.removeContainer();
   h.spendEmber(price.emberHalves);
+  if (price.twin && w.twin) {
+    const th = w.twin.health;
+    for (let i = 0; i < price.twin.containers; i++) th.removeContainer();
+    th.spendEmber(price.twin.emberHalves);
+  }
 }
 
 /** Taking one pedestal of a pair: the other crumbles, and Debt or Grace goes up. */

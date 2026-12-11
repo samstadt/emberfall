@@ -1797,7 +1797,14 @@ export class World implements AiWorld {
     p.kby = dy * tp.knockbackImpulse;
     p.kbSteps = tp.knockbackDecaySteps;
     this.requestHitStop(this.tuning.combat.playerHurtHitStopSteps);
-    this.bus.emit('playerHurt', { x: p.x, y: p.y, halves, hpHalves: p.health.totalHalves, source });
+    this.bus.emit('playerHurt', {
+      x: p.x,
+      y: p.y,
+      halves,
+      hpHalves: p.health.totalHalves,
+      source,
+      twin: this.twinPhase,
+    });
     // Soot: every hurt leaves a flare behind.
     if (this.rules.has('flareWhenHurt')) this.inventory.add('flares', 1);
     this.floorHits++;
@@ -2027,6 +2034,7 @@ export class World implements AiWorld {
     this.roomHistory.push({
       index,
       hearts: h.snapshot(),
+      ...(this.twin ? { twinHearts: this.twin.health.snapshot() } : {}),
     });
     if (this.roomHistory.length > this.tuning.actives.roomHistoryMax) this.roomHistory.shift();
     let boss: EnemyDef | null = null;
