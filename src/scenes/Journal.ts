@@ -14,6 +14,19 @@ import { readNav, type Nav } from '../ui/menu';
 import { FONT_KEY } from '../ui/pixelFont';
 import { wrapText } from './Pause';
 
+/** Two-letter column heads for the mark boxes on the Characters tab. */
+const MARK_CODE: Record<string, string> = {
+  matron_cistern: 'MC',
+  gearwright: 'GW',
+  bound_librarian: 'BL',
+  glowmaw: 'GM',
+  undertow: 'UT',
+  keeper: 'KH',
+  hollow: 'HW',
+  hard: 'HD',
+  daily: 'DY',
+};
+
 const TABS = ['Relics', 'Bestiary', 'Lore', 'Characters', 'History', 'Stats'] as const;
 type Tab = (typeof TABS)[number];
 
@@ -92,7 +105,10 @@ export class JournalScene extends Phaser.Scene {
         return { texture, name: '???', text: `Locked. ${u?.goal ?? ''}`, state: 'locked' };
       }
       const id = key.includes(':') && !key.startsWith('item:') ? key : key.slice('item:'.length);
-      return { texture, name, text, state: found.has(id) ? 'found' : 'open' };
+      // Like the Bestiary: what you haven't found yet stays a shadow until you find it.
+      return found.has(id)
+        ? { texture, name, text, state: 'found' }
+        : { texture, name: '???', text: 'Not found yet. It can turn up in a run.', state: 'open' };
     };
     return [
       ...[...d.items.values()].map((i) =>
@@ -213,7 +229,7 @@ export class JournalScene extends Phaser.Scene {
       const img = addArt(this, x, y, e.texture);
       img.setScale(e.scale ?? Math.min(1, 16 / Math.max(img.width, img.height)));
       if (e.state === 'locked') img.setTintFill(PALETTE.stoneDark);
-      else if (e.state === 'open') img.setAlpha(0.4);
+      else if (e.state === 'open') img.setTintFill(PALETTE.stone);
       this.layer.add(img);
     }
     if (this.scroll > 0) this.text(BASE_WIDTH - 10, TOP, '^', PALETTE.stoneLight);
@@ -232,8 +248,7 @@ export class JournalScene extends Phaser.Scene {
       0.5,
       0,
     );
-    const extra = e.state === 'open' ? ' (Not found yet.)' : '';
-    this.text(BASE_WIDTH / 2, y + 9, wrapText(`${e.text}${extra}`.toUpperCase(), 64).slice(0, 3).join('\n'))
+    this.text(BASE_WIDTH / 2, y + 9, wrapText(e.text.toUpperCase(), 64).slice(0, 3).join('\n'))
       .setOrigin(0.5, 0)
       .setCenterAlign();
   }
@@ -267,8 +282,12 @@ export class JournalScene extends Phaser.Scene {
     const s = this.services;
     const locked = new Set(lockedKeys(this.meta, s.data.unlocks));
     const chars = [...s.data.characters.values()];
+    // A short code over each column of mark boxes; the line under the rows spells the selected one out.
+    MARKS.forEach((m, j) =>
+      this.text(100 + j * 12, TOP + 1, MARK_CODE[m] ?? '', PALETTE.stoneLight).setOrigin(0.5, 0),
+    );
     chars.forEach((c, i) => {
-      const y = TOP + 6 + i * 18;
+      const y = TOP + 14 + i * 18;
       const isLocked = locked.has(`character:${c.id}`);
       const tex = isLocked
         ? `char_${c.id}_locked`
@@ -288,15 +307,29 @@ export class JournalScene extends Phaser.Scene {
           this.layer.add(this.add.rectangle(100 + j * 12, y, 11, 11).setStrokeStyle(1, PALETTE.yellow));
       });
     });
+    if (!this.inside) {
+      this.text(
+        BASE_WIDTH / 2,
+        TOP + 121,
+        'A MARK FOR EACH BOSS BEATEN, A HARD CLEAR',
+        PALETTE.stoneLight,
+      ).setOrigin(0.5, 0);
+      this.text(
+        BASE_WIDTH / 2,
+        TOP + 130,
+        'AND A DAILY CLEAR. DOWN TO READ EACH ONE.',
+        PALETTE.stoneLight,
+      ).setOrigin(0.5, 0);
+    }
     if (this.inside) {
       const c = chars[this.sel];
       const m = MARKS[Math.min(MARKS.length - 1, this.markCol)]!;
       const has = c && (this.meta.marks[c.id] ?? []).includes(m);
-      this.text(BASE_WIDTH / 2, TOP + 112, `${MARK_LABEL[m]}${has ? ': DONE' : ''}`, PALETTE.cream).setOrigin(
+      this.text(BASE_WIDTH / 2, TOP + 121, `${MARK_LABEL[m]}${has ? ': DONE' : ''}`, PALETTE.cream).setOrigin(
         0.5,
         0,
       );
-      this.text(BASE_WIDTH / 2, TOP + 121, 'EVERY MARK: A NEW FLAME COLOUR', PALETTE.stoneLight).setOrigin(
+      this.text(BASE_WIDTH / 2, TOP + 130, 'EVERY MARK: A NEW FLAME COLOUR', PALETTE.stoneLight).setOrigin(
         0.5,
         0,
       );

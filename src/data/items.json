@@ -1467,7 +1467,7 @@
     "id": "black_tallow",
     "name": "Black Tallow",
     "tagline": "Every shot a small funeral.",
-    "description": "Shots burst on impact (¾ tile, 40% of your damage). −1 Fire Rate point.",
+    "description": "Shots burst on impact (3/4 tile, 40% of your damage). −1 Fire Rate point.",
     "type": "passive",
     "quality": 3,
     "pools": {

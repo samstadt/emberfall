@@ -10,7 +10,10 @@ import type { World } from '../systems/world';
 import { FONT_KEY } from '../ui/pixelFont';
 import { alcoveChance } from '../systems/alcoves';
 import { ImagePool } from '../ui/imagePool';
+import { previewLines } from '../ui/preview';
 import type { RunScene } from './Run';
+import { OWNER_PLAYER } from '../entities/projectile';
+import type { Pedestal } from '../entities/pickup';
 
 const HEARTS_PER_ROW = 6;
 /** Minimap: a 5 × 5 cell window centred on the current room, top right. */
@@ -87,6 +90,12 @@ export class HudScene extends Phaser.Scene {
   private itemBand!: Phaser.GameObjects.Rectangle;
   private itemName!: Phaser.GameObjects.BitmapText;
   private itemTag!: Phaser.GameObjects.BitmapText;
+  /** What the item Wick stands next to is, before he takes or buys it. */
+  private previewBand!: Phaser.GameObjects.Rectangle;
+  private previewName!: Phaser.GameObjects.BitmapText;
+  private previewText!: Phaser.GameObjects.BitmapText;
+  /** 0..1: the stat panel dims while something is under it. */
+  private statFade = 1;
   private itemSteps = 0;
   private popups: Popup[] = [];
   private soot!: Phaser.GameObjects.Rectangle;
@@ -189,6 +198,21 @@ export class HudScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setTint(PALETTE.wax)
       .setAlpha(0);
+    this.previewBand = this.add
+      .rectangle(0, 24, BASE_WIDTH, 10, PALETTE.void, 0.8)
+      .setOrigin(0)
+      .setVisible(false);
+    this.previewName = this.add
+      .bitmapText(BASE_WIDTH / 2, 27, FONT_KEY, '')
+      .setOrigin(0.5, 0)
+      .setTint(PALETTE.amber)
+      .setVisible(false);
+    this.previewText = this.add
+      .bitmapText(BASE_WIDTH / 2, 36, FONT_KEY, '')
+      .setOrigin(0.5, 0)
+      .setCenterAlign()
+      .setTint(PALETTE.wax)
+      .setVisible(false);
     this.soot = this.add
       .rectangle(0, 0, BASE_WIDTH, BASE_HEIGHT, PALETTE.void, 1)
       .setOrigin(0)
@@ -561,11 +585,13 @@ export class HudScene extends Phaser.Scene {
     const g = this.statArrows;
     g.clear();
     const showStats = this.services.settings.showStats;
+    this.statFade = this.fadeStats(w, stepped);
+    g.setAlpha(this.statFade);
     STAT_NAMES.forEach((n, i) => {
       const v = w.stats[n];
       const label = `${STAT_LABEL[n]} ${n === 'luck' ? String(v) : v.toFixed(2)}`;
       const t = this.statTexts[i]!;
-      t.setVisible(showStats);
+      t.setVisible(showStats).setAlpha(this.statFade);
       if (!showStats) return;
       if (t.text !== label) t.setText(label);
       this.statSteps[i] = Math.max(0, (this.statSteps[i] ?? 0) - stepped);
@@ -584,6 +610,7 @@ export class HudScene extends Phaser.Scene {
     this.itemBand.setAlpha(ia * 0.75);
     this.itemName.setAlpha(ia);
     this.itemTag.setAlpha(ia);
+    this.drawPreview(w, ia > 0);
 
     this.drawActive(stepped);
     this.drawSlots(w);
@@ -654,6 +681,62 @@ export class HudScene extends Phaser.Scene {
     this.bigIcons.end();
   }
 
+  /**
+   * The stat panel sits over the room's west edge: it fades while Wick, an enemy or an enemy shot is under it,
+   * and comes back once the spot is clear.
+   */
+  private fadeStats(w: World, stepped: number): number {
+    const h = this.services.data.tuning.hud;
+    const x1 = STAT_X + 36 + h.statClearPx;
+    const y0 = STAT_Y - h.statClearPx;
+    const y1 = STAT_Y + STAT_NAMES.length * 8 + h.statClearPx;
+    const under = (x: number, y: number): boolean => x < x1 && y > y0 && y < y1;
+    let busy = under(w.player.x, w.player.y);
+    for (const e of w.enemies.items) if (!busy && e.active && e.dying < 0 && under(e.x, e.y)) busy = true;
+    for (const sh of w.shots.items)
+      if (!busy && sh.active && sh.owner !== OWNER_PLAYER && under(sh.x, sh.y)) busy = true;
+    const target = busy ? h.statFadeAlpha : 1;
+    const k = Math.min(1, stepped / Math.max(1, h.statFadeSteps));
+    return this.statFade + (target - this.statFade) * k;
+  }
+
+  /**
+   * Item preview: standing next to a treasure or shop item shows its name, price and what it does, in the band
+   * the pickup banner uses (hidden while that banner shows). Shuffled Hands (§17) keeps the item a mystery.
+   */
+  private drawPreview(w: World, bannerUp: boolean): void {
+    const p = w.player;
+    const reach = this.services.data.tuning.hud.previewTiles * w.tuning.tileSize;
+    let best: Pedestal | undefined;
+    let bestD = reach;
+    for (const pd of w.pedestals) {
+      if (!pd.itemId) continue;
+      const d = Math.hypot(pd.x - p.x, pd.y - p.y);
+      if (d < bestD) {
+        bestD = d;
+        best = pd;
+      }
+    }
+    const item = best?.itemId ? w.data.items.get(best.itemId) : undefined;
+    const show = !!best && !!item && !bannerUp && !w.over && w.cutscene === null;
+    this.previewBand.setVisible(show);
+    this.previewName.setVisible(show);
+    this.previewText.setVisible(show);
+    if (!show || !best || !item) return;
+    const hidden = w.omen?.id === 'shuffled_hands';
+    const cost = best.price > 0 ? w.price(best.price) : 0;
+    const name =
+      (hidden ? '???' : item.name.toUpperCase()) +
+      (item.type === 'active' && !hidden ? ' (ACTIVE)' : '') +
+      (cost > 0 ? `  ${cost} GEARS` : '');
+    const text = previewLines(hidden ? 'Take it to find out.' : item.description, BANNER_CHARS);
+    if (this.previewName.text !== name) this.previewName.setText(name);
+    if (this.previewText.text !== text) this.previewText.setText(text);
+    const lines = text.split('\n').length;
+    this.previewBand.setSize(BASE_WIDTH, 14 + lines * 8);
+    this.previewName.setTint(cost > w.inventory.gears ? PALETTE.flareRed : PALETTE.amber);
+  }
+
   private drawBossBar(w: World): void {
     let hp = 0;
     let max = 0;
@@ -667,7 +750,7 @@ export class HudScene extends Phaser.Scene {
     const g = this.bossBar;
     g.clear();
     // Hidden during the room slide and the name card, so it appears once, when the fight starts.
-    const show = max > 0 && w.cutscene === null;
+    const show = max > 0 && w.cutscene === null && !w.over;
     this.bossName.setVisible(show);
     if (!show) return;
     this.bossName.setText(name.toUpperCase());

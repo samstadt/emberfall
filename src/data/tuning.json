@@ -306,7 +306,11 @@
   "hud": {
     "statArrowSteps": 180,
     "itemBannerSteps": 150,
-    "popupSteps": 60
+    "popupSteps": 60,
+    "previewTiles": 1.8,
+    "statClearPx": 6,
+    "statFadeAlpha": 0.25,
+    "statFadeSteps": 8
   },
   "weapons": {
     "priority": ["beam", "blade", "lob", "orbit", "spark"],

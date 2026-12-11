@@ -7,7 +7,8 @@ flooded clock tower. The full design is in [PROMPT.md](PROMPT.md).
 six characters, 30 unlocks, Hard mode, seeded runs, the Daily Run, five Trials, two alternate finales, a tutorial,
 generated art and music. Reports for each milestone are in `docs/`; the latest is
 [docs/milestone-8-report.md](docs/milestone-8-report.md). Added since: 34 more items and a balance pass,
-[docs/more-items.md](docs/more-items.md), and a fuller story and intro, [docs/story.md](docs/story.md).
+[docs/more-items.md](docs/more-items.md), a fuller story and intro, [docs/story.md](docs/story.md), and fixes from the UX and QA review,
+[docs/qa-review-fixes.md](docs/qa-review-fixes.md).
 
 New here? Pick **How to play** on the title screen: six small rooms, about two minutes, and nothing in it counts.
 

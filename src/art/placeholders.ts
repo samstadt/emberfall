@@ -155,14 +155,16 @@ function drawHeartKind(ctx: Ctx, kind: string, fillLeft: boolean, fillRight: boo
     '....o....',
   ];
   const [main, hi] = HEART_COLORS[kind] ?? HEART_COLORS['wax']!;
+  // An empty container gets a light rim so it still reads against the dark wall behind the HUD.
+  const empty = !fillLeft && !fillRight;
   for (let y = 0; y < rows.length; y++) {
     const row = rows[y] as string;
     for (let x = 0; x < row.length; x++) {
       const ch = row[x];
-      if (ch === 'o') px(ctx, x, y, PALETTE.outline);
+      if (ch === 'o') px(ctx, x, y, empty ? PALETTE.violetGray : PALETTE.outline);
       else if (ch === 'x') {
         const filled = x <= 4 ? fillLeft : fillRight;
-        px(ctx, x, y, filled ? (y <= 2 && x <= 3 ? hi : main) : PALETTE.stoneDark);
+        px(ctx, x, y, filled ? (y <= 2 && x <= 3 ? hi : main) : empty ? PALETTE.void : PALETTE.stone);
       }
     }
   }
@@ -739,10 +741,10 @@ function generateEconomyArt(
   makeCanvas(scene, 'heart_wax_empty', 9, 8, (ctx) => drawHeartKind(ctx, 'wax', false, false));
   makeCanvas(scene, 'heart_cracked', 9, 8, (ctx) => {
     drawHeartKind(ctx, 'wax', false, false);
-    px(ctx, 4, 2, PALETTE.outline);
-    px(ctx, 3, 3, PALETTE.outline);
-    px(ctx, 4, 4, PALETTE.outline);
-    px(ctx, 5, 5, PALETTE.outline);
+    px(ctx, 4, 2, PALETTE.stoneLight);
+    px(ctx, 3, 3, PALETTE.stoneLight);
+    px(ctx, 4, 4, PALETTE.stoneLight);
+    px(ctx, 5, 5, PALETTE.stoneLight);
   });
   makeCanvas(scene, 'heart_gilded_rim', 9, 8, (ctx) => {
     for (const [x, y] of [

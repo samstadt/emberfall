@@ -21,6 +21,8 @@ export interface Settings {
   showAlcoveChance: boolean;
   thickEnemyShotOutlines: boolean;
   autoFire: boolean;
+  /** Open the pause screen when the window loses focus mid-run. */
+  pauseUnfocused: boolean;
   // Controls
   bindings: Bindings;
   deadZone: number;
@@ -41,6 +43,7 @@ export function defaultSettings(screenShake: number, deadZone = 0.25): Settings 
     showAlcoveChance: true,
     thickEnemyShotOutlines: false,
     autoFire: false,
+    pauseUnfocused: true,
     bindings: defaultBindings(),
     deadZone,
   };
@@ -71,6 +74,7 @@ export function checkSettings(data: unknown, defaults: Settings): Settings {
     showAlcoveChance: bool(data['showAlcoveChance'], d.showAlcoveChance),
     thickEnemyShotOutlines: bool(data['thickEnemyShotOutlines'], d.thickEnemyShotOutlines),
     autoFire: bool(data['autoFire'], d.autoFire),
+    pauseUnfocused: bool(data['pauseUnfocused'], d.pauseUnfocused),
     bindings: checkBindings(data['bindings'], d.bindings),
     deadZone:
       typeof data['deadZone'] === 'number' ? Math.max(0.05, Math.min(0.6, data['deadZone'])) : d.deadZone,

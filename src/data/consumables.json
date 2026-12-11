@@ -57,7 +57,7 @@
     {
       "id": "gear_rain",
       "name": "Gear Rain",
-      "description": "5–8 gears fall around you.",
+      "description": "5 to 8 gears fall around you.",
       "good": true,
       "weight": 1,
       "effect": { "kind": "spawnPickups", "pickup": "gear_copper", "min": 5, "max": 8 }

@@ -206,6 +206,11 @@ export class SettingsScene extends Phaser.Scene {
             'Enemy shots get a heavier dark edge.',
           ),
           this.toggle('Auto-fire', 'autoFire', 'Tap a direction to keep firing; tap it again to stop.'),
+          this.toggle(
+            'Pause when unfocused',
+            'pauseUnfocused',
+            'Pause the run when another window takes focus.',
+          ),
           back,
         ];
       case 'controls':

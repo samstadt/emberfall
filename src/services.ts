@@ -24,6 +24,8 @@ export interface Services {
   debugEnabled: boolean;
   /** Set on restart; cleared once R is released. */
   restartLock: boolean;
+  /** Set when the window loses focus; the run reads and clears it (to pause, if the setting is on). */
+  focusLost: boolean;
 }
 
 export function createServices(data: GameData): Services {
@@ -60,6 +62,7 @@ export function createServices(data: GameData): Services {
   window.addEventListener('blur', () => {
     if (settings.muteUnfocused) synth.setFocused(false);
     showFocus(true);
+    services.focusLost = true;
   });
   window.addEventListener('focus', () => {
     synth.setFocused(true);
@@ -78,6 +81,7 @@ export function createServices(data: GameData): Services {
     console,
     debugEnabled,
     restartLock: false,
+    focusLost: false,
   };
   applySettings(services);
   // Debug builds: `await emberfallAudioCheck()` in the browser console measures every sound and track.

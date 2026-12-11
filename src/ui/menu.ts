@@ -127,8 +127,9 @@ export class Menu {
   /** Handles one frame of presses; returns true if Back was pressed. */
   handle(nav: Nav): boolean {
     const horizontal = this.o.layout === 'horizontal';
-    const prev = horizontal ? nav.left : nav.up;
-    const next = horizontal ? nav.right : nav.down;
+    // A row of choices also follows Up and Down, since players try those first.
+    const prev = horizontal ? nav.left || nav.up : nav.up;
+    const next = horizontal ? nav.right || nav.down : nav.down;
     const n = this.shown.length;
     if (n) {
       if (prev) this.index = (this.index - 1 + n) % n;

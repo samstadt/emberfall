@@ -311,6 +311,7 @@ export class RunScene extends Phaser.Scene {
   create(data: RunData): void {
     this.services = this.registry.get(SERVICES_KEY) as Services;
     const s = this.services;
+    s.focusLost = false; // a focus change on the menus before the run doesn't pause it
     const resume = data.resume;
     if (resume) {
       const locked = resume.options['locked'];
@@ -482,6 +483,8 @@ export class RunScene extends Phaser.Scene {
     if (!this.world.over && !inSettings) {
       // While paused, the pause screen reads the pause key (to resume).
       if (!s.console.isOpen && !this.paused && input.consume('pause')) this.setPaused(true);
+      // Another window took focus: pause, so nothing hits Wick while the player is away.
+      if (s.focusLost && !s.console.isOpen && !this.paused && s.settings.pauseUnfocused) this.setPaused(true);
       // After a restart, R must be released before a new hold can count (no back-to-back restarts).
       if (s.restartLock && !input.isHeld('restart')) s.restartLock = false;
       if (!s.console.isOpen && !s.restartLock && input.isHeld('restart')) {
@@ -497,6 +500,7 @@ export class RunScene extends Phaser.Scene {
       this.restartHoldMs = 0; // don't leave a half-full restart bar under the game-over screen
     }
 
+    s.focusLost = false;
     this.loop.paused = this.paused || s.console.isOpen;
     const steps = this.loop.advance(delta);
     for (let i = 0; i < steps; i++) {

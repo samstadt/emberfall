@@ -3,6 +3,9 @@ import { defaultBindings, rebind } from '../src/core/input';
 import { copyBindings } from '../src/services';
 import { keyName, padName } from '../src/ui/menu';
 import { FONT_CHARS } from '../src/ui/pixelFont';
+import { previewLines } from '../src/ui/preview';
+import { checkSettings, defaultSettings } from '../src/core/settings';
+import { data } from './combatKit';
 
 describe('settings screen helpers', () => {
   it('names keys and buttons with characters the pixel font has', () => {
@@ -39,5 +42,36 @@ describe('settings screen helpers', () => {
     expect(live.keyboard.debugConsole).toEqual([]);
     copyBindings(live, defaultBindings(), false);
     expect(live.keyboard.debugOverlay).toEqual([]);
+  });
+});
+
+describe('fixes from the UX and QA review', () => {
+  it('every item description fits the preview band whole: three lines at most, nothing cut', () => {
+    for (const it of data.items.values()) {
+      const text = previewLines(it.description, 56);
+      const lines = text.split('\n');
+      expect(lines.length, it.id).toBeLessThanOrEqual(3);
+      for (const l of lines) expect(l.length, it.id).toBeLessThanOrEqual(56);
+      expect(text.endsWith('...'), it.id).toBe(false);
+      for (const ch of text.replace(/\n/g, '')) expect(FONT_CHARS, `${it.id}: ${ch}`).toContain(ch);
+    }
+    // Everything the HUD, pause screen and Journal spell out must be in the pixel font.
+    const texts = [
+      ...[...data.items.values()].flatMap((i) => [i.name, i.tagline, i.description]),
+      ...[...data.tinctures.values(), ...data.cards.values(), ...data.charms.values()].flatMap((c) => [
+        c.name,
+        c.description,
+      ]),
+    ];
+    for (const t of texts) for (const ch of t.toUpperCase()) expect(FONT_CHARS, `${t}: ${ch}`).toContain(ch);
+    expect(previewLines('a '.repeat(200), 10).split('\n')).toHaveLength(3);
+    expect(previewLines('a '.repeat(200), 10).endsWith('...')).toBe(true);
+  });
+
+  it('pause when unfocused is on by default, and a bad saved value falls back to that', () => {
+    expect(defaultSettings(0.7).pauseUnfocused).toBe(true);
+    const d = defaultSettings(0.7);
+    expect(checkSettings({ pauseUnfocused: 'no' }, d).pauseUnfocused).toBe(true);
+    expect(checkSettings({ pauseUnfocused: false }, d).pauseUnfocused).toBe(false);
   });
 });
