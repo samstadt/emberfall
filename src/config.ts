@@ -2,10 +2,16 @@
 export const BASE_WIDTH = 272;
 export const BASE_HEIGHT = 176;
 
-/** Largest integer zoom that fits the window (at least 1); `fixed` (Settings → Scale), if set, up to that. */
+/**
+ * Zoom for Settings → Scale: -1 FILL (the largest that fits, not rounded), 0 FIT (the largest whole number that
+ * fits, at least 1), or that whole number, up to FIT.
+ */
 export function computeZoom(fixed = 0): number {
   const w = globalThis.innerWidth || BASE_WIDTH;
   const h = globalThis.innerHeight || BASE_HEIGHT;
-  const fit = Math.max(1, Math.floor(Math.min(w / BASE_WIDTH, h / BASE_HEIGHT)));
+  const most = Math.min(w / BASE_WIDTH, h / BASE_HEIGHT);
+  // FILL (-1): as large as the window allows, whole number or not (pixels stay sharp, a few a hair wider).
+  if (fixed < 0) return Math.max(1, most);
+  const fit = Math.max(1, Math.floor(most));
   return fixed > 0 ? Math.min(fixed, fit) : fit;
 }

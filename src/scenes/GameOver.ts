@@ -14,6 +14,7 @@ import { Menu, readNav, type MenuItem } from '../ui/menu';
 import { wrapText } from './Pause';
 import { FONT_KEY } from '../ui/pixelFont';
 import type { RunScene } from './Run';
+import type { RunSummary } from '../meta/summary';
 
 export interface GameOverData {
   /** True when the demo's last floor was finished. */
@@ -38,6 +39,8 @@ export interface GameOverData {
   /** The character's completion marks after this run, and the ones this run earned (§22, §25). */
   marks: string[];
   newMarks: string[];
+  /** The run summary page (Summary on the menu). */
+  summary?: RunSummary;
 }
 
 /** The victory screen's title and line for each ending. */
@@ -57,6 +60,8 @@ export class GameOverScene extends Phaser.Scene {
   private menu!: Menu;
   private popups: { name: string; reward: string }[] = [];
   private popup!: Phaser.GameObjects.Container;
+  /** The Summary page, over everything else while it's open. */
+  private summaryPage: Phaser.GameObjects.Container | null = null;
 
   constructor() {
     super('GameOver');
@@ -65,6 +70,7 @@ export class GameOverScene extends Phaser.Scene {
   create(d: GameOverData): void {
     this.services = this.registry.get(SERVICES_KEY) as Services;
     this.ageMs = 0;
+    this.summaryPage = null;
     const cx = BASE_WIDTH / 2;
     const bg = this.add.rectangle(0, 0, BASE_WIDTH, BASE_HEIGHT, PALETTE.void, 0).setOrigin(0);
     this.tweens.add({ targets: bg, fillAlpha: d.won ? 0.9 : 0.78, duration: d.won ? 600 : 250 });
@@ -145,6 +151,7 @@ export class GameOverScene extends Phaser.Scene {
         { label: 'New run', confirm: () => run().restart() },
         { label: 'Choose', confirm: () => run().quitToTitle('CharacterSelect') },
         { label: 'Title', confirm: () => run().quitToTitle() },
+        ...(d.summary ? [{ label: 'Summary', confirm: () => this.openSummary(d.summary!) }] : []),
       ],
       0,
     );
@@ -220,6 +227,15 @@ export class GameOverScene extends Phaser.Scene {
     }
     const nav = readNav(input);
     input.clearUi();
+    if (this.summaryPage) {
+      if (nav.confirm || nav.back) {
+        this.summaryPage.destroy();
+        this.summaryPage = null;
+        this.menu.setVisible(true);
+        this.services.synth.play('menuBack');
+      }
+      return;
+    }
     if (this.popups.length) {
       if (nav.confirm || nav.back) {
         this.popups.shift();
@@ -230,6 +246,104 @@ export class GameOverScene extends Phaser.Scene {
     const before = this.menu.index;
     this.menu.handle({ ...nav, back: false });
     if (this.menu.index !== before) this.services.synth.play('menuMove');
+  }
+
+  /** The Summary page: totals on the left, each floor and its items on the right, the last floor's map below. */
+  private openSummary(s: RunSummary): void {
+    const c = this.add.container(0, 0).setDepth(60);
+    this.summaryPage = c;
+    this.menu.setVisible(false);
+    this.services.synth.play('menuSelect');
+    const text = (x: number, y: number, t: string, tint: number): Phaser.GameObjects.BitmapText => {
+      const b = this.add.bitmapText(x, y, FONT_KEY, t.toUpperCase()).setTint(tint);
+      c.add(b);
+      return b;
+    };
+    c.add(this.add.rectangle(0, 0, BASE_WIDTH, BASE_HEIGHT, PALETTE.void, 1).setOrigin(0));
+    text(BASE_WIDTH / 2, 6, 'Run summary', PALETTE.amber).setOrigin(0.5, 0);
+
+    // Totals.
+    const rows: [string, string][] = [
+      ['Damage dealt', String(s.damageDealt)],
+      ['Hearts lost', String(s.hitsHalves / 2)],
+      ['Rooms cleared', String(s.roomsCleared)],
+      ['Bosses beaten', String(s.bosses)],
+      ['Gears found', String(s.gearsGained)],
+      ['Gears spent', String(s.gearsSpent)],
+      ['Flares used', String(s.flaresUsed)],
+      ['Secret rooms', String(s.secrets)],
+    ];
+    rows.forEach(([k, v], i) => {
+      text(8, 20 + i * 9, k, PALETTE.stoneLight);
+      text(100, 20 + i * 9, v, PALETTE.wax).setOrigin(1, 0);
+    });
+
+    // Each floor: number, time, and the items found there in the order they came.
+    const hz = this.services.data.tuning.sim.hz;
+    const clock = (steps: number): string => {
+      const secs = Math.floor(steps / hz);
+      return `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
+    };
+    const x0 = 112;
+    text(x0, 20, 'Floor   Time   Items found', PALETTE.stoneLight);
+    s.floors.slice(-9).forEach((f, i) => {
+      const y = 31 + i * 13;
+      text(x0, y, `${f.floor}`, PALETTE.amber);
+      text(x0 + 30, y, clock(f.steps), PALETTE.wax).setOrigin(1, 0);
+      const shown = f.items.slice(0, 9);
+      shown.forEach((id, j) => {
+        const tex = `item_${id}`;
+        if (!this.textures.exists(tex)) return;
+        const img = this.add.image(x0 + 44 + j * 12, y + 3, tex);
+        img.setScale(Math.min(1, 11 / Math.max(img.width, img.height)));
+        c.add(img);
+      });
+      if (f.items.length > shown.length)
+        text(x0 + 44 + shown.length * 12 - 4, y, `+${f.items.length - shown.length}`, PALETTE.stoneLight);
+      if (!f.items.length) text(x0 + 40, y, '-', PALETTE.stoneDark);
+    });
+
+    // The last floor's map, with the way Wick went.
+    const rooms = s.map.rooms;
+    const shown = rooms.filter((r) => r.cw > 0);
+    if (shown.length) {
+      const minX = Math.min(...shown.map((r) => r.cx));
+      const minY = Math.min(...shown.map((r) => r.cy));
+      const CW = 7;
+      const CH = 5;
+      const mx = 10 - minX * CW;
+      const my = 104 - minY * CH;
+      text(8, 95, 'The way you went', PALETTE.stoneLight);
+      const g = this.add.graphics();
+      c.add(g);
+      const visited = new Set(s.map.route);
+      for (const [i, r] of rooms.entries()) {
+        if (!r.cw) continue;
+        const color = !visited.has(i)
+          ? PALETTE.stoneDark
+          : r.type === 'boss'
+            ? PALETTE.ember
+            : r.type === 'treasure'
+              ? PALETTE.amber
+              : r.type === 'shop'
+                ? PALETTE.brass
+                : PALETTE.stoneLight;
+        g.fillStyle(color, 1).fillRect(mx + r.cx * CW, my + r.cy * CH, r.cw * CW - 1, r.ch * CH - 1);
+      }
+      // The route as a line through the rooms' centres, from the start (a dot) to where the run ended.
+      const centre = (i: number): [number, number] => {
+        const r = rooms[i]!;
+        return [mx + r.cx * CW + (r.cw * CW - 1) / 2, my + r.cy * CH + (r.ch * CH - 1) / 2];
+      };
+      g.lineStyle(1, PALETTE.yellow, 0.9);
+      const pts = s.map.route.filter((i) => rooms[i]?.cw).map(centre);
+      for (let i = 1; i < pts.length; i++)
+        g.lineBetween(pts[i - 1]![0], pts[i - 1]![1], pts[i]![0], pts[i]![1]);
+      if (pts[0]) g.fillStyle(PALETTE.cream, 1).fillCircle(pts[0][0], pts[0][1], 1.5);
+      const last = pts[pts.length - 1];
+      if (last) g.fillStyle(PALETTE.flareRed, 1).fillCircle(last[0], last[1], 1.5);
+    }
+    text(BASE_WIDTH / 2, BASE_HEIGHT - 10, 'Enter or Esc: back', PALETTE.yellow).setOrigin(0.5, 0);
   }
 
   /** The character's nine marks as boxes, the new ones blinking, and what the first new one is. */

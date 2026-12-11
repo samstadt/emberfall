@@ -10,7 +10,7 @@ export interface Settings {
   muteUnfocused: boolean;
   // Video
   fullscreen: boolean;
-  /** 0: the largest whole-number scale that fits; otherwise that scale. */
+  /** -1: fill the window; 0: the largest whole-number scale that fits; otherwise that scale. */
   scale: number;
   /** 0..1, multiplies every screen shake. */
   screenShake: number;
@@ -35,7 +35,7 @@ export function defaultSettings(screenShake: number, deadZone = 0.25): Settings 
     sfxVolume: 1,
     muteUnfocused: true,
     fullscreen: false,
-    scale: 0,
+    scale: -1,
     screenShake,
     reducedFlashes: false,
     damageNumbers: false,
@@ -64,7 +64,7 @@ export function checkSettings(data: unknown, defaults: Settings): Settings {
     muteUnfocused: bool(data['muteUnfocused'], d.muteUnfocused),
     fullscreen: bool(data['fullscreen'], d.fullscreen),
     scale:
-      typeof data['scale'] === 'number' && Number.isInteger(data['scale']) && data['scale'] >= 0
+      typeof data['scale'] === 'number' && Number.isInteger(data['scale']) && data['scale'] >= -1
         ? Math.min(8, data['scale'])
         : d.scale,
     screenShake: clamp01(data['screenShake'], d.screenShake),
@@ -105,8 +105,11 @@ export function settingsRecord(screenShake: number, deadZone: number): RecordKin
   return {
     kind: 'settings',
     key: 'emberfall.settings',
-    version: 1,
-    migrations: {},
+    version: 2,
+    migrations: {
+      // Version 2 added FILL (-1) and made it the default: a save still on the old default (FIT) moves to it.
+      1: (old) => (isObject(old) && old['scale'] === 0 ? { ...old, scale: -1 } : old),
+    },
     fresh: () => defaultSettings(screenShake, deadZone),
     check: (data) => checkSettings(data, defaultSettings(screenShake, deadZone)),
   };

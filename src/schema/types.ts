@@ -992,6 +992,8 @@ export const CHARACTER_RULES = [
   'emberHalf',
   'extraShopSlot',
   'bargainInGears',
+  /** The Pair: a second flame moves mirrored left to right and shoots mirrored; it has its own hearts. */
+  'twin',
 ] as const;
 export type CharacterRule = (typeof CHARACTER_RULES)[number];
 
@@ -1006,6 +1008,9 @@ export interface CharacterLook extends FlameColors {
   width: number;
   height: number;
   alt: FlameColors;
+  /** The Pair: the second flame's colours (and `twinAlt` once every mark is earned). */
+  twin?: FlameColors;
+  twinAlt?: FlameColors;
 }
 
 /** §24: a Trial's rule switches. */
@@ -1112,7 +1117,9 @@ export type UnlockCondition =
   | { type: 'allLore' }
   | { type: 'ending'; id: string }
   | { type: 'trial'; id: string }
-  | { type: 'run'; won: boolean; minGrace?: number; minDebt?: number };
+  | { type: 'run'; won: boolean; minGrace?: number; minDebt?: number }
+  /** Every one of these characters has this completion mark. */
+  | { type: 'marks'; mark: string; characters: string[] };
 
 export interface BiomeDef {
   id: string;

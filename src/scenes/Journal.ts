@@ -287,7 +287,7 @@ export class JournalScene extends Phaser.Scene {
       this.text(100 + j * 12, TOP + 1, MARK_CODE[m] ?? '', PALETTE.stoneLight).setOrigin(0.5, 0),
     );
     chars.forEach((c, i) => {
-      const y = TOP + 14 + i * 18;
+      const y = TOP + 14 + i * 15;
       const isLocked = locked.has(`character:${c.id}`);
       const tex = isLocked
         ? `char_${c.id}_locked`

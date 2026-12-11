@@ -354,5 +354,17 @@
       "n": 3
     },
     "gives": ["tincture:ember_sip"]
+  },
+  {
+    "id": "pair",
+    "name": "The Pair",
+    "goal": "Beat the Undertow with Tallow, and with Spark.",
+    "reward": "The Pair: two small flames, one moving mirrored.",
+    "condition": {
+      "type": "marks",
+      "mark": "undertow",
+      "characters": ["tallow", "spark"]
+    },
+    "gives": ["character:pair"]
   }
 ]

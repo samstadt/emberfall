@@ -24,8 +24,16 @@ function inArena(character: string): World {
 }
 
 describe('characters (§22)', () => {
-  it('all six start and play', () => {
-    expect([...data.characters.keys()]).toEqual(['wick', 'tallow', 'spark', 'soot', 'gilda', 'ghostlight']);
+  it('all seven start and play', () => {
+    expect([...data.characters.keys()]).toEqual([
+      'wick',
+      'tallow',
+      'spark',
+      'soot',
+      'gilda',
+      'ghostlight',
+      'pair',
+    ]);
     for (const id of data.characters.keys()) {
       const w = as(id);
       w.god = true;
@@ -191,8 +199,8 @@ const record = (over: Partial<RunRecord> = {}): RunRecord => ({
 const ctx = { transformations: data.transformations.map((t) => t.id), lore: data.lore.map((l) => l.id) };
 
 describe('unlocks and marks (§22, §23)', () => {
-  it('unlocks.json has 30 unlocks; a fresh save starts with Wick, Tallow and Spark', () => {
-    expect(data.unlocks.length).toBe(30);
+  it('unlocks.json has 31 unlocks (The Pair added after M8); a fresh save starts with Wick, Tallow and Spark', () => {
+    expect(data.unlocks.length).toBe(31);
     const locked = lockedKeys(freshMeta(), data.unlocks);
     const open = [...data.characters.keys()].filter((c) => !locked.includes(`character:${c}`));
     expect(open).toEqual(['wick', 'tallow', 'spark']);

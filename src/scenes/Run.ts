@@ -39,6 +39,7 @@ import { hazardPhase } from '../systems/terrain';
 import { BASE_HEIGHT, BASE_WIDTH } from '../config';
 import { World } from '../systems/world';
 import type { GameOverData } from './GameOver';
+import { buildSummary } from '../meta/summary';
 import type { PauseData } from './Pause';
 
 import { DebugOverlay } from '../ui/debugOverlay';
@@ -208,6 +209,10 @@ export class RunScene extends Phaser.Scene {
   private shotSprites!: ImagePool;
   private playerSprite!: Phaser.GameObjects.Image;
   private playerShadow!: Phaser.GameObjects.Image;
+  /** The Pair's second flame (null for everyone else). */
+  private twinSprite: Phaser.GameObjects.Image | null = null;
+  private twinShadow: Phaser.GameObjects.Image | null = null;
+  private twinArt = '';
   private light!: Phaser.GameObjects.Image;
   private darkness!: Phaser.GameObjects.Image;
   private hurtVignette!: Phaser.GameObjects.Image;
@@ -399,6 +404,11 @@ export class RunScene extends Phaser.Scene {
     const ch = this.world.character.id;
     this.charArt = hasAllMarks(s.saves.meta, ch) ? `char_${ch}_alt` : `char_${ch}`;
     this.playerSprite = addArt(this, 0, 0, this.charArt).setDepth(12).setOrigin(0.5, 1);
+    if (this.world.twin) {
+      this.twinArt = hasAllMarks(s.saves.meta, ch) ? `char_${ch}_twin_alt` : `char_${ch}_twin`;
+      this.twinShadow = this.add.image(0, 0, 'shadow').setDepth(2);
+      this.twinSprite = addArt(this, 0, 0, this.twinArt).setDepth(12).setOrigin(0.5, 1);
+    } else this.twinSprite = this.twinShadow = null;
     this.holdItem = this.add.image(0, 0, 'pixel').setDepth(12.2).setVisible(false);
     this.corpseSprites = new ImagePool(this, 'pixel', 6);
     this.corpses = [];
@@ -1119,6 +1129,7 @@ export class RunScene extends Phaser.Scene {
         floorName: this.world.floorName(e.floor),
         kills: e.kills,
         seed: this.world.seed,
+        summary: buildSummary(this.world),
       };
       // The run's music gives way to the ending's.
       this.musicHeld = true;
@@ -1552,6 +1563,7 @@ export class RunScene extends Phaser.Scene {
       this.holdItem.setPosition(Math.round(x), Math.round(y - 14 - rise * 8));
     }
     this.playerShadow.setVisible(p.state !== 'dead');
+    this.drawTwin(lerp);
     this.light
       .setPosition(Math.round(x), Math.round(y - 4))
       .setAlpha((lowHealth ? 0.22 : 0.35) * flicker * scale);
@@ -2039,6 +2051,41 @@ export class RunScene extends Phaser.Scene {
   }
 
   /** The dark (Lantern Well, and later Gloom): light around Wick, lit lanterns, shots, fungus and fire. */
+  /** The Pair's second flame: the same frames as the first, in its own colours. */
+  private drawTwin(lerp: (a: number, b: number) => number): void {
+    const t = this.world.twin;
+    const sp = this.twinSprite;
+    const sh = this.twinShadow;
+    if (!t || !sp || !sh) return;
+    const w = this.world;
+    const tp = this.services.data.tuning.player;
+    const feel = this.services.data.tuning.feel;
+    let x = lerp(t.px, t.x);
+    let y = lerp(t.py, t.y);
+    sh.setPosition(Math.round(x), Math.round(y + 5)).setVisible(t.state !== 'dead');
+    if (t.recoil > 0) {
+      x -= DIR_X[t.recoilDir] ?? 0;
+      y -= DIR_Y[t.recoilDir] ?? 0;
+    }
+    const dir = 'durdl'[t.shooting || t.facing] ?? 'd';
+    let frame: string;
+    if (t.state === 'dying') {
+      const k = 1 - t.deathTimer / tp.deathSteps;
+      frame = `death_${Math.max(0, Math.min(7, Math.floor(k * 8)))}`;
+    } else if (t.recoil > 0) frame = `shoot_${dir}_${t.recoil > 1 ? 0 : 1}`;
+    else if (Math.hypot(t.vx, t.vy) > 12)
+      frame = `walk_${dir}_${Math.floor(w.runSteps / feel.walkFrameSteps) % 4}`;
+    else frame = `idle_${dir}_${Math.floor(w.step / feel.idleFrameSteps) % 4}`;
+    setArt(sp, `${this.twinArt}.${frame}`);
+    sp.setPosition(Math.round(x), Math.round(y + 6));
+    const low = t.health.totalHalves <= feel.lowHealthHalves;
+    const scale = t.state === 'dead' ? 0 : low ? 0.84 : 1;
+    sp.setScale(scale, scale);
+    const flickerPeriod = Math.max(1, Math.round(this.loop.hz / (2 * tp.flickerHz)));
+    const blink = t.invuln > 0 && t.state === 'alive' && Math.floor(t.invuln / flickerPeriod) % 2 === 1;
+    sp.setAlpha(blink ? 0.25 : 1);
+  }
+
   private drawDarkness(lerp: (a: number, b: number) => number): void {
     const rt = this.darkLayer;
     if (!this.dark || this.world.finale.lit || this.world.cutscene === 'ending') {
@@ -2075,6 +2122,8 @@ export class RunScene extends Phaser.Scene {
       const flicker = 1 + Math.sin(w.step * 0.3) * 0.03;
       light(lerp(p.px, p.x), lerp(p.py, p.y) - 4, this.lightTiles * flicker);
     }
+    const tw = w.twin;
+    if (tw && tw.state !== 'dead') light(lerp(tw.px, tw.x), lerp(tw.py, tw.y) - 4, this.lightTiles);
     const room = w.room;
     for (const i of this.lanterns) {
       const lit = room.lit.has(i);

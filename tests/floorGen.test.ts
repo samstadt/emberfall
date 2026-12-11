@@ -165,3 +165,40 @@ describe('floor generation', () => {
     expect(new Set(bought)).toEqual(new Set(['puddlejumper']));
   });
 });
+
+describe('a gentler start (after M8)', () => {
+  it("floor 1's rooms near the start get easier templates and fewer enemies, never none", () => {
+    const gs = data.tuning.floorScaling.gentleStart;
+    // The same floors with the gentle start switched off, to compare against.
+    const off = {
+      ...data,
+      tuning: {
+        ...data.tuning,
+        floorScaling: { ...data.tuning.floorScaling, gentleStart: { ...gs, floor: 0 } },
+      },
+    };
+    const sum = { near: 0, nearDiff: 0, nearSpawns: 0, usualDiff: 0, usualSpawns: 0, usualN: 0 };
+    for (let i = 0; i < 80; i++) {
+      const l = gen(`gentle-${i}`, 1);
+      const s = new RngStreams(`gentle-${i}`);
+      s.reseedFloor(1);
+      const u = generateFloor(s, 1, off);
+      for (const r of l.rooms) {
+        if (r.type !== 'ordinary' || r.hidden || r.distance > gs.distance) continue;
+        expect(r.spawns.length, `${r.templateId} is empty`).toBeGreaterThan(0);
+        sum.near++;
+        sum.nearDiff += data.templates.get(r.templateId)!.difficulty;
+        sum.nearSpawns += r.spawns.length;
+      }
+      for (const r of u.rooms) {
+        if (r.type !== 'ordinary' || r.hidden || r.distance > gs.distance) continue;
+        sum.usualN++;
+        sum.usualDiff += data.templates.get(r.templateId)!.difficulty;
+        sum.usualSpawns += r.spawns.length;
+      }
+    }
+    expect(sum.near).toBeGreaterThan(80);
+    expect(sum.nearDiff / sum.near).toBeLessThan(sum.usualDiff / sum.usualN);
+    expect(sum.nearSpawns / sum.near).toBeLessThan(sum.usualSpawns / sum.usualN);
+  });
+});

@@ -76,7 +76,7 @@
     "behaviors": [
       {
         "kind": "hop",
-        "interval": 72,
+        "interval": 108,
         "range": 4,
         "airSteps": 30,
         "tell": {
@@ -114,8 +114,8 @@
     "behaviors": [
       {
         "kind": "burstShot",
-        "interval": 150,
-        "count": 3,
+        "interval": 120,
+        "count": 1,
         "spacing": 7,
         "speed": "normal",
         "color": "violet",
@@ -433,7 +433,7 @@
       },
       {
         "kind": "fanShot",
-        "interval": 180,
+        "interval": 270,
         "count": 5,
         "arcDeg": 60,
         "speed": "normal",

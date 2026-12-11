@@ -62,10 +62,13 @@ export function useExtraLife(w: World): boolean {
     while (h.waxContainers < t.secondWickWaxHearts && h.addContainer(false));
     h.heal(t.secondWickWaxHearts * 2);
     if (h.totalHalves <= 0) h.forceEmber(t.secondWickFallbackEmberHalves);
+  }
+  // The Pair's second flame comes back where it stands; the first goes back a room, the second with it.
+  if (item.extraLife === 'previousRoom' && !w.twinPhase) {
     const back =
       w.roomHistory.length >= 2 ? w.roomHistory[w.roomHistory.length - 2]!.index : w.layout.startIndex;
     w.teleportTo(back);
-  } else {
+  } else if (item.extraLife !== 'previousRoom') {
     h.forceEmber(t.spareEmberHalves);
     for (const e of w.enemies.items)
       if (e.active && e.dying < 0) w.dealDamage(e, t.spareEmberDamage * w.fixedDamageScale, 0, 0, 0);

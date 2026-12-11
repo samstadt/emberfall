@@ -31,6 +31,8 @@ export function goalMet(u: UnlockDef, meta: MetaState, ctx: UnlockContext, run?:
       return meta.endings.includes(c.id);
     case 'trial':
       return meta.trials.includes(c.id);
+    case 'marks':
+      return c.characters.every((id) => (meta.marks[id] ?? []).includes(c.mark));
     case 'run':
       return (
         !!run &&

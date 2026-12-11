@@ -285,5 +285,64 @@
       }
     },
     "twist": "Flies. Shots pass through rocks. One ember heart, never wax; ember pickups count half."
+  },
+  {
+    "id": "pair",
+    "name": "The Pair",
+    "blurb": "Two small flames, one will.",
+    "hint": "Beat the Undertow with Tallow, and with Spark.",
+    "stats": {
+      "speed": 1.0,
+      "fireRate": 2.4,
+      "damage": 2.4,
+      "range": 6,
+      "shotSpeed": 1,
+      "luck": 0
+    },
+    "hearts": {
+      "wax": 2,
+      "ember": 0,
+      "soot": 0
+    },
+    "start": {
+      "gears": 0,
+      "flares": 1,
+      "keys": 0,
+      "items": [],
+      "active": null,
+      "consumable": null,
+      "charm": null
+    },
+    "rules": ["twin"],
+    "unlock": "pair",
+    "radius": 5,
+    "shotSize": 0.85,
+    "look": {
+      "outer": "amber",
+      "rim": "orange",
+      "mid": "yellow",
+      "core": "white",
+      "width": 0.75,
+      "height": 0.8,
+      "alt": {
+        "outer": "seafoam",
+        "rim": "teal",
+        "mid": "white",
+        "core": "cyan"
+      },
+      "twin": {
+        "outer": "cream",
+        "rim": "brass",
+        "mid": "white",
+        "core": "yellow"
+      },
+      "twinAlt": {
+        "outer": "violet",
+        "rim": "violetGray",
+        "mid": "white",
+        "core": "cream"
+      }
+    },
+    "twist": "Two flames. The second moves and shoots mirrored, left for right. Each has its own hearts; if either goes out, the run ends."
   }
 ]

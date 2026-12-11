@@ -4,6 +4,7 @@
  */
 import { MAP_ICON_NAMES } from '../art/mapIcons';
 import { isPaletteKey } from '../art/palette';
+import { MARKS } from '../meta/meta';
 import {
   CELL_H,
   CELL_W,
@@ -1648,6 +1649,13 @@ export function validateCharacters(data: unknown, ids: ContentIds): string[] {
       c.num(look, 'height', `${p}.look`, 0.5, 1.5);
       const alt = c.obj(look['alt'], `${p}.look.alt`);
       if (alt) colors(alt, `${p}.look.alt`);
+      for (const k of ['twin', 'twinAlt']) {
+        if (look[k] === undefined) continue;
+        const tw = c.obj(look[k], `${p}.look.${k}`);
+        if (tw) colors(tw, `${p}.look.${k}`);
+      }
+      if (rules?.includes('twin') && (look['twin'] === undefined || look['twinAlt'] === undefined))
+        c.fail(`${p}.look`, 'a twin character needs twin and twinAlt colours');
     }
   });
   return c.errors;
@@ -1726,6 +1734,10 @@ export function validateUnlocks(data: unknown, k: UnlockContent): string[] {
           if (typeof cond['won'] !== 'boolean') c.fail(`${cp}.won`, 'expected true or false');
           if (cond['minGrace'] !== undefined) c.int(cond, 'minGrace', cp, 0, 99);
           if (cond['minDebt'] !== undefined) c.int(cond, 'minDebt', cp, 0, 99);
+          break;
+        case 'marks':
+          c.str(cond, 'mark', cp, MARKS);
+          if (!c.arr(cond, 'characters', cp)?.length) c.fail(`${cp}.characters`, 'needs at least one');
           break;
         default:
           c.fail(`${cp}.type`, `unknown condition "${String(cond['type'])}"`);

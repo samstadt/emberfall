@@ -135,7 +135,7 @@ describe('enemies and damage', () => {
     expect(w.runSteps).toBe(before + 1);
   });
 
-  it('the Bellhop glows before firing a 3-shot burst', () => {
+  it('the Bellhop glows before firing a single shot (Steve, after M8: one shot per attack)', () => {
     const w = make();
     const events: string[] = [];
     w.bus.on('enemyTell', (e) => events.push(`tell:${e.kind}`));
@@ -147,7 +147,7 @@ describe('enemies and damage', () => {
     run(w, 400);
     const first = events.indexOf('tell:glow');
     expect(first).toBeGreaterThanOrEqual(0);
-    expect(events.slice(first + 1, first + 4)).toEqual(['shot', 'shot', 'shot']);
+    expect(events.slice(first + 1, first + 3)).toEqual(['shot', 'tell:glow']);
   });
 
   it('the Puddlejumper crouches, hops, and fires 4 shots on landing', () => {

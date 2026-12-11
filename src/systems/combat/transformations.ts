@@ -32,10 +32,13 @@ export function checkTransformations(w: World): TransformationDef[] {
     w.transformations.push(t);
     for (const perk of t.perks) w.perks.add(perk);
     const g = t.onGain;
-    const h = w.player.health;
-    if (g.waxContainers) for (let i = 0; i < g.waxContainers; i++) h.addContainer(true);
-    if (g.ember) h.addEmber(g.ember);
-    if (g.soot) h.addSoot(g.soot);
+    // The Pair: both flames get the hearts.
+    for (const fl of w.twin ? [w.player, w.twin] : [w.player]) {
+      const h = fl.health;
+      if (g.waxContainers) for (let i = 0; i < g.waxContainers; i++) h.addContainer(true);
+      if (g.ember) h.addEmber(g.ember);
+      if (g.soot) h.addSoot(g.soot);
+    }
     if (g.keys) w.inventory.add('keys', g.keys);
     if (g.flares) w.inventory.add('flares', g.flares);
     if (g.gears) w.inventory.add('gears', g.gears);

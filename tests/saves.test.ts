@@ -6,6 +6,7 @@ import { Saves } from '../src/meta/saves';
 import { newTally } from '../src/meta/tally';
 import { World } from '../src/systems/world';
 import { data } from './combatKit';
+import { computeZoom } from '../src/config';
 
 const saves = (store = new MemoryStore()): Saves => new Saves(0.7, 0.25, store);
 
@@ -226,5 +227,33 @@ describe('save records (§4)', () => {
     expect(back.stateHash()).toBe(w.stateHash());
     s.clearRun();
     expect(s.hasRun()).toBe(false);
+  });
+});
+
+describe('FILL scaling (after M8)', () => {
+  const v1 = (scale: number): MemoryStore => {
+    const store = new MemoryStore();
+    store.setItem(
+      'emberfall.settings',
+      JSON.stringify({ game: 'emberfall', kind: 'settings', version: 1, data: { scale } }),
+    );
+    return store;
+  };
+
+  it('a version 1 save on the old default (FIT) moves to FILL; a chosen size stays', () => {
+    expect(saves(v1(0)).settings.scale).toBe(-1);
+    expect(saves(v1(3)).settings.scale).toBe(3);
+    expect(saves().settings.scale).toBe(-1);
+  });
+
+  it('FILL zooms to the largest size that fits, not rounded down', () => {
+    const g = globalThis as { innerWidth?: number | undefined; innerHeight?: number | undefined };
+    const before = [g.innerWidth, g.innerHeight] as const;
+    g.innerWidth = 800;
+    g.innerHeight = 600;
+    expect(computeZoom(-1)).toBeCloseTo(800 / 272);
+    expect(computeZoom(0)).toBe(2);
+    expect(computeZoom(1)).toBe(1);
+    [g.innerWidth, g.innerHeight] = before;
   });
 });

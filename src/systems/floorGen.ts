@@ -631,7 +631,11 @@ function assignContents(
         need.every((s) => templateSlots(t).includes(doorSlots(t.shape)[s]!)) &&
         !t.tags.includes('no-enemies'),
     );
-    const want = Math.min(5, Math.max(1, 1 + Math.round((r.distance / maxDist) * 4)));
+    // A gentler start (Steve, after M8): floor 1's rooms near the start get easy templates and fewer enemies.
+    const gs = fs.gentleStart;
+    const gentle = !hard && floor === gs.floor && r.distance <= gs.distance;
+    const usual = Math.min(5, Math.max(1, 1 + Math.round((r.distance / maxDist) * 4)));
+    const want = gentle ? Math.max(1, usual - 1) : usual;
     const near = fits.filter((t) => Math.abs(t.difficulty - want) <= 1);
     const tpl: RoomTemplate | undefined = weightedPick(rng, near.length ? near : fits, (t) => t.weight);
     if (!tpl) continue; // left without a template: validateFloor reports it
@@ -644,6 +648,8 @@ function assignContents(
     }
     // Buy enemies from the biome pool until the budget runs out.
     let budget = (biome.budgetByDifficulty[tpl.difficulty - 1] ?? 3) * budgetMult;
+    // Smaller, but never so small that a room is left with nobody in it.
+    if (gentle) budget = Math.max(gs.minBudget, budget * gs.budgetMult);
     rng.shuffle(poolPoints);
     for (const pt of poolPoints) {
       const affordable = (pools.get(pt.pool) ?? []).filter((e) => e.budgetCost <= budget);

@@ -16,6 +16,8 @@ import { OWNER_PLAYER } from '../entities/projectile';
 import type { Pedestal } from '../entities/pickup';
 
 const HEARTS_PER_ROW = 6;
+/** The Pair's second row of hearts starts here. */
+const TWIN_HEARTS_X = 70;
 /** Minimap: a 5 × 5 cell window centred on the current room, top right. */
 const MINI_CELLS = 5;
 const MINI_W = 8;
@@ -75,6 +77,8 @@ export class HudScene extends Phaser.Scene {
   private run!: RunScene;
   private services!: Services;
   private hearts: Phaser.GameObjects.Image[] = [];
+  /** The Pair: the second flame's hearts, right of the first's (empty for everyone else). */
+  private twinHearts: Phaser.GameObjects.Image[] = [];
   private rims: Phaser.GameObjects.Image[] = [];
   private crackSteps: number[] = [];
   /** Each slot's halves last frame, to crack the one that just lost some. */
@@ -143,6 +147,7 @@ export class HudScene extends Phaser.Scene {
     this.run = data.run;
     this.services = this.registry.get(SERVICES_KEY) as Services;
     this.hearts = [];
+    this.twinHearts = [];
     this.rims = [];
     this.crackSteps = [];
     this.lastHalves = [];
@@ -161,6 +166,17 @@ export class HudScene extends Phaser.Scene {
       this.crackSteps.push(0);
       this.lastHalves.push(0);
     }
+    if (w.twin)
+      for (let i = 0; i < w.twin.health.cap; i++)
+        this.twinHearts.push(
+          this.add
+            .image(
+              TWIN_HEARTS_X + (i % HEARTS_PER_ROW) * 10,
+              3 + Math.floor(i / HEARTS_PER_ROW) * 8,
+              'heart_wax_full',
+            )
+            .setOrigin(0),
+        );
     ['res_gear', 'res_flare', 'res_key'].forEach((tex, i) => {
       const y = RES_Y + i * RES_H;
       this.resIcons.push(this.add.image(RES_X + 6, y + 3, tex).setOrigin(0.5));
@@ -188,7 +204,10 @@ export class HudScene extends Phaser.Scene {
     this.statDir = STAT_NAMES.map(() => 0);
     this.statSteps = STAT_NAMES.map(() => 0);
     this.statArrows = this.add.graphics();
-    this.godText = this.add.bitmapText(70, 3, FONT_KEY, 'GOD').setTint(PALETTE.flareRed).setVisible(false);
+    this.godText = this.add
+      .bitmapText(TWIN_HEARTS_X + 64, 3, FONT_KEY, 'GOD')
+      .setTint(PALETTE.flareRed)
+      .setVisible(false);
     // The bands sit under the rest of the HUD, so the counters and minimap stay readable on top of them.
     this.itemBand = this.add
       .rectangle(0, 24, BASE_WIDTH, 28, PALETTE.void, 0.75)
@@ -556,6 +575,15 @@ export class HudScene extends Phaser.Scene {
         img.setX(baseX).clearTint();
       }
     }
+    if (w.twin) {
+      const th = w.twin.health.hearts;
+      for (let i = 0; i < this.twinHearts.length; i++) {
+        const h = th[i];
+        const img = this.twinHearts[i]!;
+        img.setVisible(!!h);
+        if (h) img.setTexture(veiled ? 'heart_veiled' : heartTexture(h));
+      }
+    }
     this.godText.setVisible(w.god);
 
     // The Alcove chance and the omen.
@@ -883,4 +911,12 @@ export class HudScene extends Phaser.Scene {
       );
     }
   }
+}
+
+/** The picture for one heart (not veiled). */
+function heartTexture(h: { kind: string; halves: number }): string {
+  if (h.kind === 'cracked') return 'heart_cracked';
+  if (h.halves >= 2) return `heart_${h.kind}_full`;
+  if (h.halves === 1) return `heart_${h.kind}_half`;
+  return 'heart_wax_empty';
 }

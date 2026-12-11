@@ -3,6 +3,7 @@ import { emptyFrame, type InputFrame, type ShootDir } from '../src/core/input';
 import { Rng } from '../src/core/rng';
 import type { RoomCheckpoint } from '../src/systems/runSave';
 import { World } from '../src/systems/world';
+import { buildSummary } from '../src/meta/summary';
 import { data } from './combatKit';
 
 /** Scripted-random input, the same for every world given the same seed. */
@@ -136,5 +137,30 @@ describe('save and quit (§30): a saved run carries on exactly as it would have'
     expect(JSON.stringify(JSON.parse(text))).toBe(text);
     const b = resume(a);
     expect(JSON.stringify(b.lastCheckpoint)).toBe(text);
+  });
+});
+
+describe('run summary (after M8)', () => {
+  it('lists items by the floor they were found on, the time per floor, and the way through the last floor', () => {
+    const w = run('SUMMARY');
+    w.debugGive('whetstone');
+    for (let i = 0; i < 120; i++) w.update(emptyFrame());
+    const n = w.currentRoom.links.find((i) => i >= 0)!;
+    w.debugGoto(n);
+    w.debugFloor(2);
+    w.debugGive('bellows');
+    for (let i = 0; i < 60; i++) w.update(emptyFrame());
+    const m = w.currentRoom.links.find((i) => i >= 0)!;
+    w.debugGoto(m);
+    const s = buildSummary(w);
+    expect(s.floors.map((f) => f.floor)).toEqual([1, 2]);
+    expect(s.floors[0]!.items).toEqual(['whetstone']);
+    expect(s.floors[1]!.items).toEqual(['bellows']);
+    expect(s.floors[0]!.steps).toBeGreaterThanOrEqual(120);
+    expect(s.map.route[s.map.route.length - 1]).toBe(m);
+    expect(s.map.rooms).toHaveLength(w.layout.rooms.length);
+    // A saved and resumed run keeps it.
+    const b = resume(w);
+    expect(buildSummary(b).floors).toEqual(s.floors);
   });
 });

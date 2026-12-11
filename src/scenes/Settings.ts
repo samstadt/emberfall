@@ -187,9 +187,9 @@ export class SettingsScene extends Phaser.Scene {
           },
           {
             label: 'Scale',
-            value: () => (st().scale ? `${st().scale}X` : 'FIT'),
-            adjust: (dir) => this.change(() => (st().scale = Math.max(0, Math.min(8, st().scale + dir)))),
-            hint: 'FIT: the largest whole size that fits the window.',
+            value: () => (st().scale < 0 ? 'FILL' : st().scale ? `${st().scale}X` : 'FIT'),
+            adjust: (dir) => this.change(() => (st().scale = Math.max(-1, Math.min(8, st().scale + dir)))),
+            hint: 'FILL: as big as it fits. FIT: whole sizes, sharpest.',
           },
           this.slider('Screen shake', 'screenShake', 'How hard hits and blasts shake the screen.'),
           this.toggle('Reduce flashes', 'reducedFlashes', 'No full-screen flashes.'),

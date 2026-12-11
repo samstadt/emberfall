@@ -42,6 +42,7 @@
     "accelSteps": 6,
     "decelSteps": 4,
     "radius": 6,
+    "twinGapTiles": 3,
     "knockbackImpulse": 90,
     "knockbackDecaySteps": 8,
     "invulnSteps": 60,
@@ -194,13 +195,14 @@
     "bigRoomTries": 40
   },
   "floorScaling": {
-    "enemyHp": [1.3, 1.6, 2, 2.5, 3.1, 3.7, 4.3, 4.9],
-    "fixedDamage": [1.3, 1.45, 1.6, 1.8, 1.95, 2.05, 2.15, 2.15],
+    "enemyHp": [1.1, 1.6, 2, 2.5, 3.1, 3.7, 4.3, 4.9],
+    "fixedDamage": [1.1, 1.45, 1.6, 1.8, 1.95, 2.05, 2.15, 2.15],
     "roomBudget": [1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7],
     "championChance": [0, 0.03, 0.05, 0.07, 0.09, 0.11, 0.13, 0.15],
     "hardHpMult": 1.2,
     "hardBudgetMult": 1.15,
-    "hardChampionBonus": 0.05
+    "hardChampionBonus": 0.05,
+    "gentleStart": { "floor": 1, "distance": 2, "budgetMult": 0.6, "minBudget": 2 }
   },
   "modes": {
     "hardPickupMult": 0.9,

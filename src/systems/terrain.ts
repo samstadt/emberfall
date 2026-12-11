@@ -102,6 +102,37 @@ export function cuePiston(w: World, h: Hazard): void {
 }
 
 /** One step of every hazard and floor tile. Runs after enemies move. */
+/**
+ * The Pair's second flame against the room's ground: active pistons, steam, spikes and conveyors. World runs it
+ * with that flame in `player` (asTwin); the first flame meets the same things inside updateTerrain.
+ */
+export function hazardsHurt(w: World): void {
+  const room = w.room;
+  const T = room.tile;
+  const tz = w.tuning;
+  const p = w.player;
+  if (p.state !== 'alive') return;
+  for (const h of w.hazards) {
+    if (hazardPhase(w, h) !== 'active') continue;
+    if (h.kind === 'piston' && circleOverlapsBox(p.x, p.y, p.radius - 1, h.tx * T, h.ty * T, T, T))
+      w.hurtPlayer(tz.hazards.piston.halves, 'a piston', h.x, h.y);
+    else if (
+      h.kind === 'steam_vent' &&
+      Math.hypot(p.x - h.x, p.y - h.y) < tz.hazards.steamVent.radiusTiles * T + p.radius - 2
+    )
+      w.hurtPlayer(tz.hazards.steamVent.halves, 'steam', h.x, h.y);
+  }
+  if (w.canFly || p.dash > 0 || p.state !== 'alive') return;
+  const tile = room.tileAtPoint(p.x, p.y);
+  if (tile === TILE_SPIKES) w.hurtPlayer(tz.terrain.spikeHalves, 'spikes', p.x, p.y);
+  const dir = CONVEYOR_DIR[tile];
+  if (dir) {
+    p.x += (dir[0] * tz.terrain.conveyorSpeed) / w.hz;
+    p.y += (dir[1] * tz.terrain.conveyorSpeed) / w.hz;
+    room.resolveCircle(p, p.radius, MASK_PLAYER);
+  }
+}
+
 export function updateTerrain(w: World): void {
   const room = w.room;
   const T = room.tile;

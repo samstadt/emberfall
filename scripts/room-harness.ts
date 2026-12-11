@@ -98,6 +98,8 @@ function nearestTarget(w: World): Enemy | null {
 /** Jumps to room `index` of the world's floor and clears it. */
 /** Wick's hearts back to full; characters without wax (Spark, Soot, Ghostlight) are topped up to 2 hearts. */
 function refill(w: World): void {
+  // The Pair's second flame refills too.
+  if (w.twin) w.twin.health.fill();
   const h = w.player.health;
   h.fill();
   if (!h.noWax && h.waxContainers > 0) return;

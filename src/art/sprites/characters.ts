@@ -227,6 +227,11 @@ export function characterFrames(characters: Iterable<CharacterDef>): Map<string,
     const l = ch.look;
     for (const [k, v] of flameFrames(`char_${ch.id}`, l, l.width, l.height)) out.set(k, v);
     for (const [k, v] of flameFrames(`char_${ch.id}_alt`, l.alt, l.width, l.height)) out.set(k, v);
+    // The Pair's second flame, in its own colours.
+    if (l.twin)
+      for (const [k, v] of flameFrames(`char_${ch.id}_twin`, l.twin, l.width, l.height)) out.set(k, v);
+    if (l.twinAlt)
+      for (const [k, v] of flameFrames(`char_${ch.id}_twin_alt`, l.twinAlt, l.width, l.height)) out.set(k, v);
     const dark = drawFlame(l, l.width, l.height).recolor((c) =>
       c === PALETTE.outline ? c : mul(PALETTE.stoneDark, 0.9 + ((c >> 8) & 255) / 1200),
     );

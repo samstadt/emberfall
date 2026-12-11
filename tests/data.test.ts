@@ -131,6 +131,7 @@ describe('data files', () => {
     const enemies = structuredClone(RAW_DATA.enemies) as Record<string, unknown>[];
     const bellhop = enemies.find((e) => e['id'] === 'bellhop') as { behaviors: Record<string, unknown>[] };
     // A 36-step glow plus 3 shots 7 steps apart: 57 steps busy, so 58 leaves only one free step.
+    bellhop.behaviors[0]!['count'] = 3;
     bellhop.behaviors[0]!['interval'] = 58;
     expect(validateEnemies(enemies).join()).toMatch(/bellhop\.behaviors\[0\]\.interval/);
     const jumper = enemies.find((e) => e['id'] === 'puddlejumper') as {

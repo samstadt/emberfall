@@ -99,6 +99,8 @@ export interface PersistentState {
   /** Free slots of the enemy, shot and pickup pools, as they'll be once the room being left is gone. */
   pools: { enemies: number[]; shots: number[]; pickups: number[] };
   player: SavedPlayer;
+  /** The Pair's second flame (null for everyone else; missing in saves from before it). */
+  twin?: SavedPlayer | null;
   inventory: SavedInventory;
   seen: string[];
   identified: string[];

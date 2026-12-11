@@ -25,6 +25,16 @@ export interface RunTally {
   /** Gears picked up, and half hearts of damage taken (the Daily score, §24). */
   gearsGained: number;
   damageHalves: number;
+  // For the run summary after a game over (after M8):
+  /** Items gained, in order, with the floor each was found on. */
+  itemLog: { id: string; floor: number }[];
+  /** Damage dealt to enemies (no overkill). */
+  damageDealt: number;
+  roomsCleared: number;
+  /** The run step each floor started on, by floor number. */
+  floorStarts: Record<number, number>;
+  /** Rooms entered on the current floor, in the order Wick went through them. */
+  route: number[];
 }
 
 export function newTally(): RunTally {
@@ -42,6 +52,11 @@ export function newTally(): RunTally {
     mostItems: 0,
     gearsGained: 0,
     damageHalves: 0,
+    itemLog: [],
+    damageDealt: 0,
+    roomsCleared: 0,
+    floorStarts: {},
+    route: [],
   };
 }
 
@@ -60,6 +75,7 @@ export function trackTally(w: World): void {
     if (!w.bossHit) addOnce(t.hitlessBosses, e.defId);
   });
   bus.on('itemGained', (e) => {
+    w.tally.itemLog.push({ id: e.id, floor: w.floor });
     addOnce(w.tally.relics, e.id);
     w.tally.mostItems = Math.max(w.tally.mostItems, w.inventory.items.length);
   });
@@ -73,10 +89,22 @@ export function trackTally(w: World): void {
   });
   bus.on('playerHurt', (e) => (w.tally.damageHalves += e.halves));
   bus.on('machineBroken', () => w.tally.machinesBroken++);
+  bus.on('enemyHurt', (e) => (w.tally.damageDealt += e.damage + Math.min(0, e.hp)));
+  bus.on('floorStarted', (e) => {
+    if (w.replayingStart) return;
+    w.tally.floorStarts[e.floor] = w.runSteps;
+    w.tally.route = [];
+  });
   bus.on('roomEntered', (e) => {
+    if (w.replayingStart) return;
+    // Each move between rooms (a long run's route is cut short at its start).
+    const r = w.tally.route;
+    if (r[r.length - 1] !== e.index) r.push(e.index);
+    if (r.length > 300) r.shift();
     if (e.firstVisit && (e.type === 'secret' || e.type === 'deepSecret')) w.tally.secretRooms++;
   });
   bus.on('roomCleared', (e) => {
+    if (e.first) w.tally.roomsCleared++;
     if (e.first && e.type === 'challenge') w.tally.challengesWon++;
   });
 }

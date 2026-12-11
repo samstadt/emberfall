@@ -96,7 +96,7 @@ import {
   TILE_DEEP,
   TILE_PIT,
 } from './roomLoader';
-import { breakObstacle, buildHazards, cuePiston, updateTerrain, type Hazard } from './terrain';
+import { breakObstacle, buildHazards, cuePiston, hazardsHurt, updateTerrain, type Hazard } from './terrain';
 import { Finale, floodEdge, updateFinale } from './finale';
 import {
   addAlcoveRoom,
@@ -108,11 +108,12 @@ import {
   updateGraceLight,
 } from './alcoves';
 import { pickOmen, restlessSlot, useExtraLife } from './omens';
+import { placeTwin, updateTwin } from './pair';
 import { flareFixtures, makeFixture, resolveNpc, updateFixtures, type Fixture } from './fixtures';
 import { isSlotKind, swapConsumables, takeConsumable, Tinctures, useConsumable } from './consumables';
 import { championDeath, championHit, makeChampion, tickChampion } from './champions';
 import { computeStats, type PlayerStats, type StatBreakdown, type StatMods } from './stats';
-import type { PersistentState, RoomCheckpoint } from './runSave';
+import type { PersistentState, RoomCheckpoint, SavedPlayer } from './runSave';
 import { newTally, trackTally, type RunTally } from '../meta/tally';
 import { Familiar as FamiliarEntity } from '../entities/familiar';
 
@@ -201,7 +202,12 @@ export class World implements AiWorld {
   roomStates: RoomState[] = [];
   /** Debug `reveal`: show every room on the map. */
   revealed = false;
-  readonly player: Player;
+  /** The flame the controls drive. While The Pair's second flame takes its turn (asTwin) it is that flame. */
+  player: Player;
+  /** The Pair's second flame: mirrored moves and shots, its own hearts (null for everyone else). */
+  readonly twin: Player | null;
+  /** True while asTwin has swapped the second flame in. */
+  twinPhase = false;
   readonly enemies: Pool<Enemy>;
   readonly shots: Pool<Projectile>;
   readonly hash: SpatialHash;
@@ -371,6 +377,8 @@ export class World implements AiWorld {
   private nextEnemyId = 1;
   /** What this run adds to meta progression (kills, bosses, secrets...), saved with the run. */
   tally: RunTally = newTally();
+  /** True while start() sends the opening floor and room events. */
+  replayingStart = false;
   /** Save-and-quit: the checkpoint made as Wick entered the current room (null before the first one). */
   lastCheckpoint: RoomCheckpoint | null = null;
   /** A room change this step, waiting for the end of the step to finish its checkpoint. */
@@ -419,6 +427,9 @@ export class World implements AiWorld {
     const only = ch.rules.includes('sootOnly') ? 'soot' : ch.rules.includes('noWax') ? 'ember' : null;
     this.player = new Player(ch.radius ?? t.player.radius, new Health(t.hearts.cap, ch.hearts, only));
     for (let i = 0; i < (ch.hearts.gilded ?? 0); i++) this.player.health.gild();
+    this.twin = ch.rules.includes('twin')
+      ? new Player(ch.radius ?? t.player.radius, new Health(t.hearts.cap, ch.hearts, only))
+      : null;
     this.inventory = new Inventory(t.resources);
     this.inventory.consumableSlots = t.consumables.slots;
     this.inventory.charmSlots = t.consumables.charmSlots;
@@ -477,8 +488,12 @@ export class World implements AiWorld {
 
   /** Emits the start-of-run events (the start room is already live). Call after listeners are attached. */
   start(): void {
+    // The run's first floor card and room (or a resumed run's, shown again): the tally leaves them alone, since the
+    // room checkpoint was taken before them (the summary knows a run starts on floor 1 in the start room).
+    this.replayingStart = true;
     this.emitFloorStarted();
     this.bus.emit('roomEntered', { index: this.roomIndex, type: this.currentRoom.type, firstVisit: true });
+    this.replayingStart = false;
   }
 
   get currentRoom(): FloorRoom {
@@ -548,6 +563,8 @@ export class World implements AiWorld {
     this.trail[ti * 2 + 1] = this.player.y;
     this.shootTrail[ti] = input.shoot;
     this.trailN++;
+    // The Pair: the second flame moves and shoots mirrored, after the first.
+    if (this.twin && !this.cutscene && !this.over && this.roomIndex === roomBefore) updateTwin(this, input);
     // Walked through a door, dropped to the next floor, finished the demo, or teleported: nothing else moves.
     if (this.cutscene || this.over || this.roomIndex !== roomBefore) return;
     this.updateTimeSlow();
@@ -623,6 +640,10 @@ export class World implements AiWorld {
     const p = this.player;
     p.px = p.x;
     p.py = p.y;
+    if (this.twin) {
+      this.twin.px = this.twin.x;
+      this.twin.py = this.twin.y;
+    }
     for (const e of this.enemies.items) {
       if (!e.active) continue;
       e.px = e.x;
@@ -768,32 +789,41 @@ export class World implements AiWorld {
       if (this.roomIndex !== before) return;
     }
 
+    this.updateShooting(input.shoot);
+  }
+
+  /**
+   * Shooting for the flame in `player` (The Pair's second flame takes its turn through asTwin). The cooldown
+   * keeps running while you're not shooting, so tapping is no faster than holding unless
+   * tuning.player.tapFireBonus says so.
+   */
+  updateShooting(shoot: ShootDir): void {
+    const p = this.player;
+    const tp = this.tuning.player;
     if (this.trialRules.has('noShooting')) {
       // Flare Runner: the stick still turns Wick, but nothing comes out.
       p.shooting = 0;
       p.charge = 0;
-      if (input.shoot !== 0) p.facing = input.shoot;
+      if (shoot !== 0) p.facing = shoot;
       return;
     }
-    if (this.loadout.weapon === 'beam') {
-      this.updateBeamCharge(input.shoot);
+    if (this.loadout.weapon === 'beam' && !this.twinPhase) {
+      this.updateBeamCharge(shoot);
       return;
     }
 
-    // Shooting. The cooldown keeps running while you're not shooting, so tapping is no faster than holding
-    // unless tuning.player.tapFireBonus says so.
     const fireRate = this.stats.fireRate * (p.soak > 0 ? this.tuning.status.soak.fireRateMult : 1);
     const period = this.hz / fireRate;
     // Optional skill reward: re-pressing after a release shaves tapFireBonus off the wait. Held fire is unaffected.
-    if (input.shoot !== 0 && p.shooting === 0 && p.fireCooldown > 0) {
+    if (shoot !== 0 && p.shooting === 0 && p.fireCooldown > 0) {
       p.fireCooldown = Math.max(0, p.fireCooldown - period * tp.tapFireBonus);
     }
-    p.shooting = input.shoot;
+    p.shooting = shoot;
     p.fireCooldown -= 1;
-    if (input.shoot !== 0) {
-      p.facing = input.shoot;
+    if (shoot !== 0) {
+      p.facing = shoot;
       if (p.fireCooldown <= 0) {
-        this.firePlayerShot(input.shoot);
+        this.firePlayerShot(shoot);
         p.fireCooldown += period;
       }
     } else if (p.fireCooldown < 0) {
@@ -838,10 +868,12 @@ export class World implements AiWorld {
     p.recoil = this.tuning.player.recoilSteps;
     p.recoilDir = p.facing;
     if (ctx.shots.length === 0) return;
-    if (lo.weapon === 'beam') fireBeams(this, ctx.shots);
+    // The Pair's second flame throws plain sparks for the beam, orbit and blade (they follow the first flame).
+    const weapon = this.twinPhase && lo.weapon !== 'lob' ? 'spark' : lo.weapon;
+    if (weapon === 'beam') fireBeams(this, ctx.shots);
     else
       ctx.shots.forEach((spec: ShotSpec, i: number) =>
-        spawnPlayerShot(this, spec, lo.weapon, lo.mods, lo.color, i, ctx.shots.length),
+        spawnPlayerShot(this, spec, weapon, lo.mods, lo.color, i, ctx.shots.length),
       );
     this.bus.emit('shotFired', {
       x: p.x + dx * this.tuning.shots.spawnOffset,
@@ -1462,7 +1494,6 @@ export class World implements AiWorld {
   // ---------------------------------------------------------------- collisions
 
   private collide(): void {
-    const p = this.player;
     // Player shots vs enemies (broad phase through the spatial hash).
     this.hash.clear();
     for (const e of this.enemies.items)
@@ -1485,6 +1516,13 @@ export class World implements AiWorld {
         break;
       }
     }
+    this.collideFlame();
+    if (this.twin && this.twin.state === 'alive') this.asTwin(() => this.collideFlame());
+  }
+
+  /** Enemy shots, touching enemies and hazards against the flame in `player`. */
+  private collideFlame(): void {
+    const p = this.player;
     if (p.state !== 'alive') return;
     // Enemy shots vs player.
     for (const s of this.shots.items) {
@@ -1505,6 +1543,23 @@ export class World implements AiWorld {
         continue;
       if (!circlesOverlap(e.x, e.y, e.radius, p.x, p.y, p.radius)) continue;
       this.hurtPlayer(this.contactHalves, e.def.name, e.x, e.y);
+    }
+    // The second flame meets the room's spikes, pistons and steam here (the first does in updateTerrain).
+    if (this.twinPhase) hazardsHurt(this);
+  }
+
+  /** Runs `fn` with The Pair's second flame in `player`, then puts the first back. */
+  asTwin<T>(fn: () => T): T {
+    const main = this.player;
+    const twin = this.twin;
+    if (!twin || this.twinPhase) return fn();
+    this.player = twin;
+    this.twinPhase = true;
+    try {
+      return fn();
+    } finally {
+      this.player = main;
+      this.twinPhase = false;
     }
   }
 
@@ -1960,6 +2015,7 @@ export class World implements AiWorld {
     p.kbSteps = 0;
     p.px = p.x;
     p.py = p.y;
+    if (this.twin) placeTwin(this);
     regroupFamiliars(this);
     // Arriving on an open trapdoor (a debug jump lands in the middle) doesn't count as stepping onto it.
     this.onTrapdoor = this.isOnTrapdoor();
@@ -2043,7 +2099,7 @@ export class World implements AiWorld {
   }
 
   /** Puts a point on the open floor tile nearest (tx, ty). */
-  private placeNear(tx: number, ty: number, out: { x: number; y: number }): void {
+  placeNear(tx: number, ty: number, out: { x: number; y: number }): void {
     // Only floor that can be walked to from a door, so a jump never drops Wick in a pocket walled off by rocks
     // and crates (a character whose shots can't break crates would be stuck there).
     const room = this.room;
@@ -2316,7 +2372,7 @@ export class World implements AiWorld {
   }
 
   /** Ends the run: 'death', 'undertow' (won), 'blocked' (the way down is closed), later the alternate finales. */
-  private endRun(won: boolean, cause: string, ending: string): void {
+  endRun(won: boolean, cause: string, ending: string): void {
     this.over = true;
     this.won = won;
     this.bus.emit('runEnded', {
@@ -2850,7 +2906,7 @@ export class World implements AiWorld {
     }
   }
 
-  private collect(def: PickupDef, x: number, y: number): void {
+  collect(def: PickupDef, x: number, y: number): void {
     const inv = this.inventory;
     const h = this.player.health;
     switch (def.kind) {
@@ -3136,6 +3192,14 @@ export class World implements AiWorld {
     for (let i = 0; i < (g.waxContainers ?? 0); i++) if (!h.addContainer(true)) full = true;
     if (g.ember && h.addEmber(g.ember) < g.ember) full = true;
     if (g.soot && h.addSoot(g.soot) < g.soot) full = true;
+    // The Pair: hearts from an item reach both flames.
+    const th = this.twin && this.twin !== this.player ? this.twin.health : null;
+    if (th) {
+      for (let i = 0; i < (g.waxContainers ?? 0); i++) th.addContainer(true);
+      if (g.ember) th.addEmber(g.ember);
+      if (g.soot) th.addSoot(g.soot);
+      if (g.fullHeal) th.fill();
+    }
     if (g.keys) inv.add('keys', g.keys);
     if (g.flares) inv.add('flares', g.flares);
     if (g.gears) inv.add('gears', g.gears);
@@ -3280,6 +3344,9 @@ export class World implements AiWorld {
       }
     if (p.state === 'alive' && Math.hypot(p.x - x, p.y - y) < R + p.radius)
       this.hurtPlayer(tf.selfDamageHalves, 'Flare', x, y);
+    const tw = this.twinPhase ? null : this.twin;
+    if (tw && tw.state === 'alive' && Math.hypot(tw.x - x, tw.y - y) < R + tw.radius)
+      this.asTwin(() => this.hurtPlayer(tf.selfDamageHalves, 'Flare', x, y));
     if (this.perks.has('flareFire')) {
       const ff = this.tuning.transformations.flareFire;
       this.addArea(
@@ -3558,6 +3625,7 @@ export class World implements AiWorld {
 
   debugHeal(): void {
     this.player.health.fill();
+    this.twin?.health.fill();
     this.bus.emit('playerHealed', { hpHalves: this.player.health.totalHalves });
   }
 
@@ -3630,36 +3698,8 @@ export class World implements AiWorld {
         shots: this.shots.freeAfterReleaseAll(),
         pickups: this.pickups.freeAfterReleaseAll(),
       },
-      player: {
-        x: p.x,
-        y: p.y,
-        px: p.px,
-        py: p.py,
-        vx: p.vx,
-        vy: p.vy,
-        kbx: p.kbx,
-        kby: p.kby,
-        kbSteps: p.kbSteps,
-        invuln: p.invuln,
-        fireCooldown: p.fireCooldown,
-        facing: p.facing,
-        shooting: p.shooting,
-        recoil: p.recoil,
-        recoilDir: p.recoilDir,
-        state: p.state,
-        deathTimer: p.deathTimer,
-        cause: p.cause,
-        onWater: p.onWater,
-        soak: p.soak,
-        slow: p.slow,
-        charge: p.charge,
-        chargeDir: p.chargeDir,
-        dash: p.dash,
-        dashVx: p.dashVx,
-        dashVy: p.dashVy,
-        buffer: Array.from(p.buffer),
-        hearts: p.health.hearts,
-      },
+      player: savePlayer(p),
+      twin: this.twin ? savePlayer(this.twin) : null,
       inventory: {
         items: inv.items.map((i) => i.id),
         gears: inv.gears,
@@ -3724,37 +3764,8 @@ export class World implements AiWorld {
       this.pickups.restoreFree(s.pools.pickups);
     }
     this.rng.restore(s.rng);
-    const p = this.player;
-    const sp = s.player;
-    p.x = sp.x;
-    p.y = sp.y;
-    p.px = sp.px;
-    p.py = sp.py;
-    p.vx = sp.vx;
-    p.vy = sp.vy;
-    p.kbx = sp.kbx;
-    p.kby = sp.kby;
-    p.kbSteps = sp.kbSteps;
-    p.invuln = sp.invuln;
-    p.fireCooldown = sp.fireCooldown;
-    p.facing = sp.facing;
-    p.shooting = sp.shooting;
-    p.recoil = sp.recoil;
-    p.recoilDir = sp.recoilDir;
-    p.state = sp.state;
-    p.deathTimer = sp.deathTimer;
-    p.cause = sp.cause;
-    p.onWater = sp.onWater;
-    p.soak = sp.soak;
-    p.slow = sp.slow;
-    p.charge = sp.charge;
-    p.chargeDir = sp.chargeDir;
-    p.dash = sp.dash;
-    p.dashVx = sp.dashVx;
-    p.dashVy = sp.dashVy;
-    p.buffer.set(sp.buffer);
-    p.health.hearts.length = 0;
-    p.health.hearts.push(...sp.hearts);
+    loadPlayer(this.player, s.player);
+    if (this.twin && s.twin) loadPlayer(this.twin, s.twin);
 
     const inv = this.inventory;
     const si = s.inventory;
@@ -3828,8 +3839,8 @@ export class World implements AiWorld {
       fam.kind = f.kind;
       fam.angle = f.angle;
       fam.timer = f.timer;
-      fam.x = fam.px = p.x;
-      fam.y = fam.py = p.y;
+      fam.x = fam.px = this.player.x;
+      fam.y = fam.py = this.player.y;
       this.familiars.push(fam);
     }
   }
@@ -3874,6 +3885,11 @@ export class World implements AiWorld {
     mix(p.x);
     mix(p.y);
     mix(p.health.totalHalves);
+    if (this.twin) {
+      mix(this.twin.x);
+      mix(this.twin.y);
+      mix(this.twin.health.totalHalves);
+    }
     mix(this.floor);
     mix(this.roomIndex);
     mix(this.kills);
@@ -3935,4 +3951,70 @@ function characterShotItem(ch: CharacterDef): ItemDef {
     look: { color: 'amber', label: '' },
     shot: ch.shot!,
   } as ItemDef;
+}
+
+/** A flame's state for the run save. */
+function savePlayer(p: Player): SavedPlayer {
+  return {
+    x: p.x,
+    y: p.y,
+    px: p.px,
+    py: p.py,
+    vx: p.vx,
+    vy: p.vy,
+    kbx: p.kbx,
+    kby: p.kby,
+    kbSteps: p.kbSteps,
+    invuln: p.invuln,
+    fireCooldown: p.fireCooldown,
+    facing: p.facing,
+    shooting: p.shooting,
+    recoil: p.recoil,
+    recoilDir: p.recoilDir,
+    state: p.state,
+    deathTimer: p.deathTimer,
+    cause: p.cause,
+    onWater: p.onWater,
+    soak: p.soak,
+    slow: p.slow,
+    charge: p.charge,
+    chargeDir: p.chargeDir,
+    dash: p.dash,
+    dashVx: p.dashVx,
+    dashVy: p.dashVy,
+    buffer: Array.from(p.buffer),
+    hearts: p.health.hearts,
+  };
+}
+
+function loadPlayer(p: Player, sp: SavedPlayer): void {
+  p.x = sp.x;
+  p.y = sp.y;
+  p.px = sp.px;
+  p.py = sp.py;
+  p.vx = sp.vx;
+  p.vy = sp.vy;
+  p.kbx = sp.kbx;
+  p.kby = sp.kby;
+  p.kbSteps = sp.kbSteps;
+  p.invuln = sp.invuln;
+  p.fireCooldown = sp.fireCooldown;
+  p.facing = sp.facing;
+  p.shooting = sp.shooting;
+  p.recoil = sp.recoil;
+  p.recoilDir = sp.recoilDir;
+  p.state = sp.state;
+  p.deathTimer = sp.deathTimer;
+  p.cause = sp.cause;
+  p.onWater = sp.onWater;
+  p.soak = sp.soak;
+  p.slow = sp.slow;
+  p.charge = sp.charge;
+  p.chargeDir = sp.chargeDir;
+  p.dash = sp.dash;
+  p.dashVx = sp.dashVx;
+  p.dashVy = sp.dashVy;
+  p.buffer.set(sp.buffer);
+  p.health.hearts.length = 0;
+  p.health.hearts.push(...sp.hearts);
 }
