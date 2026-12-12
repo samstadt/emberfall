@@ -133,6 +133,56 @@
         }
       ]
     },
+    "chandlery": {
+      "name": "Tallow and Wick",
+      "bpm": 88,
+      "root": 43,
+      "scale": "dorian",
+      "calm": [
+        {
+          "voice": "bell",
+          "octave": 2,
+          "gain": 0.45,
+          "pattern": "0 . 4 . 7 . 4 . 2 . 5 . 9 . 5 . | 0 . 4 . 7 . 9 . 7 . 5 . 4 . 2 ."
+        },
+        {
+          "voice": "bass",
+          "octave": 0,
+          "gain": 0.6,
+          "pattern": "0 _ _ _ . . 0 . 5 _ _ _ . . 4 . | 3 _ _ _ . . 3 . 4 _ _ _ . . 0 ."
+        },
+        {
+          "voice": "pad",
+          "octave": 1,
+          "gain": 0.55,
+          "pattern": "0+4 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ | 3+5 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ | 0+4 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ | 4+6 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _"
+        },
+        {
+          "voice": "drums",
+          "gain": 0.35,
+          "pattern": "t . . . . . h . t . . . . . h ."
+        }
+      ],
+      "combat": [
+        {
+          "voice": "drums",
+          "gain": 0.8,
+          "pattern": "k . h . s . h k k . h . s . o ."
+        },
+        {
+          "voice": "pluck",
+          "octave": 2,
+          "gain": 0.4,
+          "pattern": "0 2 4 7 4 2 0 2 3 5 7 9 7 5 4 2"
+        },
+        {
+          "voice": "organ",
+          "octave": 1,
+          "gain": 0.35,
+          "pattern": "0+4 . . . 0+4 . . . 3+5 . . . 4+6 . . ."
+        }
+      ]
+    },
     "archive": {
       "name": "Ink and Paper",
       "bpm": 72,

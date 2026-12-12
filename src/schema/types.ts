@@ -1137,6 +1137,13 @@ export interface BiomeDef {
   dark?: boolean;
   /** The finale (the Great Lantern): one arena, the run's last fight, no trapdoor. */
   finale?: boolean;
+  /**
+   * An alternate path: this biome can take the place of the named one on the same floors. Its hatch opens
+   * beside the trapdoor in the boss room of the floor before (once the save has opened `biome:<id>`).
+   */
+  branchOf?: string;
+  /** Palette colour of trails left on the floor here (Inkblot ink by default; wax in the Chandlery). */
+  trailColor?: string;
 }
 
 // ------------------------------------------------------------------ Milestone 6: consumables (§13)

@@ -4,7 +4,7 @@
  */
 import Phaser from 'phaser';
 import { ATLAS_COUNT_KEY, ATLAS_MANIFEST, ATLAS_NAMES, downloadAtlases, exportAtlases } from '../art/atlas';
-import { PALETTE } from '../art/palette';
+import { isPaletteKey, PALETTE } from '../art/palette';
 import { addArt, hasArt, setArt } from '../art/sheet';
 import { BOSS_DEATH_FRAMES } from '../art/sprites/bosses';
 import { SPLATS } from '../art/sprites/effects';
@@ -22,7 +22,7 @@ import { dailyScore } from '../meta/daily';
 import { toCharacterSelect, type StoryData } from './Story';
 import { earnUnlocks, lockedKeys } from '../meta/unlocks';
 import type { RunSave } from '../systems/runSave';
-import { biomeForFloor, SIDE_DX, SIDE_DY } from '../systems/floorGen';
+import { SIDE_DX, SIDE_DY } from '../systems/floorGen';
 import {
   TILE_BARREL,
   TILE_CRATE,
@@ -304,6 +304,9 @@ export class RunScene extends Phaser.Scene {
   private charArt = 'char_wick';
   private zaps: { x1: number; y1: number; x2: number; y2: number; t: number }[] = [];
   private trapdoor!: Phaser.GameObjects.Image;
+  /** The alternate path's hatch beside the trapdoor, and the name of where it goes. */
+  private hatch!: Phaser.GameObjects.Image;
+  private hatchLabel!: Phaser.GameObjects.BitmapText;
   /** Room textures made this run, by key → floor, so old floors can be thrown away. */
   private roomTextures = new Map<string, number>();
   /** Where the previous room sits (relative to the new one) during a slide. */
@@ -337,6 +340,15 @@ export class RunScene extends Phaser.Scene {
       this.mode = data.mode ?? (data.seed ? 'seeded' : 'normal');
       const daily = this.mode === 'daily' || this.mode === 'practice';
       const tutorial = this.mode === TUTORIAL_MODE;
+      // Goals this save met before their unlock existed (the Chandlery came after the Gearwright was beaten):
+      // open them now, so the new run has them. Only goals about the whole save; nothing about a single run.
+      if (
+        earnUnlocks(s.saves.meta, s.data.unlocks, {
+          transformations: s.data.transformations.map((t) => t.id),
+          lore: s.data.lore.map((l) => l.id),
+        }).length
+      )
+        s.saves.saveMeta();
       this.world = new World({
         seed: tutorial ? 'TUTORIAL' : (data.seed ?? newSeedCode()),
         data: s.data,
@@ -375,6 +387,13 @@ export class RunScene extends Phaser.Scene {
     this.prevRoomImage = this.add.image(0, 0, 'pixel').setOrigin(0).setDepth(0).setVisible(false);
     this.roomImage = this.add.image(0, 0, 'pixel').setOrigin(0).setDepth(0);
     this.trapdoor = this.add.image(0, 0, 'trapdoor').setDepth(1.5).setVisible(false);
+    this.hatch = this.add.image(0, 0, 'hatch').setDepth(1.5).setVisible(false);
+    this.hatchLabel = this.add
+      .bitmapText(0, 0, FONT_KEY, '')
+      .setOrigin(0.5, 1)
+      .setDepth(9.7)
+      .setTint(PALETTE.wax)
+      .setVisible(false);
     this.doorLeaves = [];
     this.padlocks = [];
     for (let i = 0; i < 8; i++) {
@@ -886,6 +905,12 @@ export class RunScene extends Phaser.Scene {
       this.trapdoor.setVisible(true).setScale(0.2);
       this.tweens.add({ targets: this.trapdoor, scale: 1, duration: 250, ease: 'Back.Out' });
       fx.burst(e.x, e.y, 14, PALETTE.amber, 0.4, 1.6, 20, -0.02);
+      if (e.hatch) {
+        this.placeHatch(e.hatch.x, e.hatch.y, e.hatch.biome);
+        this.hatch.setScale(0.2);
+        this.tweens.add({ targets: this.hatch, scale: 1, duration: 250, delay: 120, ease: 'Back.Out' });
+        fx.burst(e.hatch.x, e.hatch.y, 14, PALETTE.wax, 0.4, 1.6, 20, -0.02);
+      }
     });
     bus.on('trapdoorEntered', () => sfx.play('floorDrop'));
 
@@ -1263,6 +1288,21 @@ export class RunScene extends Phaser.Scene {
     this.tweens.killTweensOf(this.trapdoor);
     if (room.trapdoor) this.trapdoor.setPosition((room.trapdoor.tx + 0.5) * T, (room.trapdoor.ty + 0.5) * T);
     this.trapdoor.setScale(1).setVisible(room.trapdoorOpen);
+    this.tweens.killTweensOf(this.hatch);
+    this.hatch.setScale(1).setVisible(false);
+    this.hatchLabel.setVisible(false);
+    if (room.hatch && room.trapdoorOpen)
+      this.placeHatch((room.hatch.tx + 0.5) * T, (room.hatch.ty + 0.5) * T, room.hatch.biome);
+  }
+
+  /** Shows the hatch to an alternate path, with the name of the biome below it. */
+  private placeHatch(x: number, y: number, biome: string): void {
+    const name = this.services.data.biomes.find((b) => b.id === biome)?.name ?? biome;
+    this.hatch.setPosition(x, y).setVisible(true);
+    this.hatchLabel
+      .setText(name.replace(/^The /, '').toUpperCase())
+      .setPosition(Math.round(x), Math.round(y - 10))
+      .setVisible(true);
   }
 
   private animateDoors(open: boolean): void {
@@ -1430,13 +1470,16 @@ export class RunScene extends Phaser.Scene {
       const inset = Math.round((1 - k) * 6);
       g.fillRect(tx * T + inset, ty * T + inset, T - inset * 2, T - inset * 2);
     }
-    // Ink trails (Inkblots, ink waves), fading as they dry.
+    // Ink trails (Inkblots, ink waves), fading as they dry. Wax in the Chandlery (the biome's trailColor).
+    const tc = w.biomeAt().trailColor;
+    const trailColor = tc && isPaletteKey(tc) ? PALETTE[tc] : PALETTE.ink;
+    const trailAlpha = trailColor === PALETTE.ink ? 0.5 : 0.32;
     for (let i = 0; i < room.inked.length; i++) {
       const left = room.inked[i]!;
       if (left === 0) continue;
       const tx = i % room.cols;
       const ty = (i - tx) / room.cols;
-      g.fillStyle(PALETTE.ink, 0.35 + 0.5 * Math.min(1, left / 60));
+      g.fillStyle(trailColor, 0.35 * (trailAlpha / 0.5) + trailAlpha * Math.min(1, left / 60));
       g.fillRoundedRect(tx * T + 1, ty * T + 1, T - 2, T - 2, 4);
     }
     // Lit lanterns burn; unlit ones glint now and then.
@@ -2540,7 +2583,7 @@ export class RunScene extends Phaser.Scene {
       const trait = args[0] as ChampionTrait;
       if (!(CHAMPION_TRAITS as readonly string[]).includes(trait))
         return `usage: champion <${CHAMPION_TRAITS.join('|')}> [enemyId]`;
-      const pool = biomeForFloor(this.services.data, w().floor).enemyPool;
+      const pool = w().biomeAt().enemyPool;
       const id = args[1] ?? pool[0]!;
       return w().debugChampion(trait, id) ? `spawned a ${trait} ${id}` : `can't spawn "${id}" here`;
     });

@@ -38,6 +38,7 @@ export const TRACK_IDS = [
   'title',
   'belfry',
   'gearworks',
+  'chandlery',
   'archive',
   'well',
   'miniboss',

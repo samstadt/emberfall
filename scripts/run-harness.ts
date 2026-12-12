@@ -79,6 +79,8 @@ export interface RunStats {
 }
 
 export interface PlayOptions {
+  /** Drop through the alternate path's hatch where one opens (the Chandlery), not the trapdoor. */
+  branch?: boolean;
   /** Extra World options (hard, locked…). */
   world?: Partial<WorldOptions>;
   /** Called once, before the first step: add listeners here. */
@@ -240,7 +242,7 @@ export function playRun(data: GameData, seed: string, character: string, opts: P
         w.debugGoto(alcove.index);
         w.debugGoto(w.layout.bossIndex);
       }
-      const trap = w.room.trapdoor;
+      const trap = (opts.branch ? w.room.hatch : null) ?? w.room.trapdoor;
       if (!trap) stuck = `floor ${floor}: no trapdoor`;
       else {
         // Read before the drop: the next floor's start changes nothing Wick holds, but keep it honest.

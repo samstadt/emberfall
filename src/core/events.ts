@@ -46,8 +46,10 @@ export interface GameEvents {
   roomCleared: { index: number; type: string; first: boolean };
   doorsChanged: { open: boolean };
   bossIntro: { defId: string; name: string; line: string; steps: number };
-  trapdoorOpened: { x: number; y: number };
-  trapdoorEntered: { floor: number };
+  /** `hatch`: the alternate path's hatch, opening with the trapdoor (null if this room has none). */
+  trapdoorOpened: { x: number; y: number; hatch: { x: number; y: number; biome: string } | null };
+  /** `branch`: the alternate biome Wick dropped into through the hatch (null: the trapdoor). */
+  trapdoorEntered: { floor: number; branch: string | null };
   shotFired: { x: number; y: number; dirX: number; dirY: number; owner: Owner };
   shotHit: { x: number; y: number; damage: number; owner: Owner };
   /** vx, vy: the shot's velocity when it ended (px per second), for the view. */

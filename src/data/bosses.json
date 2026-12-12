@@ -1288,5 +1288,227 @@
       }
     ],
     "drops": "none"
+  },
+  {
+    "id": "old_snuff",
+    "name": "Old Snuff",
+    "introLine": "Every flame goes out. He only helps",
+    "boss": true,
+    "hp": 400,
+    "radius": 12,
+    "speed": 40,
+    "flying": false,
+    "anchored": false,
+    "biomes": ["chandlery"],
+    "budgetCost": 0,
+    "championAllowed": false,
+    "look": {
+      "shape": "triangle",
+      "size": 30,
+      "color": "slate",
+      "label": "SNF"
+    },
+    "behaviors": [
+      {
+        "kind": "chase",
+        "speedScale": 0.5
+      },
+      {
+        "kind": "charge",
+        "chargeSpeed": 240,
+        "alignPx": 36,
+        "stunSteps": 55,
+        "cooldown": 70,
+        "tell": {
+          "kind": "rear",
+          "steps": 32
+        }
+      },
+      {
+        "kind": "summon",
+        "into": "waxling",
+        "interval": 320,
+        "max": 2,
+        "tell": {
+          "kind": "bulge",
+          "steps": 40
+        }
+      }
+    ],
+    "phases": [
+      {
+        "below": 0.5,
+        "behaviors": [
+          {
+            "kind": "chase",
+            "speedScale": 0.7
+          },
+          {
+            "kind": "charge",
+            "chargeSpeed": 260,
+            "alignPx": 48,
+            "stunSteps": 45,
+            "cooldown": 50,
+            "tell": {
+              "kind": "rear",
+              "steps": 28
+            }
+          },
+          {
+            "kind": "ringShot",
+            "on": "interval",
+            "interval": 160,
+            "count": 10,
+            "speed": "slow",
+            "color": "shotWhite",
+            "spinDeg": 18,
+            "tell": {
+              "kind": "crouch",
+              "steps": 36
+            }
+          },
+          {
+            "kind": "summon",
+            "into": "waxling",
+            "interval": 360,
+            "max": 2,
+            "tell": {
+              "kind": "bulge",
+              "steps": 40
+            }
+          }
+        ]
+      }
+    ],
+    "drops": "none"
+  },
+  {
+    "id": "the_chandler",
+    "name": "The Chandler",
+    "introLine": "She dipped every candle in this valley. She can dip one more",
+    "boss": true,
+    "hp": 900,
+    "radius": 14,
+    "speed": 30,
+    "flying": false,
+    "anchored": false,
+    "biomes": ["chandlery"],
+    "budgetCost": 0,
+    "championAllowed": false,
+    "look": {
+      "shape": "hexagon",
+      "size": 36,
+      "color": "wax",
+      "label": "CHN"
+    },
+    "behaviors": [
+      {
+        "kind": "chase",
+        "speedScale": 0.45
+      },
+      {
+        "kind": "trail",
+        "lifeSteps": 420
+      },
+      {
+        "kind": "fanShot",
+        "interval": 120,
+        "count": 5,
+        "arcDeg": 70,
+        "speed": "normal",
+        "color": "shotWhite",
+        "tell": {
+          "kind": "rear",
+          "steps": 30
+        }
+      },
+      {
+        "kind": "summon",
+        "into": "taper",
+        "interval": 420,
+        "max": 2,
+        "tell": {
+          "kind": "bulge",
+          "steps": 40
+        }
+      }
+    ],
+    "phases": [
+      {
+        "below": 0.66,
+        "behaviors": [
+          {
+            "kind": "chase",
+            "speedScale": 0.35
+          },
+          {
+            "kind": "trail",
+            "lifeSteps": 420
+          },
+          {
+            "kind": "sweep",
+            "interval": 220,
+            "arcDeg": 160,
+            "steps": 60,
+            "every": 4,
+            "speed": "normal",
+            "color": "shotWhite",
+            "tell": {
+              "kind": "bulge",
+              "steps": 44
+            }
+          },
+          {
+            "kind": "burstShot",
+            "interval": 90,
+            "count": 2,
+            "spacing": 10,
+            "speed": "fast",
+            "color": "violet",
+            "tell": {
+              "kind": "glow",
+              "steps": 24
+            }
+          }
+        ]
+      },
+      {
+        "below": 0.33,
+        "behaviors": [
+          {
+            "kind": "chase",
+            "speedScale": 0.8
+          },
+          {
+            "kind": "trail",
+            "lifeSteps": 480
+          },
+          {
+            "kind": "ringShot",
+            "on": "interval",
+            "interval": 130,
+            "count": 12,
+            "speed": "normal",
+            "color": "shotWhite",
+            "spinDeg": 15,
+            "tell": {
+              "kind": "crouch",
+              "steps": 34
+            }
+          },
+          {
+            "kind": "summon",
+            "into": "waxling",
+            "interval": 240,
+            "max": 3,
+            "tell": {
+              "kind": "bulge",
+              "steps": 36
+            }
+          }
+        ]
+      }
+    ],
+    "drops": "none"
   }
 ]

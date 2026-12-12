@@ -156,7 +156,10 @@ export class Room {
   /** Chalk Nub: cracked walls carry faint chalk marks. */
   chalked = false;
   doorsOpen = true;
+  /** The trapdoor (and the hatch, if there is one) is open. */
   trapdoorOpen = false;
+  /** The hatch to an alternate path beside the trapdoor (World.findHatch sets it in the boss room). */
+  hatch: { tx: number; ty: number; biome: string } | null = null;
   private readonly push: Push = { x: 0, y: 0 };
 
   constructor(

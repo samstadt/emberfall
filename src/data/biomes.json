@@ -21,6 +21,19 @@
     "bossTemplate": "special_boss_gearworks"
   },
   {
+    "id": "chandlery",
+    "name": "The Chandlery",
+    "floors": [3, 4],
+    "branchOf": "gearworks",
+    "enemyPool": ["waxling", "taper", "dipper", "snuffer", "wick_eater_moth"],
+    "budgetByDifficulty": [4, 6, 8, 10, 12],
+    "bosses": ["the_chandler"],
+    "miniBosses": ["old_snuff"],
+    "templateFolder": "chandlery",
+    "bossTemplate": "special_boss_chandlery",
+    "trailColor": "wax"
+  },
+  {
     "id": "archive",
     "name": "The Drowned Archive",
     "floors": [5, 6],

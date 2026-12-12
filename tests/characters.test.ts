@@ -199,8 +199,8 @@ const record = (over: Partial<RunRecord> = {}): RunRecord => ({
 const ctx = { transformations: data.transformations.map((t) => t.id), lore: data.lore.map((l) => l.id) };
 
 describe('unlocks and marks (§22, §23)', () => {
-  it('unlocks.json has 31 unlocks (The Pair added after M8); a fresh save starts with Wick, Tallow and Spark', () => {
-    expect(data.unlocks.length).toBe(31);
+  it('unlocks.json has 32 unlocks (The Pair and the Chandlery added after M8); a fresh save starts with Wick, Tallow and Spark', () => {
+    expect(data.unlocks.length).toBe(32);
     const locked = lockedKeys(freshMeta(), data.unlocks);
     const open = [...data.characters.keys()].filter((c) => !locked.includes(`character:${c}`));
     expect(open).toEqual(['wick', 'tallow', 'spark']);

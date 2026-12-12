@@ -404,6 +404,24 @@ const HAND: RoomDef[] = [
     tags: 'boss,finale',
   },
   {
+    // The Chandler's workshop (and Old Snuff's): open, with wax puddles in the corners that she adds to.
+    folder: 'special',
+    id: 'special_boss_chandlery',
+    rows: [
+      'ii...........ii',
+      'i.............i',
+      '.......X.......',
+      '...U.......U...',
+      '.......T.......',
+      '...............',
+      '.......I.......',
+      'i.............i',
+      'ii...........ii',
+    ],
+    difficulty: 5,
+    tags: 'boss',
+  },
+  {
     // The Gearwright's arena: open, so his platform can ride the rail around the edge.
     folder: 'special',
     id: 'special_boss_gearworks',
@@ -806,6 +824,35 @@ const GEARWORKS: BiomeRecipe = {
   count: [3, 6],
 };
 
+// The Chandlery (the Gearworks' alternate path): wax puddles (ink tiles, drawn as wax) that slow, crates of
+// candles, wax pots, tallow vats (pits) and dipping lines (conveyors).
+const CHANDLERY: BiomeRecipe = {
+  folder: 'chandlery',
+  names: [
+    ['tallow', 'taper', 'wick', 'dip', 'mould', 'beeswax', 'snuff', 'spool', 'vat', 'sconce', 'drip'],
+    ['room', 'loft', 'line', 'shop', 'store', 'cellar', 'yard', 'hall', 'press', 'kitchen', 'rack'],
+  ],
+  motifs: [
+    [['R'], 3],
+    [['RR', 'RR'], 1.5],
+    [['ii', 'ii'], 3],
+    [['iii'], 2],
+    [[' i ', 'iii', ' i '], 1.5],
+    [['CC'], 2],
+    [['C'], 2],
+    [['U U'], 2],
+    [['U'], 2],
+    [['O'], 1],
+    [['PP', 'PP'], 2],
+    [['PP'], 1],
+    [['>>>'], 1.2],
+    [['V', 'V', 'V'], 1],
+    [['^^'], 1],
+    [['M'], 0.4],
+  ],
+  count: [3, 6],
+};
+
 const ARCHIVE: BiomeRecipe = {
   folder: 'archive',
   names: [
@@ -1180,6 +1227,7 @@ const all: RoomDef[] = [
   ...HAND,
   ...generateBiome(BELFRY, 10),
   ...generateBiome(GEARWORKS, 0),
+  ...generateBiome(CHANDLERY, 0),
   ...generateBiome(ARCHIVE, 0),
   ...generateBiome(WELL, 0),
 ];

@@ -69,8 +69,16 @@ export interface FloorLayout {
   attempts: number;
 }
 
-export function biomeForFloor(data: GameData, floor: number): BiomeDef {
-  const b = data.biomes.find((x) => x.floors.includes(floor));
+/**
+ * The biome a floor belongs to. `branches` are the alternate biomes this run went down (World.branches): one
+ * that covers the floor wins over the main biome there.
+ */
+export function biomeForFloor(data: GameData, floor: number, branches: readonly string[] = []): BiomeDef {
+  const alt = branches.length
+    ? data.biomes.find((x) => x.branchOf !== undefined && branches.includes(x.id) && x.floors.includes(floor))
+    : undefined;
+  if (alt) return alt;
+  const b = data.biomes.find((x) => x.branchOf === undefined && x.floors.includes(floor));
   if (!b) throw new Error(`No biome covers floor ${floor}`);
   return b;
 }
@@ -106,14 +114,16 @@ export function generateFloor(
   roomsMult = 1,
   /** Hard mode (§24): more enemies, more champions. */
   hard = false,
+  /** The alternate paths this run took (biomeForFloor). */
+  branches: readonly string[] = [],
 ): FloorLayout {
   const fg = data.tuning.floorGen;
   const W = fg.gridWidth;
   const H = fg.gridHeight;
   const rng = streams.get('floorGen');
-  const biome = biomeForFloor(data, floor);
+  const biome = biomeForFloor(data, floor, branches);
   if (biome.finale) return finaleLayout(streams.seed, floor, data, biome);
-  const target = Math.min(
+  let target = Math.min(
     Math.round(fg.maxRooms * roomsMult),
     Math.round(
       (Math.floor(fg.roomsPerFloor * floor) + rng.int(fg.extraRoomsMin, fg.extraRoomsMax)) * roomsMult,
@@ -167,6 +177,7 @@ export function generateFloor(
   };
 
   let attempts = 0;
+  let shrinks = 0;
   let deadEnds: number[] = [];
   let dist: number[] = [];
   let bossId = -1;
@@ -174,8 +185,14 @@ export function generateFloor(
   let deepCell = -1;
   while (true) {
     attempts++;
-    if (attempts > fg.maxAttempts)
-      throw new Error(`Floor ${floor}: no valid layout after ${fg.maxAttempts} attempts`);
+    if (attempts > fg.maxAttempts * (shrinks + 1)) {
+      // Very rare (about one Doubled Floor 5 in 2,500 packs too many rooms to fit): one room fewer and try
+      // again, rather than fail the run. Floors that fit never get here, so they come out as before.
+      if (shrinks >= fg.maxShrinks)
+        throw new Error(`Floor ${floor}: no valid layout after ${attempts - 1} attempts`);
+      shrinks++;
+      target--;
+    }
     // 1–3. Breadth-first growth from the centre.
     grid.fill(-1);
     cells.length = 0;
@@ -726,4 +743,9 @@ export function validateFloor(layout: FloorLayout, data: GameData): string[] {
   }
   if (rooms[layout.bossIndex]?.spawns.length !== 1) errors.push('the boss room needs exactly one boss');
   return errors;
+}
+
+/** Alternate biomes that begin on the floor after `floor` (their hatch opens in `floor`'s boss room). */
+export function branchesAfter(data: GameData, floor: number): BiomeDef[] {
+  return data.biomes.filter((b) => b.branchOf !== undefined && b.floors[0] === floor + 1);
 }

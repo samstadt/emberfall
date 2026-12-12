@@ -160,6 +160,118 @@ const SPECS: Record<string, SpriteSpec> = {
       p.rect(11 + swing, 20, 3, 3, s.tell || s.attack ? PALETTE.violet : PALETTE.brass);
     },
   },
+  // The Chandlery (the Gearworks' other way down). A candle that melted and kept going: slumped, heavy-lidded,
+  // its wick long out and still smoking. It leaves soft wax wherever it drags itself.
+  waxling: {
+    size: 24,
+    splat: PALETTE.wax,
+    draw(p, s, base) {
+      const b = s.step;
+      const sh = mul(base, 0.7);
+      const sag = s.tell ? 1 : 0;
+      p.ellipse(12, 21, 9 + (s.moving ? b : 0), 2, sh);
+      p.fill(
+        (x, y) => y >= 8 + b + sag && y <= 21 && Math.abs(x - 12) <= 5.2 + (y - 8) * 0.28,
+        (x, y) => (x > 14 || y > 19 ? sh : base),
+      );
+      // Drips down its sides and a lump where it folded over.
+      p.rect(6, 13 + b, 1, 5, base)
+        .rect(17, 11 + b, 1, 7, sh)
+        .rect(5, 17, 2, 2, base);
+      p.ellipse(14, 9 + b + sag, 2, 1, mul(base, 1.08));
+      // The dead wick, still smoking.
+      p.rect(12, 5 + b + sag, 1, 3, PALETTE.soot);
+      p.set(13, 3 + b, PALETTE.silver, 0.6).set(12, 1 + b, PALETTE.silver, 0.4);
+      eye(p, 8, 12 + b, 3, 3, 1);
+      eye(p, 13, 12 + b, 3, 3, -1);
+      p.rect(8, 12 + b, 3, 1, sh).rect(13, 12 + b, 3, 1, sh);
+      if (s.tell || s.attack) p.rect(10, 16 + b, 4, 2, INK);
+      else p.rect(10, 17 + b, 4, 1, INK).set(13, 18 + b, base);
+    },
+  },
+  // A thin taper in a brass dish, burning with a cold blue flame that isn't its own. It spits it.
+  taper: {
+    size: 16,
+    splat: PALETTE.wax,
+    draw(p, s, base) {
+      const sh = mul(base, 0.74);
+      p.ellipse(8, 14, 6, 1.4, PALETTE.brass).rect(3, 14, 11, 1, mul(PALETTE.brass, 0.65));
+      p.rect(6, 5, 4, 9, base).rect(9, 5, 1, 9, sh).rect(5, 7, 1, 3, base);
+      const hot = s.tell || s.attack;
+      taper(p, 8, s.step ? 0 : 1, 4, hot ? 2.4 : 1.8, hot ? PALETTE.shotWhite : PALETTE.cyan);
+      p.set(8, 3, PALETTE.white);
+      p.rect(6, 8, 1, 2, INK).rect(9, 8, 1, 2, INK);
+      if (hot) p.rect(7, 11, 2, 1, INK);
+    },
+  },
+  // A dipping rack that walks: a beam on two legs with half-made candles swinging under it. It hops, and the
+  // landing shakes hot wax off in a ring.
+  dipper: {
+    size: 24,
+    splat: PALETTE.wax,
+    draw(p, s, base) {
+      const sh = mul(base, 0.64);
+      const squat = s.tell ? 2 : 0;
+      const up = s.attack ? 3 : s.step;
+      const y0 = 5 - up + squat;
+      // Legs: splayed when crouched, straight in the air.
+      const spread = s.tell ? 1 : 0;
+      p.line(6, y0 + 5, 5 - spread, 22, sh, 2).line(18, y0 + 5, 19 + spread, 22, sh, 2);
+      // Three candles on strings, swinging with the step.
+      const swing = s.attack ? 0 : s.step ? 1 : -1;
+      for (const [x, len] of [
+        [8, 6],
+        [12, 8],
+        [16, 6],
+      ] as const) {
+        p.line(x, y0 + 5, x + swing, y0 + 7, PALETTE.soot);
+        p.rect(x - 1 + swing, y0 + 7, 3, len, PALETTE.wax).rect(
+          x + 1 + swing,
+          y0 + 7,
+          1,
+          len,
+          mul(PALETTE.wax, 0.8),
+        );
+      }
+      // The beam, with the face on it.
+      p.rect(3, y0, 18, 5, base)
+        .rect(3, y0 + 4, 18, 1, sh)
+        .rect(3, y0, 18, 1, mul(base, 1.25));
+      eye(p, 7, y0 + 1, 3, 3, 0);
+      eye(p, 14, y0 + 1, 3, 3, 0);
+      p.rect(11, y0 + 2, 2, 1, INK);
+    },
+  },
+  // A candle snuffer that got tired of waiting to be picked up: a sooty cone on a long handle. It lines up
+  // with a flame and rushes it.
+  snuffer: {
+    size: 24,
+    draw(p, s, base) {
+      const sh = mul(base, 0.66);
+      const lift = s.tell ? -2 : 0;
+      const b = s.moving ? s.step : 0;
+      p.rect(8 - b, 21, 3, 2, INK).rect(14 + b, 21, 3, 2, INK);
+      // The handle runs up and back from the cone.
+      p.line(16, 9 + lift, 22, 2 + lift, PALETTE.brass, 2);
+      p.ellipse(22, 2 + lift, 1.5, 1.5, PALETTE.brass);
+      // The cone: narrow on top, flared at the mouth.
+      p.fill(
+        (x, y) => {
+          if (y < 4 + lift || y > 20) return false;
+          const t = (y - 4 - lift) / (16 - lift);
+          return Math.abs(x - 12) <= 1.5 + t * 6.5 + (t > 0.9 ? 1 : 0);
+        },
+        (x, y) => (x + y * 0.3 > 17 ? sh : base),
+      );
+      p.rect(3, 19, 18, 1, mul(base, 1.3));
+      // Soot round the mouth, where it has put out a lot of flames.
+      p.rect(5, 18, 14, 1, PALETTE.soot);
+      const glow = s.tell || s.attack ? PALETTE.cyan : WHITE;
+      p.rect(8, 11 + lift, 3, 3, glow).rect(13, 11 + lift, 3, 3, glow);
+      p.set(9, 12 + lift, INK).set(14, 12 + lift, INK);
+      p.rect(10, 16, 4, 1, INK);
+    },
+  },
   // A crate that was never a crate.
   mimic: {
     size: 24,
@@ -499,7 +611,7 @@ export function enemyFrames(
     for (const [name, over] of POSES) {
       const p = new Pix(spec.size, spec.size);
       spec.draw(p, { step: 0, moving: false, tell: false, attack: false, ...over }, base);
-      out.set(`${key}.${name}`, p.outline(PALETTE.outline, true));
+      out.set(`${key}.${name}`, p.shadeEdges().outline(PALETTE.outline, true));
     }
     const idle = out.get(`${key}.idle_0`)!;
     out.set(key, idle.clone());

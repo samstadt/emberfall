@@ -24,8 +24,14 @@ it(`room-check: every template on every floor of its biome, every boss, and the 
   const lastFloor = data.tuning.rooms.lastFloor;
   const failures: string[] = [];
   const lines: string[] = [];
-  for (let floor = 1; floor <= lastFloor; floor++) {
-    const biome = biomeForFloor(data, floor);
+  // Each floor, then each alternate path's floors (a run that went down its hatch).
+  const plan: { floor: number; branches: string[] }[] = [];
+  for (let floor = 1; floor <= lastFloor; floor++) plan.push({ floor, branches: [] });
+  for (const b of data.biomes)
+    if (b.branchOf) for (const floor of b.floors) plan.push({ floor, branches: [b.id] });
+  for (const { floor, branches } of plan) {
+    const biome = biomeForFloor(data, floor, branches);
+    const tag = branches.length ? `${biome.id} ` : '';
     const want = new Set(
       [...data.templates.values()]
         .filter(
@@ -41,9 +47,10 @@ it(`room-check: every template on every floor of its biome, every boss, and the 
     const runs: RoomRun[] = [];
     let seeds = 0;
     for (; seeds < SEEDS && (seen.size < want.size || seeds < ALL_ROOMS_SEEDS); seeds++) {
-      const w = new World({ seed: `ROOMCHECK${floor}-${seeds}`, data });
+      const w = new World({ seed: `ROOMCHECK${tag}${floor}-${seeds}`, data });
       w.start();
       w.god = true;
+      w.branches = [...branches];
       if (floor > 1) w.debugFloor(floor);
       w.cutscene = null;
       const rooms = w.layout.rooms;
@@ -70,13 +77,13 @@ it(`room-check: every template on every floor of its biome, every boss, and the 
         else if (!challenge) seen.add(fr.templateId);
         if (r.error || !r.cleared)
           failures.push(
-            `floor ${floor} seed ${seeds} room ${fr.index} ${fr.templateId}${boss ? ` (${bossId})` : ''}: ${r.error ?? `not cleared in ${Math.round(r.steps / 60)} s; left: ${r.left.join('; ')}`}`,
+            `${tag}floor ${floor} seed ${seeds} room ${fr.index} ${fr.templateId}${boss ? ` (${bossId})` : ''}: ${r.error ?? `not cleared in ${Math.round(r.steps / 60)} s; left: ${r.left.join('; ')}`}`,
           );
         if (w.over) break;
       }
     }
     const missing = [...want].filter((id) => !seen.has(id));
-    if (missing.length) failures.push(`floor ${floor}: never generated ${missing.join(', ')}`);
+    if (missing.length) failures.push(`${tag}floor ${floor}: never generated ${missing.join(', ')}`);
     const times = runs.filter((r) => r.cleared && r.type === 'ordinary').map((r) => r.steps / 60);
     const challengeTimes = runs.filter((r) => r.cleared && r.type === 'challenge').map((r) => r.steps / 60);
     const bossTimes = runs.filter((r) => r.cleared && r.type === 'boss').map((r) => r.steps / 60);

@@ -75,6 +75,90 @@ const SPECS: Record<string, SpriteSpec> = {
       p.line(9, 22, 7, 24 + lift + slam, sh, 3).line(31, 22, 33, 24 + lift + slam, sh, 3);
     },
   },
+  // The Chandlery's mini-boss: the oldest snuffer, the size of a bell, black with the soot of every flame it has
+  // put out. Smoke curls from under its rim.
+  old_snuff: {
+    size: 40,
+    draw(p, s, base) {
+      const sh = mul(base, 0.62);
+      const b = s.moving ? s.step : 0;
+      const lift = s.tell ? -4 : 0;
+      const slam = s.attack ? 2 : 0;
+      p.rect(12 - b, 35, 5, 3, INK).rect(23 + b, 35, 5, 3, INK);
+      // The long hooked handle.
+      p.line(26, 13 + lift, 36, 3 + lift, PALETTE.brass, 3);
+      p.line(36, 3 + lift, 37, 8 + lift, PALETTE.brass, 2);
+      // The cone.
+      p.fill(
+        (x, y) => {
+          if (y < 4 + lift + slam || y > 33) return false;
+          const t = (y - 4 - lift - slam) / (29 - lift - slam);
+          return Math.abs(x - 20) <= 2.5 + t * 12 + (t > 0.9 ? 2 : 0);
+        },
+        (x, y) => (x + y * 0.35 > 30 ? sh : base),
+      );
+      p.rect(5, 32, 30, 2, mul(base, 1.3));
+      for (let i = 0; i < 6; i++) p.rect(8 + i * 4, 27 + (i % 2), 3, 2, PALETTE.soot);
+      p.ellipse(20, 6 + lift + slam, 2, 1.5, mul(base, 1.4));
+      // Eyes: pale until it means it.
+      const glow = s.tell || s.attack ? PALETTE.cyan : PALETTE.wax;
+      p.ellipse(15, 18 + lift / 2, 2.6, 2.2, INK).ellipse(25, 18 + lift / 2, 2.6, 2.2, INK);
+      p.rect(14, 17 + lift / 2, 2, 2, glow).rect(24, 17 + lift / 2, 2, 2, glow);
+      // A mouth full of smoke.
+      p.rect(15, 24, 10, 2, INK);
+      for (let i = 0; i < 4; i++) p.set(16 + i * 3, 23 - ((i + s.step) % 2), PALETTE.silver, 0.5);
+    },
+  },
+  // The Chandler: the woman who dipped every candle in Emberfall, gone to wax herself. A crown of cold-lit
+  // tapers, an apron stiff with tallow, a dipping ladle she won't put down. She melts as she walks.
+  the_chandler: {
+    size: 48,
+    splat: PALETTE.wax,
+    draw(p, s, base) {
+      const sh = mul(base, 0.7);
+      const b = s.step;
+      const raise = s.tell ? -3 : s.attack ? 2 : 0;
+      // Her skirt runs into a puddle.
+      p.ellipse(24, 44, 18 + b, 3, sh);
+      p.fill(
+        (x, y) => y >= 22 && y <= 44 && Math.abs(x - 24) <= 8 + (y - 22) * 0.42,
+        (x, y) => (x > 29 || y > 41 ? sh : base),
+      );
+      for (let i = 0; i < 6; i++) p.rect(9 + i * 6, 40 + ((i + b) % 2), 3, 3, base);
+      // Apron.
+      p.rect(19, 25, 10, 15, PALETTE.rust).rect(19, 25, 10, 1, mul(PALETTE.rust, 1.25));
+      p.rect(27, 26, 2, 14, mul(PALETTE.rust, 0.7));
+      for (let i = 0; i < 3; i++) p.rect(20 + i * 3, 30 + i * 3, 2, 1, PALETTE.wax);
+      // Body and head.
+      p.blob(24, 21, 8, 6, base, sh, PALETTE.cream);
+      p.blob(24, 13 + b, 7, 7, base, sh, PALETTE.cream);
+      // Wax running off her face.
+      p.rect(18, 15 + b, 1, 5, base).rect(29, 14 + b, 1, 6, sh);
+      // The crown of tapers, lit with someone else's cold fire.
+      const hot = s.tell || s.attack;
+      for (const [x, h] of [
+        [18, 5],
+        [22, 7],
+        [26, 7],
+        [30, 5],
+      ] as const) {
+        const top = 6 + b - h + (x === 22 || x === 26 ? 0 : 2);
+        p.rect(x - 1, top, 2, h, PALETTE.wax).rect(x, top, 1, h, mul(PALETTE.wax, 0.82));
+        taper(p, x, top - 4, top, hot ? 1.8 : 1.3, hot ? PALETTE.shotWhite : PALETTE.cyan);
+      }
+      // Hollow eyes and a thin mouth.
+      p.ellipse(21, 13 + b, 2, 2.4, INK).ellipse(27, 13 + b, 2, 2.4, INK);
+      const eyes = hot ? PALETTE.cyan : PALETTE.violetGray;
+      p.set(21, 13 + b, eyes).set(27, 13 + b, eyes);
+      p.rect(22, 17 + b, 4, 1, INK);
+      // Arms: one holds the ladle, the other drips.
+      p.line(16, 21, 8, 26 + raise, sh, 3);
+      p.line(8, 26 + raise, 6, 14 + raise, PALETTE.slate, 2);
+      p.ellipse(6, 12 + raise, 3.2, 2.2, PALETTE.slate).ellipse(6, 11 + raise, 2.2, 1, PALETTE.wax);
+      p.line(32, 21, 38, 28, sh, 3);
+      p.rect(38, 28, 1, 4 + b, base);
+    },
+  },
   // A stone water tank with a face, slowly leaking.
   matron_cistern: {
     size: 48,
@@ -452,7 +536,7 @@ export function bossFrames(defs: Iterable<EnemyDef>): Map<string, Pix> {
       for (const [name, over] of POSES) {
         const p = new Pix(spec.size, spec.size);
         spec.draw(p, { step: 0, moving: false, tell: false, attack: false, ...over }, lookColor(def));
-        out.set(`${key}.${name}`, p.outline(PALETTE.outline, true));
+        out.set(`${key}.${name}`, p.shadeEdges().outline(PALETTE.outline, true));
       }
       splat = spec.splat ?? splat;
     }

@@ -37,6 +37,7 @@ import type {
   PickupKind,
   PickupSpawnDef,
   RoomTypeDef,
+  BiomeDef,
   ShotSpeedName,
   StatusKind,
   TransformationDef,
@@ -70,6 +71,7 @@ import { buildVolley, composeLoadout, NO_MODS, type Loadout } from './combat/vol
 import { circlesOverlap } from './collision';
 import {
   biomeForFloor,
+  branchesAfter,
   crackedWalls,
   entrySlot,
   generateFloor,
@@ -293,6 +295,8 @@ export class World implements AiWorld {
   readonly trialRules: ReadonlySet<TrialRule>;
   /** The alternate final boss called after the Undertow (§19), once it has been called. */
   finalePath: FinalePath | null = null;
+  /** Alternate paths this run went down (biome ids with branchOf): they take their main biome's floors. */
+  branches: string[] = [];
   /** Volleys the Hollow Wick has copied (for Wick's every-nth effects). */
   private mirrorVolleys = 0;
   /** Debug `path`: the alternate finale forced (null: none; undefined: by Grace and Debt as usual). */
@@ -342,6 +346,8 @@ export class World implements AiWorld {
   /** The boss whose name card is showing (or last showed). */
   bossDef: EnemyDef | null = null;
   private onTrapdoor = false;
+  /** Like onTrapdoor, for the alternate path's hatch. */
+  private onHatch = false;
 
   // ---- Milestone 4: synergies
   /** Item hooks, rebuilt from the inventory in pickup order. */
@@ -504,10 +510,15 @@ export class World implements AiWorld {
     return this.roomStates[this.roomIndex]!;
   }
 
+  /** The biome of a floor on this run's path (an alternate path it took wins over the main biome). */
+  biomeAt(floor = this.floor): BiomeDef {
+    return biomeForFloor(this.data, floor, this.branches);
+  }
+
   /** "The Flooded Belfry II": the biome's name and which of its floors this is. */
   floorName(floor = this.floor): string {
     if (this.tutorial) return this.tutorial.name;
-    const b = biomeForFloor(this.data, floor);
+    const b = this.biomeAt(floor);
     if (b.finale) return b.name;
     const n = b.floors.indexOf(floor) + 1;
     return `${b.name} ${['I', 'II', 'III', 'IV'][n - 1] ?? String(n)}`;
@@ -1202,7 +1213,7 @@ export class World implements AiWorld {
       // Its bells, mines and pistons go with it, and any warning it was giving.
       this.endBossHazards();
       this.floodWarning = null;
-      if (biomeForFloor(this.data, this.floor).finale) {
+      if (this.biomeAt(this.floor).finale) {
         // The flood falls with the Undertow: its water and shots are gone at once.
         for (const s of this.shots.items) if (s.active && s.owner !== OWNER_PLAYER) this.shots.release(s);
         this.finale.hands.length = 0;
@@ -1864,7 +1875,7 @@ export class World implements AiWorld {
     if (this.omen?.oddFloorsOnly && floor % 2 === 0) this.omen = null;
     // Dark Hours: its omen on every floor but the finale.
     const trialOmen = this.trial?.omen ? this.data.omens.find((o) => o.id === this.trial!.omen) : undefined;
-    if (trialOmen && !biomeForFloor(this.data, floor).finale) this.omen = trialOmen;
+    if (trialOmen && !this.biomeAt(floor).finale) this.omen = trialOmen;
     this.roomHistory = [];
     this.rng.reseedFloor(floor);
     this.layout = this.testRoom
@@ -1878,6 +1889,7 @@ export class World implements AiWorld {
             { observatory: this.observatoryChance, ...this.debugChances },
             this.omen?.id === 'doubled_floor' ? this.tuning.omens.doubledRoomsMult : 1,
             this.hard,
+            this.branches,
           );
     this.roomStates = this.layout.rooms.map(() => this.freshRoomState());
     this.roomIndex = this.layout.startIndex;
@@ -1919,7 +1931,7 @@ export class World implements AiWorld {
     return {
       seed: this.seed,
       floor: this.floor,
-      biome: biomeForFloor(this.data, this.floor).id,
+      biome: this.biomeAt(this.floor).id,
       width: W,
       height: H,
       grid,
@@ -1931,7 +1943,7 @@ export class World implements AiWorld {
   }
 
   private emitFloorStarted(): void {
-    const b = biomeForFloor(this.data, this.floor);
+    const b = this.biomeAt(this.floor);
     // The whisper has its own little stream, so it never moves gameplay randomness.
     // The first floor of a run says what the run is for (§2) instead.
     const lines = this.data.whispers;
@@ -1993,6 +2005,7 @@ export class World implements AiWorld {
     this.areas.length = 0;
     this.trapdoorTimer = -1;
     this.onTrapdoor = false;
+    this.onHatch = false;
     this.player.charge = 0;
     this.player.dash = 0;
     this.roomFlight = false;
@@ -2026,6 +2039,7 @@ export class World implements AiWorld {
     regroupFamiliars(this);
     // Arriving on an open trapdoor (a debug jump lands in the middle) doesn't count as stepping onto it.
     this.onTrapdoor = this.isOnTrapdoor();
+    this.onHatch = this.isOnHatch();
 
     const state = this.roomStates[index]!;
     const firstVisit = !state.visited;
@@ -2265,7 +2279,7 @@ export class World implements AiWorld {
 
   /** Doubled Floor: the next floor's main boss enters the cleared boss room. Returns false if there's none. */
   private callSecondBoss(): boolean {
-    const next = biomeForFloor(this.data, this.floor + 1);
+    const next = this.biomeAt(this.floor + 1);
     if (next.finale || !next.bosses.length) return false;
     const id = next.bosses[this.dropRng.int(0, next.bosses.length - 1)]!;
     const def = this.spawnSecondBoss(id);
@@ -2337,6 +2351,13 @@ export class World implements AiWorld {
     const room = this.room;
     const p = this.player;
     if (!room.trapdoorOpen || !room.trapdoor || p.state !== 'alive') return false;
+    const onHatch = this.isOnHatch();
+    const hatchEntered = onHatch && !this.onHatch;
+    this.onHatch = onHatch;
+    if (hatchEntered) {
+      this.descend(room.hatch!.biome);
+      return true;
+    }
     const on = this.isOnTrapdoor();
     const entering = on && !this.onTrapdoor;
     this.onTrapdoor = on;
@@ -2346,15 +2367,55 @@ export class World implements AiWorld {
   }
 
   private isOnTrapdoor(): boolean {
-    const t = this.room.trapdoor;
+    return this.isOnTile(this.room.trapdoor);
+  }
+
+  private isOnHatch(): boolean {
+    return this.isOnTile(this.room.hatch);
+  }
+
+  private isOnTile(t: { tx: number; ty: number } | null): boolean {
     if (!t) return false;
     const T = this.room.tile;
     const r = T * this.tuning.rooms.trapdoorTriggerRadius;
     return Math.hypot(this.player.x - (t.tx + 0.5) * T, this.player.y - (t.ty + 0.5) * T) < r;
   }
 
-  private descend(): void {
-    this.bus.emit('trapdoorEntered', { floor: this.floor });
+  /**
+   * The hatch to an alternate path beside the boss room's trapdoor: the first branch that starts on the next
+   * floor, takes the place of that floor's biome and this save has opened. It sits three or four tiles to a
+   * side of the trapdoor (or above or below it) on plain floor, clear of the template's objects. Null if none.
+   */
+  private findHatch(room: Room): { tx: number; ty: number; biome: string } | null {
+    const t = room.trapdoor;
+    if (!t || this.tutorial || this.testRoom) return null;
+    const main = biomeForFloor(this.data, this.floor + 1);
+    if (main.finale) return null;
+    const b = branchesAfter(this.data, this.floor).find(
+      (x) => x.branchOf === main.id && !this.locked.has(`biome:${x.id}`),
+    );
+    if (!b) return null;
+    const taken = new Set(room.template.objects.map((o) => `${o.tx + 1},${o.ty + 1}`));
+    // Each offset is tried to the right and left, then below and above (tuning numbers can't be negative).
+    for (const [ox, oy] of this.tuning.rooms.hatchOffsets as unknown as [number, number][])
+      for (const [sx, sy] of [
+        [1, 1],
+        [-1, 1],
+        [1, -1],
+        [-1, -1],
+      ] as const) {
+        const tx = t.tx + ox * sx;
+        const ty = t.ty + oy * sy;
+        if (tx < 2 || ty < 2 || tx > room.cols - 3 || ty > room.rows - 3) continue;
+        if (room.at(tx, ty) !== TILE_FLOOR || taken.has(`${tx},${ty}`)) continue;
+        return { tx, ty, biome: b.id };
+      }
+    return null;
+  }
+
+  private descend(branch?: string): void {
+    if (branch && !this.branches.includes(branch)) this.branches.push(branch);
+    this.bus.emit('trapdoorEntered', { floor: this.floor, branch: branch ?? null });
     if (this.tutorial) {
       this.endRun(false, '', 'tutorial');
       return;
@@ -2375,7 +2436,7 @@ export class World implements AiWorld {
 
   /** §23: a floor this save hasn't opened yet (its biome, or the finale). */
   isFloorLocked(floor: number): boolean {
-    const b = biomeForFloor(this.data, floor);
+    const b = this.biomeAt(floor);
     return this.locked.has(b.finale ? 'finale' : `biome:${b.id}`);
   }
 
@@ -2431,7 +2492,7 @@ export class World implements AiWorld {
           addCharge(this, this.roomIndex === this.layout.bossIndex ? ta.bossRoomCharge : ta.roomCharge);
       }
       this.hooks.run('onRoomClear', { index: this.roomIndex, type: fr.type, first });
-      if (biomeForFloor(this.data, this.floor).finale && this.roomIndex === this.layout.bossIndex) {
+      if (this.biomeAt(this.floor).finale && this.roomIndex === this.layout.bossIndex) {
         // The Undertow is beaten. A run with enough Grace or Debt meets one more (§19), in the same arena.
         if (!this.finalePath) {
           const path = this.finalePathDue();
@@ -2458,7 +2519,14 @@ export class World implements AiWorld {
       this.room.trapdoorOpen = true;
       // Standing on it when it opens doesn't count: step off and back on.
       this.onTrapdoor = this.isOnTrapdoor();
-      this.bus.emit('trapdoorOpened', { x: (t.tx + 0.5) * this.room.tile, y: (t.ty + 0.5) * this.room.tile });
+      this.onHatch = this.isOnHatch();
+      const h = this.room.hatch;
+      const T = this.room.tile;
+      this.bus.emit('trapdoorOpened', {
+        x: (t.tx + 0.5) * T,
+        y: (t.ty + 0.5) * T,
+        hatch: h ? { x: (h.tx + 0.5) * T, y: (h.ty + 0.5) * T, biome: h.biome } : null,
+      });
     }
   }
 
@@ -2536,6 +2604,7 @@ export class World implements AiWorld {
     room.revealed = st.revealed;
     room.chalked = this.inventory.perk('chalkMarks') > 0;
     for (const i of st.lit) room.lit.add(i);
+    if (fr.index === this.layout.bossIndex) room.hatch = this.findHatch(room);
     return room;
   }
 
@@ -2685,7 +2754,7 @@ export class World implements AiWorld {
   private maybeOrdinaryNpc(fr: FloorRoom, state: RoomState): void {
     const n = this.tuning.npcs;
     if (fr.type !== 'ordinary' || this.floor < n.ordinaryFromFloor) return;
-    if (biomeForFloor(this.data, this.floor).finale || !this.npcRng.chance(n.ordinaryChance)) return;
+    if (this.biomeAt(this.floor).finale || !this.npcRng.chance(n.ordinaryChance)) return;
     const kind = this.npcRng.chance(n.ordinaryMachineShare) ? 'machine' : 'beggar';
     // A corner tile, so it stays out of the fight's way.
     const corner = this.npcRng.int(0, 3);
@@ -3154,7 +3223,7 @@ export class World implements AiWorld {
     if (out.pickups) this.spawnPickupsFrom(out.pickups, x, y);
     if (out.pedestal) this.addPedestal(x, y, this.itemPools.draw(out.pedestal), 0, out.pedestal);
     if (out.fight) {
-      const pool = biomeForFloor(this.data, this.floor).enemyPool;
+      const pool = this.biomeAt(this.floor).enemyPool;
       const taken: { x: number; y: number }[] = [];
       for (let i = 0; i < out.fight; i++) {
         const id = pool[this.dropRng.int(0, pool.length - 1)]!;
@@ -3682,6 +3751,7 @@ export class World implements AiWorld {
     'waveTimer',
     'lockedNotice',
     'onTrapdoor',
+    'onHatch',
     'lastHalves',
     'nextEnemyId',
     'trailN',
@@ -3708,6 +3778,7 @@ export class World implements AiWorld {
       },
       player: savePlayer(p),
       twin: this.twin ? savePlayer(this.twin) : null,
+      branches: [...this.branches],
       inventory: {
         items: inv.items.map((i) => i.id),
         gears: inv.gears,
@@ -3835,6 +3906,7 @@ export class World implements AiWorld {
     this.shootTrail.set(s.shootTrail);
     // Saves from before a tally field existed start it at zero.
     this.tally = { ...newTally(), ...s.tally };
+    this.branches = [...(s.branches ?? [])];
     const self = this as unknown as Record<string, number | boolean | string | null>;
     for (const k of World.NUMBERS) if (k in s.n) self[k] = s.n[k]!;
 

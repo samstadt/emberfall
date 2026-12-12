@@ -33,7 +33,10 @@ it('full-run: the bot plays from floor 1 through the Undertow', () => {
   for (let run = 0; run < RUNS; run++) {
     if (only !== undefined && String(run) !== only) continue;
     const character = chars[run % chars.length]!;
+    // Every other run goes down the alternate path (the Chandlery) where its hatch opens.
+    const branch = run % 2 === 1;
     const r = playRun(data, `FULLRUN${run}`, character, {
+      branch,
       dump: !!env['FULL_RUN_DUMP'],
       onWorld: (w) => {
         w.bus.on('pedestalSpawned', (e) => {
@@ -52,6 +55,8 @@ it('full-run: the bot plays from floor 1 through the Undertow', () => {
       },
     });
     const w = r.world;
+    if (branch && r.floors.length > 2 && !w.branches.length)
+      failures.push(`run ${run}: no hatch to the alternate path opened after floor 2`);
     failures.push(...r.failures.map((f) => `run ${run}${f.startsWith('not won') ? ':' : ''} ${f}`));
     totals.push(r.minutes);
     const perFloor = r.floors.map(
@@ -59,7 +64,7 @@ it('full-run: the bot plays from floor 1 through the Undertow', () => {
         `${f.floor}: ${(f.seconds / 60).toFixed(1)} min (boss ${f.bossSeconds.toFixed(0)} s, ${f.hits} hits, ${f.itemsHeld} items)`,
     );
     lines.push(
-      `run ${run} (${character}${r.won ? `, ${r.ending} ending, grace ${w.grace} debt ${w.debt}` : ''}): ${r.won ? 'won' : 'NOT WON'} in about ${r.minutes.toFixed(0)} min. ${perFloor.join('; ')}`,
+      `run ${run} (${character}${w.branches.length ? ` via ${w.branches.join(', ')}` : ''}${r.won ? `, ${r.ending} ending, grace ${w.grace} debt ${w.debt}` : ''}): ${r.won ? 'won' : 'NOT WON'} in about ${r.minutes.toFixed(0)} min. ${perFloor.join('; ')}`,
     );
   }
   const avg = totals.reduce((a, b) => a + b, 0) / Math.max(1, totals.length);

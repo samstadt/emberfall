@@ -908,6 +908,24 @@ export function validateBiomes(
     }
     c.bool(b, 'dark', p, true);
     c.bool(b, 'finale', p, true);
+    if (
+      b['trailColor'] !== undefined &&
+      !(typeof b['trailColor'] === 'string' && isPaletteKey(b['trailColor']))
+    )
+      c.fail(`${p}.trailColor`, 'must be a palette colour');
+    if (b['branchOf'] !== undefined) {
+      c.str(b, 'branchOf', p);
+      const main = data.find((x) => (x as { id?: unknown }).id === b['branchOf']) as
+        { floors?: unknown; branchOf?: unknown; finale?: unknown } | undefined;
+      if (!main) c.fail(`${p}.branchOf`, `no biome "${String(b['branchOf'])}"`);
+      else if (main.branchOf !== undefined || main.finale === true)
+        c.fail(`${p}.branchOf`, 'must name a main biome (not another branch or the finale)');
+      else if (JSON.stringify(main.floors) !== JSON.stringify(b['floors']))
+        c.fail(`${p}.floors`, `a branch covers the same floors as "${String(b['branchOf'])}"`);
+      else if (Array.isArray(b['floors']) && b['floors'][0] === 1)
+        c.fail(`${p}.floors`, 'a branch needs a floor before it (its hatch opens there)');
+      if (b['finale'] === true) c.fail(`${p}.finale`, "the finale can't be a branch");
+    }
     if (b['finale'] === true && b['bossTemplate'] === undefined)
       c.fail(`${p}.bossTemplate`, 'the finale needs its arena');
     if (b['bossTemplate'] !== undefined) {
@@ -1031,8 +1049,12 @@ export function validateFloorCoverage(tuning: unknown, biomes: unknown): string[
   if (finales.length !== 1 || finales[0]!.floors.length !== 1 || finales[0]!.floors[0] !== finale)
     errors.push(`biomes.json: exactly one biome must be the finale, on floor ${finale} alone`);
   for (let f = 1; f <= last; f++) {
+    // Branches (alternate paths) share their main biome's floors; they don't count here.
     const owners = biomes.filter(
-      (b) => Array.isArray((b as BiomeLike).floors) && (b as BiomeLike).floors.includes(f),
+      (b) =>
+        Array.isArray((b as BiomeLike).floors) &&
+        (b as BiomeLike).floors.includes(f) &&
+        (b as { branchOf?: unknown }).branchOf === undefined,
     );
     if (owners.length !== 1)
       errors.push(

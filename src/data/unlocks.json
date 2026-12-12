@@ -22,6 +22,17 @@
     "gives": ["biome:archive"]
   },
   {
+    "id": "chandlery",
+    "name": "The Chandlery",
+    "goal": "Beat the Gearwright.",
+    "reward": "The Chandlery: a hatch beside the second floor's trapdoor, down to floors 3 and 4 another way.",
+    "condition": {
+      "type": "boss",
+      "id": "gearwright"
+    },
+    "gives": ["biome:chandlery"]
+  },
+  {
     "id": "well",
     "name": "The Lantern Well",
     "goal": "Beat the Bound Librarian.",

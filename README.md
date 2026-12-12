@@ -9,7 +9,9 @@ generated art and music. Reports for each milestone are in `docs/`; the latest i
 [docs/milestone-8-report.md](docs/milestone-8-report.md). Added since: 34 more items and a balance pass,
 [docs/more-items.md](docs/more-items.md), a fuller story and intro, [docs/story.md](docs/story.md), and fixes from the UX and QA review,
 [docs/qa-review-fixes.md](docs/qa-review-fixes.md). Then FILL scaling, a gentler first floor, a run summary, new boss
-music and The Pair: [docs/features-update.md](docs/features-update.md).
+music and The Pair: [docs/features-update.md](docs/features-update.md). Then run stats you can export from your own
+play, [docs/run-stats.md](docs/run-stats.md), and the Chandlery (an alternate path off the Gearworks, with its own
+enemies and two bosses) plus an art pass on rooms and sprites: [docs/chandlery-and-art.md](docs/chandlery-and-art.md).
 
 New here? Pick **How to play** on the title screen: six small rooms, about two minutes, and nothing in it counts.
 
@@ -38,6 +40,7 @@ npm run dev        # http://localhost:5173
 | `npm run balance`        | 20 bot runs set beside the §31 balance targets                                        |
 | `npm run perf`           | Simulation step time in the §30 worst case                                            |
 | `npm run make-rooms`     | Writes room templates from the layouts in `scripts/make-rooms.ts` (never overwrites)  |
+| `npm run playlog`        | Reads an exported run-stats file (`PLAYLOG=file.json`) and prints the balance report  |
 
 ## Controls
 

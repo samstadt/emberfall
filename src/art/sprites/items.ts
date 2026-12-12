@@ -642,7 +642,7 @@ export function itemFrames(items: Iterable<ItemDef>): { frames: Map<string, Pix>
       p = card(item, color);
       missing.push(item.id);
     }
-    frames.set(`item_${item.id}`, p.outline(PALETTE.outline, true));
+    frames.set(`item_${item.id}`, p.shadeEdges().outline(PALETTE.outline, true));
   }
   return { frames, missing };
 }

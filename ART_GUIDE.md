@@ -43,7 +43,13 @@ What to take from them:
 - **Grimy, warm rooms with a heavy vignette.** Low-contrast floors with stains, cracks and scattered debris; thick
   walls drawn in perspective around the room (a framed "box" look); corners and edges sink into shadow. Each biome
   keeps its own sub-palette: Belfry wet stone and moss, Gearworks rust and brass, Archive ink and old paper,
-  Lantern Well near-black with fungus glow.
+  Lantern Well near-black with fungus glow, Chandlery warm brown with pale wax.
+
+  How the drawn art does it now (art pass, 2026-12-12): floors are flagstones of mixed sizes with seams only
+  between slabs, grime blotches in the biome's dirt colour, walls inked where they meet the floor, lumpy boulders,
+  and enemies, bosses and item icons get `Pix.shadeEdges()` (dark lower-right edge, lit upper-left rim) before
+  their outline. Files you drop in through the atlas replace the drawn frames as before.
+
 - **Big, bold, readable projectiles.** Round shots with a bright core and a dark outline, larger than feels
   necessary, so they read at a glance in a busy room.
 - **Chunky HUD.** Bold icons with counts in a simple hand-lettered style, a thick boss health bar with the boss's

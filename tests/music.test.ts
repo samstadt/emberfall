@@ -66,7 +66,7 @@ describe('music.json', () => {
   });
 
   it('gives each biome a calm layer and a combat layer', () => {
-    for (const id of ['belfry', 'gearworks', 'archive', 'well']) {
+    for (const id of ['belfry', 'gearworks', 'chandlery', 'archive', 'well']) {
       const t = data.music.tracks[id]!;
       expect(t.calm.length, id).toBeGreaterThan(0);
       expect(t.combat.length, id).toBeGreaterThan(0);

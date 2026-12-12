@@ -46,6 +46,7 @@ import {
 } from '../ui/pixelFont';
 import { MAP_ICONS } from './mapIcons';
 import { isPaletteKey, PALETTE, toCss } from './palette';
+import { mix } from './pix';
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -934,7 +935,7 @@ function shapeAt(
   ctx.restore();
 }
 
-type Litter = 'moss' | 'rust' | 'paper' | 'spores';
+type Litter = 'moss' | 'rust' | 'paper' | 'spores' | 'wax';
 
 /** Per-biome colours for walls and floor (templates live in a folder per biome), and what lies about. */
 const BIOME_LOOK: Record<
@@ -949,13 +950,15 @@ const BIOME_LOOK: Record<
     grime: number;
     litter: Litter;
     litterChance: number;
+    /** Ink tiles here are puddles of this colour instead (the Chandlery's wax). */
+    puddle?: number;
   }
 > = {
   belfry: {
-    wall: PALETTE.stoneDark,
-    mortar: PALETTE.mortar,
-    floorA: PALETTE.night,
-    floorB: 0x221d30,
+    wall: 0x332b38,
+    mortar: 0x1f1a24,
+    floorA: 0x29222d,
+    floorB: 0x251f29,
     seam: PALETTE.ink,
     grime: PALETTE.moss,
     litter: 'moss',
@@ -970,6 +973,17 @@ const BIOME_LOOK: Record<
     grime: PALETTE.rust,
     litter: 'rust',
     litterChance: 0.16,
+  },
+  chandlery: {
+    wall: 0x40302a,
+    mortar: 0x24190f,
+    floorA: 0x30241c,
+    floorB: 0x2b2019,
+    seam: 0x180f0a,
+    grime: 0x8a6a3a,
+    litter: 'wax',
+    litterChance: 0.18,
+    puddle: PALETTE.wax,
   },
   archive: {
     wall: 0x23343a,
@@ -1008,6 +1022,15 @@ function drawLitter(ctx: Ctx, x0: number, y0: number, kind: Litter, rng: Rng): v
       px(ctx, x + 1, y, PALETTE.stoneLight);
       px(ctx, x + 1, y + 1, PALETTE.slate);
     } else for (let i = 0; i < 5; i++) px(ctx, x + rng.int(0, 4), y + rng.int(0, 3), PALETTE.rust, 0.4);
+  } else if (kind === 'wax') {
+    // Drips of old wax and a snipped wick end.
+    for (let i = 0; i < 3; i++) {
+      const dx = x + rng.int(0, 6);
+      const dy = y + rng.int(0, 5);
+      px(ctx, dx, dy, PALETTE.wax, 0.35);
+      px(ctx, dx + 1, dy, PALETTE.cream, 0.25);
+    }
+    if (rng.chance(0.3)) px(ctx, x + 2, y + 2, PALETTE.soot, 0.6);
   } else if (kind === 'paper') {
     ctx.globalAlpha = 0.3;
     ctx.fillStyle = toCss(PALETTE.wax);
@@ -1024,15 +1047,38 @@ function drawLitter(ctx: Ctx, x0: number, y0: number, kind: Litter, rng: Rng): v
 function drawObstacle(ctx: Ctx, kind: number): void {
   const o = PALETTE.outline;
   if (kind === TILE_ROCK || kind === TILE_MARKED) {
+    // A lumpy boulder (the art pass): three lumps, lit from the top left, a dark underside, a crack and chips.
+    const warm = (c: number): number => mix(c, PALETTE.rust, 0.16);
+    const lump = (x: number, y: number): boolean =>
+      ((x - 8) / 7.2) ** 2 + ((y - 10) / 5.4) ** 2 <= 1 ||
+      ((x - 6) / 4.4) ** 2 + ((y - 6.2) / 3.6) ** 2 <= 1 ||
+      ((x - 10.8) / 3.8) ** 2 + ((y - 7.4) / 3.4) ** 2 <= 1;
     shape(
       ctx,
       16,
       16,
-      (x, y) => ((x - 8) / 7.3) ** 2 + ((y - 9) / 6.3) ** 2 <= 1,
-      (x, y) => (x + y < 14 ? PALETTE.stoneLight : PALETTE.stone),
+      lump,
+      (x, y) =>
+        y > 12.5 || x + y > 21
+          ? warm(PALETTE.stoneDark)
+          : x + y < 11 || (y < 6 && x < 9)
+            ? warm(PALETTE.stoneLight)
+            : warm(PALETTE.stone),
       o,
     );
-    px(ctx, 5, 6, PALETTE.silver, 0.5);
+    px(ctx, 5, 5, PALETTE.silver, 0.55);
+    px(ctx, 6, 4, PALETTE.silver, 0.35);
+    // The crack and a couple of chips.
+    for (const [x, y] of [
+      [9, 6],
+      [9, 7],
+      [10, 8],
+      [10, 9],
+      [11, 10],
+    ] as const)
+      px(ctx, x, y, PALETTE.outline, 0.75);
+    px(ctx, 4, 11, warm(PALETTE.stoneDark));
+    px(ctx, 12, 12, PALETTE.outline, 0.6);
     if (kind === TILE_MARKED) {
       // A painted cross: always worth a flare.
       for (let i = -2; i <= 2; i++) {
@@ -1118,7 +1164,7 @@ function drawObstacle(ctx: Ctx, kind: number): void {
   }
 }
 
-function drawFloorTile(ctx: Ctx, kind: number, rng: Rng): void {
+function drawFloorTile(ctx: Ctx, kind: number, rng: Rng, puddle?: number): void {
   if (kind === TILE_SPIKES) {
     for (const [x, y] of [
       [3, 4],
@@ -1133,6 +1179,14 @@ function drawFloorTile(ctx: Ctx, kind: number, rng: Rng): void {
       ctx.fillStyle = toCss(PALETTE.slate);
       ctx.fillRect(x - 1, y, 3, 1);
     }
+  } else if (kind === TILE_INK && puddle !== undefined) {
+    // A spill of soft wax: a pale lumpy pool, a darker rim, a skin that catches the light.
+    ctx.fillStyle = toCss(shade(puddle, 0.55));
+    ctx.fillRect(0, 1, 16, 15);
+    ctx.fillStyle = toCss(shade(puddle, 0.8));
+    ctx.fillRect(1, 1, 14, 13);
+    for (let i = 0; i < 4; i++) px(ctx, rng.int(2, 13), rng.int(2, 12), puddle, 0.8);
+    px(ctx, rng.int(3, 6), 3, PALETTE.white, 0.5);
   } else if (kind === TILE_INK) {
     ctx.fillStyle = toCss(PALETTE.ink);
     ctx.fillRect(0, 0, 16, 16);
@@ -1184,6 +1238,78 @@ export const OBSTACLE_ART: Readonly<Record<number, string>> = {
 /** Finds a tile picture by texture name (null if there is none): how rooms pick up art from atlas files. */
 type Stamp = (key: string) => CanvasImageSource | null;
 
+interface Slab {
+  /** Which floor colour the slab takes (look.floorA or floorB). */
+  even: boolean;
+  /** A small brightness change per slab, so no two neighbours match. */
+  tone: number;
+  /** This tile is on the slab's top, left, right or bottom edge. */
+  top: boolean;
+  left: boolean;
+  right: boolean;
+  bottom: boolean;
+}
+
+/**
+ * Lays the floor out as flagstones of mixed sizes (1×1, 2×1, 1×2, 2×2 tiles), so the floor stops reading as
+ * a grid. Water and pits aren't paved. Art only: its own stream, nothing about play depends on it.
+ */
+function floorSlabs(room: Room, rng: Rng): Map<number, Slab> {
+  const out = new Map<number, Slab>();
+  const paved = (x: number, y: number): boolean => {
+    if (x < 1 || y < 1 || x >= room.cols - 1 || y >= room.rows - 1) return false;
+    const k = room.at(x, y);
+    return (
+      k !== TILE_WALL && k !== TILE_DOOR_OPEN && k !== TILE_DOOR_CLOSED && k !== TILE_PIT && k !== TILE_WATER
+    );
+  };
+  const free = (x: number, y: number): boolean => paved(x, y) && !out.has(y * room.cols + x);
+  let n = 0;
+  for (let y = 1; y < room.rows - 1; y++)
+    for (let x = 1; x < room.cols - 1; x++) {
+      if (!free(x, y)) continue;
+      const r = rng.next();
+      let w = 1;
+      let h = 1;
+      if (r < 0.22 && free(x + 1, y) && free(x, y + 1) && free(x + 1, y + 1)) w = h = 2;
+      else if (r < 0.5 && free(x + 1, y)) w = 2;
+      else if (r < 0.66 && free(x, y + 1)) h = 2;
+      const even = n++ % 2 === 0;
+      const tone = 0.93 + rng.next() * 0.14;
+      for (let dy = 0; dy < h; dy++)
+        for (let dx = 0; dx < w; dx++)
+          out.set((y + dy) * room.cols + x + dx, {
+            even,
+            tone,
+            top: dy === 0,
+            left: dx === 0,
+            right: dx === w - 1,
+            bottom: dy === h - 1,
+          });
+    }
+  return out;
+}
+
+/** One tile's share of its slab's edges: seams on the right and bottom, light on top and left, chipped corners. */
+function drawSlabEdges(ctx: Ctx, x0: number, y0: number, T: number, s: Slab, seam: number, rng: Rng): void {
+  ctx.fillStyle = toCss(seam);
+  if (s.bottom) ctx.fillRect(x0, y0 + T - 1, T, 1);
+  if (s.right) ctx.fillRect(x0 + T - 1, y0, 1, T);
+  // A wider, uneven seam here and there, as if the mortar had washed out.
+  if (s.bottom && rng.chance(0.3)) ctx.fillRect(x0 + rng.int(1, 9), y0 + T - 2, rng.int(2, 5), 1);
+  if (s.right && rng.chance(0.3)) ctx.fillRect(x0 + T - 2, y0 + rng.int(1, 9), 1, rng.int(2, 5));
+  ctx.fillStyle = 'rgba(255,255,255,0.05)';
+  if (s.top) ctx.fillRect(x0, y0, T - (s.right ? 1 : 0), 1);
+  if (s.left) ctx.fillRect(x0, y0, 1, T - (s.bottom ? 1 : 0));
+  ctx.fillStyle = 'rgba(0,0,0,0.16)';
+  if (s.bottom) ctx.fillRect(x0, y0 + T - 2, T - 1, 1);
+  if (s.right) ctx.fillRect(x0 + T - 2, y0, 1, T - 1);
+  if (s.bottom && s.right && rng.chance(0.4)) {
+    ctx.fillStyle = toCss(seam);
+    ctx.fillRect(x0 + T - 3, y0 + T - 3, 2, 2);
+  }
+}
+
 function drawRoomBackground(ctx: Ctx, room: Room, hint: string[], biome: string, stamp: Stamp): void {
   const rng = Rng.fromString(`room-art|${room.id}`); // art-only stream, never touches gameplay
   const T = room.tile;
@@ -1199,6 +1325,7 @@ function drawRoomBackground(ctx: Ctx, room: Room, hint: string[], biome: string,
   const wallArt = stamp(`tile_wall_${biomeId}`);
   const faceArt = stamp(`tile_wallface_${biomeId}`);
   const isPit = (x: number, y: number): boolean => room.at(x, y) === TILE_PIT;
+  const slabs = floorSlabs(room, rng);
   for (let ty = 0; ty < room.rows; ty++) {
     for (let tx = 0; tx < room.cols; tx++) {
       const kind = room.at(tx, ty);
@@ -1264,7 +1391,14 @@ function drawRoomBackground(ctx: Ctx, room: Room, hint: string[], biome: string,
         if (!isPit(tx, ty + 1)) ctx.fillRect(x0, y0 + T - 1, T, 1);
       } else {
         const water = kind === TILE_WATER;
-        ctx.fillStyle = toCss(water ? PALETTE.waterDeep : (tx + ty) % 2 === 0 ? look.floorA : look.floorB);
+        const slab = slabs.get(ty * room.cols + tx);
+        ctx.fillStyle = toCss(
+          water
+            ? PALETTE.waterDeep
+            : slab
+              ? shade(slab.even ? look.floorA : look.floorB, slab.tone)
+              : look.floorA,
+        );
         ctx.fillRect(x0, y0, T, T);
         ctx.fillStyle = toCss(water ? PALETTE.waterLight : look.seam);
         if (water) {
@@ -1275,16 +1409,9 @@ function drawRoomBackground(ctx: Ctx, room: Room, hint: string[], biome: string,
         } else if (floorArt) {
           ctx.drawImage(floorArt, x0, y0);
         } else {
-          // A worn flagstone: dark seams, a faint lit edge, chips, cracks and whatever the biome leaves about.
-          ctx.fillRect(x0, y0 + T - 1, T, 1);
-          ctx.fillRect(x0 + T - 1, y0, 1, T);
-          ctx.fillStyle = 'rgba(255,255,255,0.035)';
-          ctx.fillRect(x0, y0, T - 1, 1);
-          ctx.fillRect(x0, y0, 1, T - 1);
-          if (rng.chance(0.3)) {
-            ctx.fillStyle = `rgba(0,0,0,${0.08 + rng.next() * 0.1})`;
-            ctx.fillRect(x0, y0, T - 1, T - 1);
-          }
+          // Worn flagstones of mixed sizes (the art pass): seams only where one slab meets the next, chunky and
+          // uneven, a lit upper edge and a dark lower edge on each slab, then chips, cracks and litter.
+          if (slab) drawSlabEdges(ctx, x0, y0, T, slab, look.seam, rng);
           for (let i = 0; i < 2; i++)
             if (rng.chance(0.5)) px(ctx, x0 + rng.int(1, 14), y0 + rng.int(1, 14), PALETTE.stoneDark);
           if (rng.chance(0.16)) {
@@ -1303,7 +1430,7 @@ function drawRoomBackground(ctx: Ctx, room: Room, hint: string[], biome: string,
         if (kind === TILE_SPIKES || kind === TILE_INK || kind === TILE_FUNGUS || CONVEYOR_DIR[kind]) {
           ctx.save();
           ctx.translate(x0, y0);
-          drawFloorTile(ctx, kind, rng);
+          drawFloorTile(ctx, kind, rng, look.puddle);
           ctx.restore();
         }
       }
@@ -1352,30 +1479,63 @@ function drawRoomBackground(ctx: Ctx, room: Room, hint: string[], biome: string,
       ctx.globalAlpha = 1;
     }
   }
-  // Big soft stains across the floor: old water, oil, ink.
-  for (let i = 0; i < 4 + Math.round((room.cols * room.rows) / 60); i++) {
-    const sx = rng.int(2, room.cols - 3) * T + rng.int(0, T);
-    const sy = rng.int(2, room.rows - 3) * T + rng.int(0, T);
-    const r = rng.int(8, 22);
+  // Big soft stains across the floor: old water, oil, ink. Then grime in the biome's colour (the art pass):
+  // lumpy blotches made of overlapping soft spots, with a few dark splashes flicked around them.
+  const inside = (x: number, y: number): boolean =>
+    x >= T && y >= T && x < room.width - T && y < room.height - T;
+  const softSpot = (sx: number, sy: number, r: number, color: string, a: number): void => {
     const g = ctx.createRadialGradient(sx, sy, 1, sx, sy, r);
-    g.addColorStop(0, 'rgba(0,0,0,0.2)');
-    g.addColorStop(1, 'rgba(0,0,0,0)');
+    g.addColorStop(0, `rgba(${color},${a})`);
+    g.addColorStop(0.6, `rgba(${color},${a * 0.6})`);
+    g.addColorStop(1, `rgba(${color},0)`);
     ctx.fillStyle = g;
-    ctx.fillRect(
-      Math.max(T, sx - r),
-      Math.max(T, sy - r),
-      Math.min(room.width - T, sx + r) - Math.max(T, sx - r),
-      Math.min(room.height - T, sy + r) - Math.max(T, sy - r),
+    const x0 = Math.max(T, sx - r);
+    const y0 = Math.max(T, sy - r);
+    ctx.fillRect(x0, y0, Math.min(room.width - T, sx + r) - x0, Math.min(room.height - T, sy + r) - y0);
+  };
+  const dirt = mix(look.grime, PALETTE.void, 0.55);
+  const grime = `${(dirt >> 16) & 255},${(dirt >> 8) & 255},${dirt & 255}`;
+  const area = (room.cols * room.rows) / 60;
+  for (let i = 0; i < 4 + Math.round(area); i++)
+    softSpot(
+      rng.int(2, room.cols - 3) * T + rng.int(0, T),
+      rng.int(2, room.rows - 3) * T + rng.int(0, T),
+      rng.int(8, 22),
+      '0,0,0',
+      0.22,
     );
+  for (let i = 0; i < 2 + Math.round(area * 0.6); i++) {
+    const cx = rng.int(2, room.cols - 3) * T + rng.int(0, T);
+    const cy = rng.int(2, room.rows - 3) * T + rng.int(0, T);
+    for (let k = 0; k < 4; k++)
+      softSpot(cx + rng.int(-14, 14), cy + rng.int(-9, 9), rng.int(5, 12), grime, 0.28 + rng.next() * 0.12);
+    for (let k = 0; k < 7; k++) {
+      const a = rng.next() * Math.PI * 2;
+      const d = 14 + rng.int(0, 12);
+      const x = Math.round(cx + Math.cos(a) * d);
+      const y = Math.round(cy + Math.sin(a) * d * 0.7);
+      if (!inside(x, y)) continue;
+      ctx.fillStyle = `rgba(${grime},0.6)`;
+      ctx.fillRect(x, y, rng.int(1, 2), 1);
+    }
   }
-  // The far wall throws a shadow down the floor, and the side walls a thinner one.
-  for (let i = 0; i < 5; i++) {
-    ctx.fillStyle = `rgba(0,0,0,${0.36 - i * 0.07})`;
-    ctx.fillRect(T, T + i, room.width - 2 * T, 1);
+  // The walls are inked where they meet the floor (a chunky dark line), the far wall throws a deep shadow
+  // down the floor, and the side walls a thinner one.
+  ctx.fillStyle = toCss(PALETTE.outline);
+  ctx.fillRect(T, T, room.width - 2 * T, 1);
+  ctx.fillRect(T, room.height - T - 1, room.width - 2 * T, 1);
+  ctx.fillRect(T, T, 1, room.height - 2 * T);
+  ctx.fillRect(room.width - T - 1, T, 1, room.height - 2 * T);
+  for (let i = 1; i < 9; i++) {
+    ctx.fillStyle = `rgba(0,0,0,${0.42 - i * 0.045})`;
+    ctx.fillRect(T + 1, T + i, room.width - 2 * T - 2, 1);
   }
-  ctx.fillStyle = 'rgba(0,0,0,0.18)';
-  ctx.fillRect(T, T, 2, room.height - 2 * T);
-  ctx.fillRect(room.width - T - 2, T, 2, room.height - 2 * T);
+  for (let i = 1; i < 4; i++) {
+    ctx.fillStyle = `rgba(0,0,0,${0.24 - i * 0.06})`;
+    ctx.fillRect(T + i, T, 1, room.height - 2 * T);
+    ctx.fillRect(room.width - T - 1 - i, T, 1, room.height - 2 * T);
+    ctx.fillRect(T, room.height - T - 1 - i, room.width - 2 * T, 1);
+  }
   // Corners sink into the dark.
   const vg = ctx.createRadialGradient(
     room.width / 2,
@@ -1505,6 +1665,31 @@ function generateRoomParts(scene: Phaser.Scene): void {
     for (let y = 5; y < 13; y += 3) ctx.fillRect(5, y, 6, 1); // ladder rungs
     ctx.fillRect(4, 3, 1, 10);
     ctx.fillRect(11, 3, 1, 10);
+  });
+  // The hatch to an alternate path: a wax-sealed lid broken open, warm light down below, drips over the rim.
+  makeCanvas(scene, 'hatch', 16, 16, (ctx) => {
+    ctx.fillStyle = toCss(PALETTE.outline);
+    ctx.fillRect(0, 0, 16, 16);
+    ctx.fillStyle = toCss(shade(PALETTE.wax, 0.8));
+    ctx.fillRect(1, 1, 14, 14);
+    ctx.fillStyle = toCss(PALETTE.wax);
+    ctx.fillRect(1, 1, 14, 2);
+    ctx.fillStyle = toCss(PALETTE.void);
+    ctx.fillRect(3, 3, 10, 10);
+    ctx.fillStyle = toCss(shade(PALETTE.orange, 0.45));
+    ctx.fillRect(5, 7, 6, 5);
+    ctx.fillStyle = toCss(shade(PALETTE.amber, 0.7));
+    ctx.fillRect(7, 9, 2, 2);
+    // Wax running over the rim into the hole
+    ctx.fillStyle = toCss(PALETTE.wax);
+    for (const [x, len] of [
+      [4, 3],
+      [8, 2],
+      [11, 4],
+    ] as const)
+      ctx.fillRect(x, 3, 1, len);
+    px(ctx, 4, 3 + 3, PALETTE.cream);
+    px(ctx, 11, 3 + 4, PALETTE.cream);
   });
   for (const [name, icon] of Object.entries(MAP_ICONS))
     makeCanvas(scene, `icon_${name}`, 7, 7, (ctx) => drawIcon(ctx, icon.rows, icon.color));

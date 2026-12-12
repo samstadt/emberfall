@@ -217,7 +217,7 @@
     "speed": 70,
     "flying": true,
     "anchored": false,
-    "biomes": ["belfry", "well"],
+    "biomes": ["belfry", "well", "chandlery"],
     "budgetCost": 3,
     "championAllowed": true,
     "look": {
@@ -442,6 +442,138 @@
         "tell": {
           "kind": "brighten",
           "steps": 36
+        }
+      }
+    ],
+    "drops": "enemy_common"
+  },
+  {
+    "id": "waxling",
+    "name": "Waxling",
+    "hp": 12,
+    "radius": 6,
+    "speed": 36,
+    "flying": false,
+    "anchored": false,
+    "biomes": ["chandlery"],
+    "budgetCost": 2,
+    "championAllowed": true,
+    "look": {
+      "shape": "circle",
+      "size": 16,
+      "color": "wax",
+      "label": "WX"
+    },
+    "behaviors": [
+      {
+        "kind": "chase"
+      },
+      {
+        "kind": "trail",
+        "lifeSteps": 300
+      }
+    ],
+    "drops": "enemy_common"
+  },
+  {
+    "id": "taper",
+    "name": "Taper",
+    "hp": 14,
+    "radius": 5,
+    "speed": 0,
+    "flying": false,
+    "anchored": true,
+    "lightTiles": 2,
+    "biomes": ["chandlery"],
+    "budgetCost": 3,
+    "championAllowed": true,
+    "look": {
+      "shape": "triangle",
+      "size": 14,
+      "color": "cream",
+      "label": "TP"
+    },
+    "behaviors": [
+      {
+        "kind": "fanShot",
+        "interval": 160,
+        "count": 3,
+        "arcDeg": 36,
+        "speed": "normal",
+        "color": "shotWhite",
+        "tell": {
+          "kind": "glow",
+          "steps": 32
+        }
+      }
+    ],
+    "drops": "enemy_common"
+  },
+  {
+    "id": "dipper",
+    "name": "Dipper",
+    "hp": 16,
+    "radius": 7,
+    "speed": 0,
+    "flying": false,
+    "anchored": false,
+    "biomes": ["chandlery"],
+    "budgetCost": 4,
+    "championAllowed": true,
+    "look": {
+      "shape": "square",
+      "size": 16,
+      "color": "rust",
+      "label": "DP"
+    },
+    "behaviors": [
+      {
+        "kind": "hop",
+        "interval": 120,
+        "range": 3,
+        "airSteps": 32,
+        "tell": {
+          "kind": "crouch",
+          "steps": 22
+        }
+      },
+      {
+        "kind": "ringShot",
+        "on": "land",
+        "count": 6,
+        "speed": "slow",
+        "color": "shotWhite"
+      }
+    ],
+    "drops": "enemy_common"
+  },
+  {
+    "id": "snuffer",
+    "name": "Snuffer",
+    "hp": 22,
+    "radius": 7,
+    "speed": 0,
+    "flying": false,
+    "anchored": true,
+    "biomes": ["chandlery"],
+    "budgetCost": 4,
+    "championAllowed": true,
+    "look": {
+      "shape": "triangle",
+      "size": 18,
+      "color": "slate",
+      "label": "SN"
+    },
+    "behaviors": [
+      {
+        "kind": "charge",
+        "chargeSpeed": 230,
+        "alignPx": 10,
+        "stunSteps": 55,
+        "cooldown": 50,
+        "tell": {
+          "kind": "rear",
+          "steps": 26
         }
       }
     ],

@@ -101,6 +101,8 @@ export interface PersistentState {
   player: SavedPlayer;
   /** The Pair's second flame (null for everyone else; missing in saves from before it). */
   twin?: SavedPlayer | null;
+  /** Alternate paths taken (World.branches; missing in saves from before them). */
+  branches?: string[];
   inventory: SavedInventory;
   seen: string[];
   identified: string[];

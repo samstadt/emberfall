@@ -190,6 +190,7 @@
     "maxRooms": 22,
     "branchChance": 0.5,
     "maxAttempts": 200,
+    "maxShrinks": 6,
     "bigRoomFromFloor": 2,
     "bigRoomsMax": 2,
     "bigRoomTries": 40
@@ -250,6 +251,12 @@
     "trapdoorDelaySteps": 45,
     "pedestalSpacingTiles": 1.5,
     "trapdoorTriggerRadius": 0.45,
+    "hatchOffsets": [
+      [3, 0],
+      [4, 0],
+      [0, 2],
+      [3, 1]
+    ],
     "floorCardSteps": 90,
     "doorLaneAssist": 40,
     "doorPushThreshold": 0.3,

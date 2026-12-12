@@ -192,6 +192,32 @@ export class Pix {
     return this;
   }
 
+  /**
+   * Cartoon shading before the outline (the art pass): pixels on the shape's lower-right edge go darker and
+   * those on its upper-left edge catch a little light, so flat shapes read as round and hand-inked. Pixels
+   * already as dark as the outline are left alone.
+   */
+  shadeEdges(dark = 0.66, light = 1.15): this {
+    const solid = (x: number, y: number): boolean => this.alpha(x, y) > 127;
+    const changes: [number, number, number][] = [];
+    for (let y = 0; y < this.h; y++)
+      for (let x = 0; x < this.w; x++) {
+        if (!solid(x, y)) continue;
+        const c = this.colorAt(x, y);
+        const lum = ((c >> 16) & 255) + ((c >> 8) & 255) + (c & 255);
+        if (lum < 90) continue;
+        if (!solid(x + 1, y) || !solid(x, y + 1)) changes.push([x, y, mul(c, dark)]);
+        else if (!solid(x - 1, y) || !solid(x, y - 1)) changes.push([x, y, mul(c, light)]);
+      }
+    for (const [x, y, c] of changes) {
+      const i = (y * this.w + x) * 4;
+      this.data[i] = (c >> 16) & 255;
+      this.data[i + 1] = (c >> 8) & 255;
+      this.data[i + 2] = c & 255;
+    }
+    return this;
+  }
+
   /** Every painted pixel recoloured by `fn` (tints, silhouettes). */
   recolor(fn: (color: number, x: number, y: number) => number): this {
     for (let y = 0; y < this.h; y++)
