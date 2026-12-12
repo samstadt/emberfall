@@ -26,6 +26,8 @@ export interface Services {
   restartLock: boolean;
   /** Set when the window loses focus; the run reads and clears it (to pause, if the setting is on). */
   focusLost: boolean;
+  /** On-screen touch controls are showing (src/ui/touch.ts): prompts talk about thumbs and buttons. */
+  touch: boolean;
 }
 
 export function createServices(data: GameData): Services {
@@ -82,6 +84,7 @@ export function createServices(data: GameData): Services {
     debugEnabled,
     restartLock: false,
     focusLost: false,
+    touch: false,
   };
   applySettings(services);
   // Debug builds: `await emberfallAudioCheck()` in the browser console measures every sound and track.

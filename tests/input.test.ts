@@ -190,3 +190,48 @@ describe('gamepad: console, unplug and raw buttons', () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe('touch controls (src/ui/touch.ts)', () => {
+  it('the left stick moves, the right stick shoots the nearest of four ways, letting go stops both', () => {
+    const input = new InputSystem(new FakeTarget());
+    const f = emptyFrame();
+    input.setTouchSticks(1, 0, 0.2, -0.9);
+    input.sample(f);
+    expect(f.moveX).toBeGreaterThan(0.9);
+    expect(f.moveY).toBe(0);
+    expect(f.shoot).toBe(1);
+    expect(input.usingTouch).toBe(true);
+    input.setTouchSticks(0.05, 0, 0.1, 0.1); // inside the dead zones
+    input.sample(f);
+    expect(f.moveX).toBe(0);
+    expect(f.shoot).toBe(0);
+  });
+
+  it('buttons press the keys they stand for, so menus and the run see them as keys', () => {
+    const t = new FakeTarget();
+    const input = new InputSystem(t);
+    const f = emptyFrame();
+    input.touchKey('KeyE', true);
+    input.sample(f);
+    expect(f.pressed & PRESS_FLARE).toBeTruthy();
+    input.touchKey('KeyE', false);
+    input.touchKey('Escape', true);
+    expect(input.consume('pause')).toBe(true);
+    input.touchKey('Escape', false);
+    input.touchKey('Enter', true);
+    expect(input.consumeKey('Enter')).toBe(true);
+    // A real key press hands the prompts back to the keyboard.
+    t.key('keydown', 'KeyW');
+    expect(input.usingTouch).toBe(false);
+  });
+
+  it('a held key or the pad wins over the touch stick', () => {
+    const t = new FakeTarget();
+    const input = new InputSystem(t);
+    const f = emptyFrame();
+    input.setTouchSticks(1, 0, 0, 0);
+    t.key('keydown', 'KeyA');
+    input.sample(f);
+    expect(f.moveX).toBe(-1);
+  });
+});

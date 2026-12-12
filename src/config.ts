@@ -12,6 +12,8 @@ export function computeZoom(fixed = 0): number {
   const w = globalThis.innerWidth || BASE_WIDTH;
   const h = globalThis.innerHeight || BASE_HEIGHT;
   const most = Math.min(w / BASE_WIDTH, h / BASE_HEIGHT);
+  // A screen smaller than the game (a phone): shrink to fit, whatever the setting.
+  if (most < 1) return most;
   // FILL (-1): as large as the window allows, whole number or not (pixels stay sharp, a few a hair wider).
   if (fixed < 0) return Math.max(1, most);
   const fit = Math.max(1, Math.floor(most));

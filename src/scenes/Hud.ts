@@ -672,10 +672,12 @@ export class HudScene extends Phaser.Scene {
     const showHint = w.floor === 1 && w.roomIndex === w.layout.startIndex;
     const hint = !showHint
       ? ''
-      : device === 'gamepad'
-        ? 'L-STICK MOVE  R-STICK SHOOT  LT FLARE  RB USE'
-        : // The floor shows move, shoot, flare and map; this line has to clear the slots at the right.
-          'SPACE ITEM  Q USE  ESC PAUSE  HOLD R RESTART';
+      : this.services.input.usingTouch
+        ? 'LEFT THUMB MOVES  RIGHT THUMB SHOOTS'
+        : device === 'gamepad'
+          ? 'L-STICK MOVE  R-STICK SHOOT  LT FLARE  RB USE'
+          : // The floor shows move, shoot, flare and map; this line has to clear the slots at the right.
+            'SPACE ITEM  Q USE  ESC PAUSE  HOLD R RESTART';
     if (hint !== this.lastHint) {
       this.lastHint = hint;
       this.hint.setText(hint);

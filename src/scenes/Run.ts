@@ -1256,7 +1256,9 @@ export class RunScene extends Phaser.Scene {
         w.tutorial
           ? (padHint ?? lesson?.hint ?? [])
           : first
-            ? ['WASD  MOVE', 'ARROWS  SHOOT', 'E  FLARE', 'TAB  MAP']
+            ? this.services.touch
+              ? ['LEFT THUMB  MOVE', 'RIGHT THUMB  SHOOT', 'FLARE  BUTTON']
+              : ['WASD  MOVE', 'ARROWS  SHOOT', 'E  FLARE', 'TAB  MAP']
             : [],
         w.layout.biome,
       );

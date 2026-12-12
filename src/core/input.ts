@@ -257,6 +257,12 @@ export class InputSystem {
   /** Raw gamepad button presses since the last clearUi(), for screens that want a specific button. */
   private readonly padEdges = new Set<number>();
   private padConnected = false;
+  /** On-screen sticks (src/ui/touch.ts): movement, and the aim snapped to a shoot direction. */
+  private touchMoveX = 0;
+  private touchMoveY = 0;
+  private touchShoot: ShootDir = 0;
+  /** The last input came from the touch screen (prompts say so instead of naming keys). */
+  usingTouch = false;
   private readonly tmp = { x: 0, y: 0 };
   private readonly codeToAction = new Map<string, Action[]>();
 
@@ -290,8 +296,30 @@ export class InputSystem {
     }
   }
 
+  /** The on-screen sticks: a move vector (length up to 1) and an aim, or zeros when let go. */
+  setTouchSticks(moveX: number, moveY: number, aimX: number, aimY: number): void {
+    applyDeadZone(moveX, moveY, this.deadZone * 0.6, this.tmp);
+    this.touchMoveX = this.tmp.x;
+    this.touchMoveY = this.tmp.y;
+    applyDeadZone(aimX, aimY, this.deadZone, this.tmp);
+    this.touchShoot = snapToDir(this.tmp.x, this.tmp.y);
+    if (moveX || moveY || aimX || aimY) this.usingTouch = true;
+  }
+
+  /** An on-screen button: works exactly like pressing (down) or letting go of (up) a key. */
+  touchKey(code: string, down: boolean): void {
+    this.usingTouch = true;
+    const e = { code, repeat: false, target: null, preventDefault: (): void => undefined };
+    if (down) this.keyDown(e);
+    else this.onKeyUp(e as unknown as Event);
+  }
+
   private readonly onKeyDown = (ev: Event): void => {
-    const e = ev as KeyboardEvent;
+    this.usingTouch = false;
+    this.keyDown(ev as KeyboardEvent);
+  };
+
+  private keyDown(e: Pick<KeyboardEvent, 'code' | 'repeat' | 'target' | 'preventDefault'>): void {
     const t = e.target as { tagName?: string } | null;
     if (t && t.tagName === 'INPUT') return;
     if (!e.repeat) {
@@ -318,7 +346,7 @@ export class InputSystem {
         }
       for (const [pa, bit] of PRESS_ACTIONS) if (pa === a) this.simPressed |= bit;
     }
-  };
+  }
 
   private autoPress(dir: ShootDir): void {
     if (!this.autoFire) return;
@@ -334,6 +362,8 @@ export class InputSystem {
   };
 
   private readonly onBlur = (): void => {
+    this.touchMoveX = this.touchMoveY = 0;
+    this.touchShoot = 0;
     this.held.clear();
     this.keyShoot.clear();
     this.padShootStack.clear();
@@ -403,7 +433,10 @@ export class InputSystem {
     applyDeadZone(pad.axes[2] ?? 0, pad.axes[3] ?? 0, this.deadZone, this.tmp);
     const stickDir = snapToDir(this.tmp.x, this.tmp.y);
     this.padShoot = this.suppressed ? 0 : stickDir !== 0 ? stickDir : this.padShootStack.current;
-    if (any || this.padMoveX !== 0 || this.padMoveY !== 0 || stickDir !== 0) this.lastDevice = 'gamepad';
+    if (any || this.padMoveX !== 0 || this.padMoveY !== 0 || stickDir !== 0) {
+      this.lastDevice = 'gamepad';
+      this.usingTouch = false;
+    }
   }
 
   /** Fill `frame` for one simulation step and clear the per-step press edges. */
@@ -416,14 +449,17 @@ export class InputSystem {
       this.tmp,
     );
     if (this.tmp.x === 0 && this.tmp.y === 0 && !this.suppressed) {
-      frame.moveX = this.padMoveX;
-      frame.moveY = this.padMoveY;
+      const pad = this.padMoveX !== 0 || this.padMoveY !== 0;
+      frame.moveX = pad ? this.padMoveX : this.touchMoveX;
+      frame.moveY = pad ? this.padMoveY : this.touchMoveY;
     } else {
       frame.moveX = this.tmp.x;
       frame.moveY = this.tmp.y;
     }
     if (!this.autoFire) this.autoDir = 0;
-    frame.shoot = this.suppressed ? 0 : this.keyShoot.current || this.padShoot || this.autoDir;
+    frame.shoot = this.suppressed
+      ? 0
+      : this.keyShoot.current || this.padShoot || this.touchShoot || this.autoDir;
     frame.pressed = this.suppressed ? 0 : this.simPressed;
     this.simPressed = 0;
   }

@@ -15,6 +15,7 @@ import { JournalScene } from './scenes/Journal';
 import { StoryScene } from './scenes/Story';
 import { DailyScene } from './scenes/Daily';
 import { TrialsScene } from './scenes/Trials';
+import { TouchControls, touchWanted, type TouchLayout } from './ui/touch';
 
 function showBootError(err: unknown): void {
   const el = document.createElement('pre');
@@ -65,6 +66,22 @@ if (data) {
   // Handy for poking at the game from the browser console while debugging.
   if (services.debugEnabled) (globalThis as unknown as { emberfall: Phaser.Game }).emberfall = game;
   window.addEventListener('resize', () => game.scale.setZoom(computeZoom(services.settings.scale)));
+  // Phones and tablets: on-screen sticks in a run, menu keys everywhere else.
+  if (touchWanted()) {
+    services.touch = true;
+    const on = (key: string): boolean => game.scene.isActive(key);
+    new TouchControls(
+      services.input,
+      (): TouchLayout | null => {
+        if (services.console.isOpen) return null;
+        const menuUp = on('Pause') || on('GameOver') || on('Settings') || game.scene.isSleeping('Pause');
+        return on('Run') && !menuUp ? 'run' : 'menu';
+      },
+      () => {
+        if (on('Run')) services.focusLost = true;
+      },
+    );
+  }
   // Settings → Video: scale and fullscreen.
   const video = (st: Settings): void => {
     game.scale.setZoom(computeZoom(st.scale));
