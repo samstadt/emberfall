@@ -59,6 +59,21 @@ describe('music.json', () => {
     for (const b of data.biomes) if (b.id !== 'lantern') expect(data.music.tracks[b.id], b.id).toBeDefined();
   });
 
+  it('lays a darker mood over every track but the win, and checks its numbers', () => {
+    const mood = data.music.mood!;
+    expect(mood.skip).toEqual(['victory']);
+    expect(mood.tempo).toBeLessThan(1);
+    expect(mood.drone).toBeGreaterThan(0);
+    expect(mood.toll).toBeGreaterThan(0);
+    // No bright major or dorian keys left outside the win.
+    for (const [id, t] of Object.entries(data.music.tracks))
+      if (id !== 'victory') expect(['minor', 'phrygian', 'harmonic'], id).toContain(t.scale);
+    const bad = { ...(RAW_DATA.music as object), mood: { ...mood, tempo: 3, skip: 'victory' } };
+    const errors = validateMusic(bad);
+    expect(errors.some((e) => e.includes('mood.tempo'))).toBe(true);
+    expect(errors.some((e) => e.includes('mood.skip'))).toBe(true);
+  });
+
   it('follows §28: combat in 0.5 s, out 2 s, 40% quieter when paused', () => {
     expect(data.music.combatIn).toBe(0.5);
     expect(data.music.combatOut).toBe(2);

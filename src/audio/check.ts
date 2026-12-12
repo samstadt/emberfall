@@ -61,7 +61,7 @@ export async function audioLevels(music: MusicDef, trackSeconds = 16): Promise<L
       trim.gain.value = music.level;
       trim.connect(ctx.destination);
       const m = { c: ctx, echo: makeEcho(ctx, trim), noise: makeNoise(ctx, noiseSource()) };
-      renderTrack(m, trim, id, def, trackSeconds, combat);
+      renderTrack(m, trim, id, def, trackSeconds, combat, music.mood);
       out.push(measure(`music ${id}${combat ? ' +combat' : ''}`, await ctx.startRendering()));
     }
   }

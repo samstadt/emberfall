@@ -12,6 +12,7 @@ import {
   midiHz,
   stepSeconds,
   type Drum,
+  type MoodDef,
   type MusicDef,
   type NoteEvent,
   type PartDef,
@@ -247,10 +248,20 @@ function prepare(
   def: TrackDef,
   combat: boolean,
   at: number,
+  mood?: MoodDef,
 ): Playing {
+  const dark = mood && !mood.skip.includes(id) ? mood : undefined;
   const gain = m.c.createGain();
   gain.gain.value = 1;
-  gain.connect(out);
+  if (dark) {
+    // The mood's filter: the whole track loses its brightest edge.
+    const f = m.c.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.value = dark.cutoff;
+    f.Q.value = 0.6;
+    gain.connect(f);
+    f.connect(out);
+  } else gain.connect(out);
   const combatGain = m.c.createGain();
   combatGain.gain.value = combat ? 1 : 0;
   combatGain.connect(gain);
@@ -265,6 +276,17 @@ function prepare(
   };
   for (const p of def.calm) add(p, gain);
   for (const p of def.combat) add(p, combatGain);
+  if (dark) {
+    // A drone on the key note and its fifth an octave down, held under everything, two bars at a time; and a
+    // low bell on the key note every few bars.
+    const hold = (steps: number, first: string): string =>
+      [first, ...Array<string>(steps - 1).fill('_')].join(' ');
+    const rest = (steps: number, first: string): string =>
+      [first, ...Array<string>(steps - 1).fill('.')].join(' ');
+    if (dark.drone > 0) add({ voice: 'pad', octave: -1, gain: dark.drone, pattern: hold(32, '0+4') }, gain);
+    if (dark.toll > 0)
+      add({ voice: 'bell', octave: -1, gain: dark.toll, pattern: rest(16 * dark.tollBars, '0') }, gain);
+  }
   return {
     id,
     def,
@@ -273,7 +295,7 @@ function prepare(
     parts,
     step: 0,
     next: at,
-    stepSec: stepSeconds(def.bpm),
+    stepSec: stepSeconds(dark ? def.bpm * dark.tempo : def.bpm),
     total: loopSteps(def),
     done: false,
   };
@@ -386,7 +408,9 @@ export class MusicPlayer {
       }
       const def = this.wanted ? this.def.tracks[this.wanted] : undefined;
       this.current =
-        def && this.wanted ? prepare(m, this.duck, this.wanted, def, this.combat, now + 0.08) : null;
+        def && this.wanted
+          ? prepare(m, this.duck, this.wanted, def, this.combat, now + 0.08, this.def.mood)
+          : null;
       if (this.current) {
         const g = this.current.gain.gain;
         g.setValueAtTime(0, now);
@@ -409,7 +433,8 @@ export function renderTrack(
   def: TrackDef,
   seconds: number,
   combat: boolean,
+  mood?: MoodDef,
 ): void {
-  const p = prepare(m, out, id, def, combat, 0.02);
+  const p = prepare(m, out, id, def, combat, 0.02, mood);
   schedule(m, p, seconds);
 }

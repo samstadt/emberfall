@@ -80,7 +80,28 @@ export interface MusicDef {
   pauseDuck: number;
   /** Seconds to fade between tracks. */
   crossfade: number;
+  /** The darker colour laid over every track but the ones it names (see music.ts). */
+  mood?: MoodDef;
   tracks: Record<string, TrackDef>;
+}
+
+/**
+ * What makes the music ominous across the board, on top of each track as written: a slower tempo, a low drone
+ * on the key note and its fifth under everything, a low bell that tolls every few bars, and a filter that takes
+ * the brightness off the top.
+ */
+export interface MoodDef {
+  /** Tempo multiplier (1: as written). */
+  tempo: number;
+  /** Loudness of the drone (0: none). */
+  drone: number;
+  /** Loudness of the toll (0: none) and how many bars apart it rings. */
+  toll: number;
+  tollBars: number;
+  /** Lowpass cutoff over the whole track, in Hz. */
+  cutoff: number;
+  /** Tracks left as written (the win). */
+  skip: string[];
 }
 
 /** One thing a part plays: when (in steps from the top of its loop), for how long, and what. */
@@ -182,6 +203,26 @@ export function validateMusic(data: unknown): string[] {
   ] as const) {
     const v = root[key];
     if (typeof v !== 'number' || v < min || v > max) fail(key, `expected a number from ${min} to ${max}`);
+  }
+  const mood = root['mood'];
+  if (mood !== undefined) {
+    if (typeof mood !== 'object' || mood === null) fail('mood', 'expected an object');
+    else {
+      const m = mood as Record<string, unknown>;
+      for (const [key, min, max] of [
+        ['tempo', 0.5, 1.5],
+        ['drone', 0, 1],
+        ['toll', 0, 1],
+        ['tollBars', 1, 16],
+        ['cutoff', 200, 20000],
+      ] as const) {
+        const v = m[key];
+        if (typeof v !== 'number' || v < min || v > max)
+          fail(`mood.${key}`, `expected a number from ${min} to ${max}`);
+      }
+      if (!Array.isArray(m['skip']) || !m['skip'].every((x) => typeof x === 'string'))
+        fail('mood.skip', 'expected a list of track ids');
+    }
   }
   const tracks = root['tracks'];
   if (typeof tracks !== 'object' || tracks === null) {

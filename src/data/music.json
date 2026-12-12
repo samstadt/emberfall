@@ -4,12 +4,20 @@
   "combatOut": 2,
   "pauseDuck": 0.4,
   "crossfade": 0.8,
+  "mood": {
+    "tempo": 0.9,
+    "drone": 0.55,
+    "toll": 0.45,
+    "tollBars": 4,
+    "cutoff": 2600,
+    "skip": ["victory"]
+  },
   "tracks": {
     "title": {
       "name": "The Last Flame",
       "bpm": 66,
       "root": 50,
-      "scale": "minor",
+      "scale": "phrygian",
       "calm": [
         {
           "voice": "pad",
@@ -36,7 +44,7 @@
       "name": "Wet Stone",
       "bpm": 84,
       "root": 45,
-      "scale": "minor",
+      "scale": "phrygian",
       "calm": [
         {
           "voice": "pad",
@@ -137,7 +145,7 @@
       "name": "Tallow and Wick",
       "bpm": 88,
       "root": 43,
-      "scale": "dorian",
+      "scale": "minor",
       "calm": [
         {
           "voice": "bell",
@@ -283,7 +291,7 @@
       "name": "Toll",
       "bpm": 128,
       "root": 50,
-      "scale": "minor",
+      "scale": "phrygian",
       "calm": [
         {
           "voice": "drums",
@@ -378,7 +386,7 @@
       "name": "The Great Lantern",
       "bpm": 120,
       "root": 50,
-      "scale": "minor",
+      "scale": "harmonic",
       "calm": [
         {
           "voice": "pad",
@@ -423,7 +431,7 @@
       "name": "Snuffed",
       "bpm": 60,
       "root": 50,
-      "scale": "minor",
+      "scale": "phrygian",
       "loop": false,
       "calm": [
         {
