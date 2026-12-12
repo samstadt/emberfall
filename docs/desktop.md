@@ -136,6 +136,15 @@ window and saves next to it is what Electron or Tauri adds.
 - 60 fps in a Lantern Well room with a busy build (F1 overlay in a playtest build shows fps and step time).
 - Alt+F4 mid-run: Continue is offered next time, from the start of the room Wick was in.
 
+## Code review (2026-12-12)
+
+- Spell check is off (`webPreferences.spellcheck: false`). With it on, Electron fetched spell-check dictionaries
+  from Google's servers at every start; seen in the packaged build's network traffic, gone after the change. The
+  game has no text boxes.
+- A second launch now sets nothing up after losing the single-instance lock (Electron's documented pattern).
+- Checked the packaged build (`electron-builder --linux dir`, files inside app.asar) with Playwright `_electron`:
+  it loads `app://emberfall/index.html`, the title screen draws and the atlas manifest fetches with 200.
+
 ## Sources
 
 - Electron releases: https://electronjs.org/

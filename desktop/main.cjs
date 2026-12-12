@@ -14,11 +14,13 @@ protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
 ]);
 
-// No Chromium component updates: the game never needs them, and it keeps the app off the network.
+// No Chromium component updates: the game never needs them. With spell check off (below) the app makes no
+// network calls of its own.
 app.commandLine.appendSwitch('disable-component-update');
 
-// One copy at a time: a second launch brings the first window forward.
-if (!app.requestSingleInstanceLock()) app.quit();
+// One copy at a time: a second launch brings the first window forward and sets nothing up itself.
+const firstCopy = app.requestSingleInstanceLock();
+if (!firstCopy) app.quit();
 
 /** The game's own size (544 x 352) times the biggest whole number that fits in most of the screen. */
 function windowSize() {
@@ -44,6 +46,8 @@ function createWindow() {
       sandbox: true,
       autoplayPolicy: 'no-user-gesture-required',
       backgroundThrottling: false,
+      // Spell check would download dictionaries from Google at every start; the game has no text boxes.
+      spellcheck: false,
     },
   });
   win.once('ready-to-show', () => win.show());
@@ -67,6 +71,7 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  if (!firstCopy) return;
   Menu.setApplicationMenu(null);
   protocol.handle('app', (request) => {
     const { pathname } = new URL(request.url);

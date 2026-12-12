@@ -135,4 +135,52 @@ describe('run stats from real play (after M8)', () => {
     saves.resetProgress();
     expect(saves.playLogCount()).toBe(0);
   });
+
+  it('counting runs reads the log once, not every time the Settings hint asks', () => {
+    const store = new MemoryStore();
+    let reads = 0;
+    const counting = {
+      getItem: (k: string) => {
+        if (k === playLogRecord.key) reads++;
+        return store.getItem(k);
+      },
+      setItem: (k: string, v: string) => store.setItem(k, v),
+      removeItem: (k: string) => store.removeItem(k),
+    };
+    const saves = new Saves(1, 0.25, counting);
+    const log = finishPlayLog(run('PLAYLOG5'), end);
+    saves.addPlayLog(log);
+    reads = 0;
+    for (let i = 0; i < 60; i++) expect(saves.playLogCount()).toBe(1);
+    expect(reads).toBe(1);
+    saves.addPlayLog(log);
+    expect(saves.playLogCount()).toBe(2);
+  });
+
+  it('full storage never stops the end of a run: older runs go first, then the run goes unlogged', () => {
+    const store = new MemoryStore();
+    let limit = Infinity;
+    const small = {
+      getItem: (k: string) => store.getItem(k),
+      setItem: (k: string, v: string) => {
+        if (v.length > limit) throw new DOMException('full', 'QuotaExceededError');
+        store.setItem(k, v);
+      },
+      removeItem: (k: string) => store.removeItem(k),
+    };
+    const saves = new Saves(1, 0.25, small);
+    const log = finishPlayLog(run('PLAYLOG6'), end);
+    for (let i = 0; i < 10; i++) expect(saves.addPlayLog({ ...log, seconds: i })).toBe(true);
+    // Room for about 8 runs: the older half goes, the newest run is kept.
+    limit = (store.getItem(playLogRecord.key)!.length * 8) / 10;
+    expect(saves.addPlayLog({ ...log, seconds: 10 })).toBe(true);
+    expect(saves.playLogCount()).toBe(6);
+    const runs = (JSON.parse(saves.playLogText()) as { runs: PlayLogRun[] }).runs;
+    expect(runs.at(-1)!.seconds).toBe(10);
+    // No room at all: nothing thrown, nothing kept, the old log untouched.
+    limit = 10;
+    expect(() => saves.addPlayLog({ ...log, seconds: 11 })).not.toThrow();
+    expect(saves.addPlayLog({ ...log, seconds: 12 })).toBe(false);
+    expect(saves.playLogCount()).toBe(6);
+  });
 });

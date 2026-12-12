@@ -25,6 +25,8 @@ export class Saves {
   /** Notes about records that couldn't be read (shown once on the title screen). */
   readonly problems: string[] = [];
   private readonly settingsKind;
+  /** playLogCount's answer, or null until it's next asked. */
+  private playLogRuns: number | null = null;
 
   constructor(screenShake: number, deadZone: number, store?: KeyValueStore) {
     const b = store ? { store, persistent: true } : browserStore();
@@ -77,10 +79,26 @@ export class Saves {
   }
 
   /** Run stats (playlog.ts): adds a finished run. */
-  addPlayLog(run: PlayLogRun): void {
-    const r = loadRecord(this.store, playLogRecord);
-    addPlayLog(r.value, run);
-    saveRecord(this.store, playLogRecord, r.value);
+  /**
+   * Adds a finished run to the run stats. Never throws: if the browser's storage is full it drops the older half
+   * of the log and tries again, and if that fails too the run goes unlogged, so the end of a run (its record,
+   * unlocks and clearing the saved run, which come after this) always happens. Returns whether it was kept.
+   */
+  addPlayLog(run: PlayLogRun): boolean {
+    this.playLogRuns = null;
+    try {
+      const state = loadRecord(this.store, playLogRecord).value;
+      addPlayLog(state, run);
+      try {
+        saveRecord(this.store, playLogRecord, state);
+      } catch {
+        state.runs.splice(0, Math.floor(state.runs.length / 2));
+        saveRecord(this.store, playLogRecord, state);
+      }
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   /** Run stats as a file's text (Settings → Data → Export run stats). */
@@ -93,8 +111,10 @@ export class Saves {
     );
   }
 
+  /** How many runs the log holds. Kept between calls: the Settings hint asks every frame. */
   playLogCount(): number {
-    return loadRecord(this.store, playLogRecord).value.runs.length;
+    this.playLogRuns ??= loadRecord(this.store, playLogRecord).value.runs.length;
+    return this.playLogRuns;
   }
 
   /** Settings → Data → Reset all progress: progress and the saved run go; settings stay. */
@@ -102,6 +122,7 @@ export class Saves {
     clearRecord(this.store, metaRecord);
     clearRecord(this.store, runRecord);
     clearRecord(this.store, playLogRecord);
+    this.playLogRuns = null;
     this.meta = loadRecord(this.store, metaRecord).value;
   }
 
