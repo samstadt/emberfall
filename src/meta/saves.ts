@@ -14,6 +14,7 @@ import {
 import { settingsRecord, type Settings } from '../core/settings';
 import { runRecord, type RunSave } from '../systems/runSave';
 import { metaRecord, type MetaState } from './meta';
+import { addPlayLog, playLogRecord, type PlayLogRun } from './playlog';
 
 export class Saves {
   readonly store: KeyValueStore;
@@ -75,10 +76,32 @@ export class Saves {
     this.meta = loadRecord(this.store, metaRecord).value;
   }
 
+  /** Run stats (playlog.ts): adds a finished run. */
+  addPlayLog(run: PlayLogRun): void {
+    const r = loadRecord(this.store, playLogRecord);
+    addPlayLog(r.value, run);
+    saveRecord(this.store, playLogRecord, r.value);
+  }
+
+  /** Run stats as a file's text (Settings → Data → Export run stats). */
+  playLogText(): string {
+    const runs = loadRecord(this.store, playLogRecord).value.runs;
+    return JSON.stringify(
+      { game: 'emberfall', kind: 'playlog', exported: new Date().toISOString(), runs },
+      null,
+      1,
+    );
+  }
+
+  playLogCount(): number {
+    return loadRecord(this.store, playLogRecord).value.runs.length;
+  }
+
   /** Settings → Data → Reset all progress: progress and the saved run go; settings stay. */
   resetProgress(): void {
     clearRecord(this.store, metaRecord);
     clearRecord(this.store, runRecord);
+    clearRecord(this.store, playLogRecord);
     this.meta = loadRecord(this.store, metaRecord).value;
   }
 

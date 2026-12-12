@@ -4,6 +4,7 @@
  * The Run scene adds it to the save when the run ends.
  */
 import type { World } from '../systems/world';
+import { trackPlayLog, type FightLog, type OpenFight } from './playlog';
 
 export interface RunTally {
   /** Kills by enemy id (the Bestiary). */
@@ -35,6 +36,12 @@ export interface RunTally {
   floorStarts: Record<number, number>;
   /** Rooms entered on the current floor, in the order Wick went through them. */
   route: number[];
+  // Run stats from real play (playlog.ts):
+  fights: FightLog[];
+  fight: OpenFight | null;
+  /** Half hearts lost to each source, and on each floor. */
+  hitSources: Record<string, number>;
+  floorHits: Record<number, number>;
 }
 
 export function newTally(): RunTally {
@@ -57,6 +64,10 @@ export function newTally(): RunTally {
     roomsCleared: 0,
     floorStarts: {},
     route: [],
+    fights: [],
+    fight: null,
+    hitSources: {},
+    floorHits: {},
   };
 }
 
@@ -67,6 +78,7 @@ const addOnce = (list: string[], id: string): void => {
 /** Keeps `w.tally` up to date from the World's own events. */
 export function trackTally(w: World): void {
   const bus = w.bus;
+  trackPlayLog(w);
   bus.on('enemyKilled', (e) => {
     const t = w.tally;
     t.kills[e.defId] = (t.kills[e.defId] ?? 0) + 1;

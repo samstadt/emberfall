@@ -1,4 +1,6 @@
 /** Resolution and scaling. One room plus its wall border is the whole screen: 272 × 176. */
+/** The game's version, written into run stats (playlog.ts). */
+export const GAME_VERSION = '1.1.0';
 export const BASE_WIDTH = 272;
 export const BASE_HEIGHT = 176;
 

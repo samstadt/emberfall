@@ -259,6 +259,12 @@ export class SettingsScene extends Phaser.Scene {
             hint: 'Downloads your progress and settings as a file.',
           },
           {
+            label: 'Export run stats',
+            confirm: () => this.exportPlayLog(),
+            hint: () =>
+              `Your last ${this.services.saves.playLogCount()} runs as a file: fight times, hits, deaths.`,
+          },
+          {
             label: 'Import save',
             confirm: () => this.importSave(),
             hint: 'Replaces your progress and settings with a saved file.',
@@ -329,6 +335,27 @@ export class SettingsScene extends Phaser.Scene {
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       this.flash('SAVE EXPORTED.');
+    } catch {
+      this.flash('THE BROWSER WOULD NOT SAVE THE FILE.');
+    }
+  }
+
+  private exportPlayLog(): void {
+    const s = this.services;
+    if (!s.saves.playLogCount()) {
+      this.flash('NO RUNS RECORDED YET.');
+      return;
+    }
+    try {
+      const url = URL.createObjectURL(new Blob([s.saves.playLogText()], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `emberfall-runs-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      this.flash('RUN STATS EXPORTED.');
     } catch {
       this.flash('THE BROWSER WOULD NOT SAVE THE FILE.');
     }

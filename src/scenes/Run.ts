@@ -36,7 +36,8 @@ import {
 } from '../systems/roomLoader';
 import { edgeTiles } from '../systems/finale';
 import { hazardPhase } from '../systems/terrain';
-import { BASE_HEIGHT, BASE_WIDTH } from '../config';
+import { BASE_HEIGHT, BASE_WIDTH, GAME_VERSION } from '../config';
+import { finishPlayLog } from '../meta/playlog';
 import { World } from '../systems/world';
 import type { GameOverData } from './GameOver';
 import { buildSummary } from '../meta/summary';
@@ -706,6 +707,20 @@ export class RunScene extends Phaser.Scene {
       counts: this.mode !== 'seeded' && this.mode !== 'practice' && !this.usedCommands,
     };
     recordRun(s.saves.meta, summary);
+    // Run stats for balance work (Settings → Data → Export run stats).
+    s.saves.addPlayLog(
+      finishPlayLog(w, {
+        game: GAME_VERSION,
+        date: summary.record.date,
+        mode: this.mode,
+        won: e.won,
+        ending: e.ending,
+        cause: summary.record.cause,
+        floor: e.floor,
+        seconds: summary.record.seconds,
+        cheated: this.usedCommands,
+      }),
+    );
     const fresh = earnUnlocks(
       s.saves.meta,
       s.data.unlocks,
