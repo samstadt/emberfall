@@ -1,8 +1,38 @@
 # Desktop app notes (Windows first)
 
-Status on 2026-12-11: **nothing is added to the project yet.** The game is a web page in `dist/`. Which wrapper
-turns it into a Windows app is Steve's choice (Electron or Tauri), because either one adds dependencies and §0
-says to ask first. These notes say what each choice means and what the work is once it's made.
+## Status (2026-12-12): the Windows app is built with Electron
+
+Steve picked Electron. `npm run dist:win` makes, in `release/desktop/`:
+
+- `Emberfall-<version>-portable.exe`: one file, nothing to install. Double-click it to play. It unpacks itself to a
+  temp folder each launch, so the first few seconds are a little slower than an installed app.
+- `Emberfall-<version>-win.zip`: the same app unpacked. Unzip anywhere and run `Emberfall.exe` (starts faster).
+
+`npm run desktop` builds the game and opens it in Electron on the machine you're on (Mac, Linux or Windows).
+
+How it's put together:
+
+- `desktop/main.cjs`: one window, sized to the biggest whole multiple of 544 × 352 that fits 90% of the screen, no
+  menu bar, F11 for fullscreen, sound allowed to start at once, one copy at a time, links open in the real browser.
+  The game is served from `dist/` through an `app://` scheme so it has a fixed origin: saves (localStorage) stay
+  between launches, in `%APPDATA%\Emberfall` on Windows. Nothing outside `dist/` can be read, and Chromium's
+  component updater is off, so the app makes no network requests.
+- `desktop/icon.png`: Wick, the same picture as the Mac app's icon; electron-builder turns it into the `.ico`.
+- `package.json` `build` block (electron-builder): app id `com.emberfall.game`, packs only `dist/`, `desktop/` and
+  `package.json` (Phaser moved to devDependencies because Vite bundles it; it was being copied into the app).
+- The app uses the release build (`npm run build`): no debug console.
+
+Not done: a Setup installer (NSIS or MSI). electron-builder has to run the installer stub under Wine to make the
+uninstaller, and Wine crashes at start in this container ("free(): invalid pointer"), so the installer target was
+dropped. It can be added back (`"target": "nsis"`) and built on a Windows PC or a GitHub Actions Windows runner.
+The app isn't code-signed, so Windows SmartScreen will warn the first time (More info → Run anyway).
+
+Tested here: the Linux build of the same app starts headless, loads `app://emberfall/index.html`, shows the title,
+starts the tutorial, reads `atlas/manifest.json`, refuses files outside `dist/`, and keeps localStorage across a
+restart. The Windows `.exe` carries its icon and version info (Emberfall 1.1.0). It has not been run on Windows yet:
+the checklist below is for that first run.
+
+The notes below were written before the choice.
 
 ## What the game needs from a wrapper
 

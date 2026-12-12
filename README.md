@@ -40,6 +40,8 @@ npm run dev        # http://localhost:5173
 | `npm run balance`        | 20 bot runs set beside the §31 balance targets                                        |
 | `npm run perf`           | Simulation step time in the §30 worst case                                            |
 | `npm run make-rooms`     | Writes room templates from the layouts in `scripts/make-rooms.ts` (never overwrites)  |
+| `npm run desktop`        | Builds the game and opens it in Electron (the desktop app)                            |
+| `npm run dist:win`       | Builds the Windows app: a portable `.exe` and a zip in `release/desktop/`             |
 | `npm run playlog`        | Reads an exported run-stats file (`PLAYLOG=file.json`) and prints the balance report  |
 
 ## Controls
