@@ -100,8 +100,15 @@ export interface MoodDef {
   tollBars: number;
   /** Lowpass cutoff over the whole track, in Hz. */
   cutoff: number;
+  /** The lowest MIDI note the drone and toll go down to (laptop speakers play little under about 65 Hz). */
+  lowest: number;
   /** Tracks left as written (the win). */
   skip: string[];
+}
+
+/** How many octaves below a track's key note the mood's drone sits: one, unless that would go under `lowest`. */
+export function moodOctave(root: number, lowest: number): number {
+  return root - 12 >= lowest ? -1 : 0;
 }
 
 /** One thing a part plays: when (in steps from the top of its loop), for how long, and what. */
@@ -215,6 +222,7 @@ export function validateMusic(data: unknown): string[] {
         ['toll', 0, 1],
         ['tollBars', 1, 16],
         ['cutoff', 200, 20000],
+        ['lowest', 24, 60],
       ] as const) {
         const v = m[key];
         if (typeof v !== 'number' || v < min || v > max)

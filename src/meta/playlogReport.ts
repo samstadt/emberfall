@@ -2,7 +2,7 @@
  * Reads exported run stats (playlog.ts) and sums them up for balance work: how long fights and bosses take a
  * person, how many hits each floor costs, and what ends runs. `npm run playlog` prints it for a file.
  */
-import type { FightLog, PlayLogRun } from './playlog';
+import { runDifficulty, type FightLog, type PlayLogRun } from './playlog';
 
 const median = (xs: number[]): number => {
   if (!xs.length) return 0;
@@ -38,8 +38,9 @@ export interface PlayLogTotals {
   hitSources: [string, number][];
 }
 
-export function playLogTotals(all: PlayLogRun[]): PlayLogTotals {
-  const runs = all.filter((r) => !r.cheated && r.mode !== 'tutorial');
+/** Sums for one difficulty (Normal by default): Easy and Hard fights would skew the times balance is tuned from. */
+export function playLogTotals(all: PlayLogRun[], difficulty = 'normal'): PlayLogTotals {
+  const runs = counted(all).filter((r) => runDifficulty(r) === difficulty);
   const fights = runs.flatMap((r) => r.fights);
   const ordinary = fights.filter((f) => f.type === 'ordinary');
   const rooms = [...groupBy(ordinary, (f) => f.floor)]
@@ -89,25 +90,47 @@ export function playLogTotals(all: PlayLogRun[]): PlayLogTotals {
   };
 }
 
+/** "(easy)", "(seeded, hard)" and so on after a run's character; nothing for a Normal run. */
+function runTag(r: PlayLogRun): string {
+  const d = runDifficulty(r);
+  const tags = [r.mode !== 'normal' && r.mode !== d ? r.mode : '', d !== 'normal' ? d : ''].filter(Boolean);
+  return tags.length ? ` (${tags.join(', ')})` : '';
+}
+
 function firstFloor(fs: { boss: string; floor: number }[], id: string): number {
   return Math.min(...fs.filter((f) => f.boss === id).map((f) => f.floor));
+}
+
+/** Runs that count: no debug commands, not the tutorial. */
+function counted(all: PlayLogRun[]): PlayLogRun[] {
+  return all.filter((r) => !r.cheated && r.mode !== 'tutorial');
 }
 
 /** The report as Markdown. */
 export function playLogReport(all: PlayLogRun[]): string {
   const t = playLogTotals(all);
-  const runs = all.filter((r) => !r.cheated && r.mode !== 'tutorial');
+  const runs = counted(all);
+  const others = ['easy', 'hard']
+    .map((d) => {
+      const o = playLogTotals(all, d);
+      return o.runs ? `${o.runs} on ${d[0]!.toUpperCase()}${d.slice(1)} (${o.wins} won)` : '';
+    })
+    .filter(Boolean);
   const out: string[] = [];
   out.push(`# Emberfall run stats`, '');
   out.push(
-    `${t.runs} runs (${all.length - t.runs} left out: debug commands or the tutorial), ${t.wins} won.` +
+    `${runs.length} runs (${all.length - runs.length} left out: debug commands or the tutorial), ` +
+      `${runs.filter((r) => r.won).length} won.` +
       (runs.length ? ` Versions: ${[...new Set(runs.map((r) => r.game))].join(', ')}.` : ''),
+    '',
+    `The tables below use the ${t.runs} Normal run${t.runs === 1 ? '' : 's'} only` +
+      (others.length ? `; also played: ${others.join(', ')}.` : '.'),
     '',
   );
   out.push('## Runs', '');
   for (const r of runs)
     out.push(
-      `- ${r.date.slice(0, 16).replace('T', ' ')} ${r.character}${r.mode !== 'normal' ? ` (${r.mode})` : ''}: ` +
+      `- ${r.date.slice(0, 16).replace('T', ' ')} ${r.character}${runTag(r)}: ` +
         `${r.won ? `won (${r.ending})` : `out on floor ${r.floor} to ${r.cause || r.ending}`} in ${mins(r.seconds)}, ` +
         `${Object.values(r.floorHits).reduce((a, b) => a + b, 0) / 2} hearts lost, ${r.items} items`,
     );

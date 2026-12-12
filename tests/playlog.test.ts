@@ -111,6 +111,45 @@ describe('run stats from real play (after M8)', () => {
     expect(playLogReport(runs)).toContain('| 1 | 2 | 10.0 | 0.8 | 50% |');
   });
 
+  it('times only Normal runs; Easy and Hard runs are counted beside the tables', () => {
+    const base = {
+      ...end,
+      v: 1 as const,
+      seed: 'S',
+      character: 'wick',
+      floorSecs: {},
+      items: 3,
+      floorHits: {},
+      hitSources: {},
+    };
+    const fight = (secs: number) => ({
+      floor: 1,
+      type: 'ordinary',
+      tpl: 'a',
+      secs,
+      hits: 0,
+      cleared: true,
+      items: 0,
+    });
+    const runs: PlayLogRun[] = [
+      { ...base, fights: [fight(10)] },
+      { ...base, mode: 'easy', difficulty: 'easy', fights: [fight(4)] },
+      { ...base, mode: 'hard', fights: [fight(30)] }, // an older log, before the difficulty field
+      { ...base, mode: 'seeded', difficulty: 'hard', fights: [fight(30)] },
+    ];
+    expect(playLogTotals(runs).rooms[0]!.medianSecs).toBe(10);
+    expect(playLogTotals(runs, 'easy').runs).toBe(1);
+    expect(playLogTotals(runs, 'hard').runs).toBe(2);
+    const report = playLogReport(runs);
+    expect(report).toContain(
+      'The tables below use the 1 Normal run only; also played: 1 on Easy (0 won), 2 on Hard (0 won).',
+    );
+    expect(report).toContain('wick (seeded, hard)');
+    expect(report).toContain('wick (easy)');
+    const w = run('PLAYLOG7');
+    expect(finishPlayLog(w, end).difficulty).toBe('normal');
+  });
+
   it('a finished run becomes one log, kept in its own record, newest PLAYLOG_MAX', () => {
     const w = run('PLAYLOG4');
     intoFight(w);

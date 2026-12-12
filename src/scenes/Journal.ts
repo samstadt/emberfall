@@ -357,6 +357,7 @@ export class JournalScene extends Phaser.Scene {
   private markCol = 0;
   /** Music tab: the fight layer is on. */
   private fightLayer = false;
+  private shownFinished = false;
 
   /** Where each track plays in a run (biome tracks are named after their biome). */
   private trackPlace(id: string): string {
@@ -371,7 +372,7 @@ export class JournalScene extends Phaser.Scene {
     const playing = s.music.track;
     ids.forEach((id, i) => {
       const sel = this.inside && i === this.sel;
-      const on = playing === id;
+      const on = playing === id && !s.music.finished;
       const name = s.data.music.tracks[id]?.name ?? id;
       const y = TOP + i * 10;
       this.text(
@@ -383,11 +384,13 @@ export class JournalScene extends Phaser.Scene {
       this.text(150, y, this.trackPlace(id), PALETTE.stoneLight);
     });
     const y = TOP + ids.length * 10 + 6;
+    const sel = ids[this.inside ? this.sel : -1];
+    const none = sel !== undefined && (s.data.music.tracks[sel]?.combat.length ?? 0) === 0;
     this.text(
       10,
       y,
-      `Fight layer: ${this.fightLayer ? 'on' : 'off'}`,
-      this.fightLayer ? PALETTE.flareRed : PALETTE.stoneLight,
+      `Fight layer: ${this.fightLayer ? 'on' : 'off'}${none ? ' (this track has none)' : ''}`,
+      this.fightLayer && !none ? PALETTE.flareRed : PALETTE.stoneLight,
     );
     this.text(10, y + 10, 'The fight layer comes in while enemies are in the room.', PALETTE.stoneLight);
   }
@@ -477,6 +480,11 @@ export class JournalScene extends Phaser.Scene {
       this.messageMs -= delta;
       if (this.messageMs <= 0) this.redraw();
     }
+    // A track that plays once has ended: take its playing mark off.
+    if (this.tabName === 'Music' && this.services.music.finished !== this.shownFinished) {
+      this.shownFinished = this.services.music.finished;
+      this.redraw();
+    }
     if (!nav.up && !nav.down && !nav.left && !nav.right && !nav.confirm && !nav.back) return;
     this.services.synth.play(nav.back ? 'menuBack' : 'menuMove');
     if (!this.inside) this.onBar(nav);
@@ -522,7 +530,9 @@ export class JournalScene extends Phaser.Scene {
       const m = this.services.music;
       const id = m.trackIds[this.sel]!;
       if (nav.confirm) {
-        m.play(m.track === id ? null : id);
+        // Enter on the track playing stops it; on one that has played to its end (game over, the win), plays it again.
+        if (m.track === id && !m.finished) m.play(null);
+        else m.replay(id);
         m.setCombat(this.fightLayer);
       }
       if (nav.left || nav.right) {

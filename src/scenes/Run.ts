@@ -479,6 +479,9 @@ export class RunScene extends Phaser.Scene {
     this.spinSteps = 0;
     this.lastShotHit = -1;
     this.pops = [];
+    this.ripples = [];
+    this.wasWading = false;
+    this.wadeStep = -1;
     this.attackShow.clear();
     this.holdSteps = 0;
     this.costumes = new ImagePool(this, 'pixel', 12.1);
@@ -1290,6 +1293,7 @@ export class RunScene extends Phaser.Scene {
       this.fizzles.length = 0;
       this.stains.length = 0;
       this.pops.length = 0;
+      this.ripples.length = 0;
       this.attackShow.clear();
     }
     this.lanterns = [];

@@ -100,6 +100,16 @@ describe('Easy (difficulty levels, 2026-12-12)', () => {
     expect(new World({ seed: 'EASYEASY', data, hard: true, easy: true }).difficulty).toBe('hard');
   });
 
+  it('gives bosses less health on Easy', () => {
+    const n = new World({ seed: 'EASYBOSS', data, floor: 2 });
+    const e = new World({ seed: 'EASYBOSS', data, floor: 2, easy: true });
+    n.start();
+    e.start();
+    const bn = n.spawnEnemy('sexton', 8.5 * T, 3.5 * T, 0)!;
+    const be = e.spawnEnemy('sexton', 8.5 * T, 3.5 * T, 0)!;
+    expect(be.maxHp).toBeCloseTo(bn.maxHp * t.floorScaling.easyBossHpMult);
+  });
+
   it('gives flames without wax their extra heart in the hearts they live on', () => {
     for (const id of ['spark', 'soot', 'ghostlight']) {
       const n = new World({ seed: 'EASYHRTS', data, character: id });

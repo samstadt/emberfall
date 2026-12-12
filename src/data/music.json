@@ -10,6 +10,7 @@
     "toll": 0.45,
     "tollBars": 4,
     "cutoff": 2600,
+    "lowest": 36,
     "skip": ["victory"]
   },
   "tracks": {

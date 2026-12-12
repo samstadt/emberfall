@@ -51,3 +51,23 @@ only Ghostlight), and Easy runs earn unlocks and marks like Normal ones; only Ha
 - `generateFloor` takes a `Difficulty` ('easy' | 'normal' | 'hard') where it took a Hard flag.
 - Tests in `tests/modes.test.ts`: the numbers, the extra heart for every kind of flame, and fewer enemies with
   no champions and no empty rooms over floors 1, 3, 5 and 7.
+
+## Code review (2026-12-12, after delivery)
+
+Steve chose "Fix all 7".
+
+1. Journal → Music: a track that plays once (game over, the win) can be played again with one Enter
+   (`MusicPlayer.finished`, `MusicPlayer.replay`); its playing mark goes when it ends.
+2. Puddle ripples and the wading state are cleared on a new run and on a room change; before, a ring from an
+   old run could appear once the new run's step count reached the old one's.
+3. The Music tab says "(this track has none)" by the fight layer for the title, game over and the win.
+4. The drone and toll sit one octave under the key note only if that stays at or above `mood.lowest` (MIDI 36,
+   65 Hz), else at the key note: now 73–123 Hz on every track (was 41–73 Hz, under what laptop speakers play).
+   `moodOctave` in score.ts; tested.
+5. A track that plays once gets one drone note as long as the track (game over's drone rang about 4 s past
+   its end), and no toll if it is shorter than the toll's gap.
+6. Run stats record `difficulty`; the report's tables use Normal runs only and list Easy/Hard runs beside them
+   (`playLogTotals(runs, difficulty)`). Older logs read as Hard for Hard-mode runs, else Normal.
+7. Bosses have 20% less health on Easy (`floorScaling.easyBossHpMult` 0.8).
+
+516 tests; lint clean; music levels unchanged in range (peaks 0.14–0.29).

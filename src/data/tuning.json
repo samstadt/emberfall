@@ -206,6 +206,7 @@
     "easyHpMult": 0.75,
     "easyBudgetMult": 0.8,
     "easyChampionMult": 0,
+    "easyBossHpMult": 0.8,
     "gentleStart": { "floor": 1, "distance": 2, "budgetMult": 0.6, "minBudget": 2 }
   },
   "modes": {

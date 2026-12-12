@@ -1483,7 +1483,8 @@ export class World implements AiWorld {
   }
 
   private hpFor(def: EnemyDef, fodder: boolean): number {
-    if (def.boss) return def.hp * (this.trial?.bossHp ?? 1);
+    if (def.boss)
+      return def.hp * (this.trial?.bossHp ?? 1) * (this.easy ? this.tuning.floorScaling.easyBossHpMult : 1);
     if (def.hp <= 1) return def.hp;
     if (fodder) return def.hp * this.difficultyHpMult;
     return def.hp * this.enemyHpScale;

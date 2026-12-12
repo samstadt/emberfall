@@ -3,6 +3,7 @@ import {
   compilePattern,
   loopSteps,
   midiHz,
+  moodOctave,
   semitones,
   stepSeconds,
   TRACK_IDS,
@@ -72,6 +73,16 @@ describe('music.json', () => {
     const errors = validateMusic(bad);
     expect(errors.some((e) => e.includes('mood.tempo'))).toBe(true);
     expect(errors.some((e) => e.includes('mood.skip'))).toBe(true);
+  });
+
+  it("puts the mood's drone where laptop speakers reach (65 Hz and up)", () => {
+    const lowest = data.music.mood!.lowest;
+    expect(midiHz(lowest)).toBeGreaterThanOrEqual(65);
+    for (const [id, t] of Object.entries(data.music.tracks)) {
+      const note = t.root + moodOctave(t.root, lowest) * 12;
+      expect(note, id).toBeGreaterThanOrEqual(lowest);
+      expect(midiHz(note), id).toBeLessThan(130);
+    }
   });
 
   it('follows §28: combat in 0.5 s, out 2 s, 40% quieter when paused', () => {

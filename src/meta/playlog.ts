@@ -48,6 +48,8 @@ export interface PlayLogRun {
   seed: string;
   character: string;
   mode: string;
+  /** 'easy', 'normal' or 'hard' (left out in logs made before difficulty levels: read as 'hard' for Hard runs, else 'normal'). */
+  difficulty?: string;
   won: boolean;
   ending: string;
   cause: string;
@@ -165,6 +167,7 @@ export function finishPlayLog(
     seed: w.seed,
     character: w.character.id,
     mode: end.mode,
+    difficulty: w.difficulty,
     won: end.won,
     ending: end.ending,
     cause: end.cause,
@@ -196,6 +199,11 @@ export const playLogRecord: RecordKind<PlayLogState> = {
     return { runs: (data['runs'] as unknown[]).filter(isPlayLogRun).slice(-PLAYLOG_MAX) };
   },
 };
+
+/** A logged run's difficulty, for logs older than the field too. */
+export function runDifficulty(r: PlayLogRun): string {
+  return r.difficulty ?? (r.mode === 'hard' ? 'hard' : 'normal');
+}
 
 export function isPlayLogRun(r: unknown): r is PlayLogRun {
   return (

@@ -10,6 +10,7 @@ import {
   compilePattern,
   loopSteps,
   midiHz,
+  moodOctave,
   stepSeconds,
   type Drum,
   type MoodDef,
@@ -277,15 +278,20 @@ function prepare(
   for (const p of def.calm) add(p, gain);
   for (const p of def.combat) add(p, combatGain);
   if (dark) {
-    // A drone on the key note and its fifth an octave down, held under everything, two bars at a time; and a
-    // low bell on the key note every few bars.
+    // A drone on the key note and its fifth, low but where laptop speakers still reach (moodOctave), held under
+    // everything two bars at a time; and a low bell on the key note every few bars. A track that plays once gets
+    // one drone note as long as the track, so nothing rings on after it ends.
     const hold = (steps: number, first: string): string =>
       [first, ...Array<string>(steps - 1).fill('_')].join(' ');
     const rest = (steps: number, first: string): string =>
       [first, ...Array<string>(steps - 1).fill('.')].join(' ');
-    if (dark.drone > 0) add({ voice: 'pad', octave: -1, gain: dark.drone, pattern: hold(32, '0+4') }, gain);
-    if (dark.toll > 0)
-      add({ voice: 'bell', octave: -1, gain: dark.toll, pattern: rest(16 * dark.tollBars, '0') }, gain);
+    const octave = moodOctave(def.root, dark.lowest);
+    const once = def.loop === false;
+    const droneSteps = once ? loopSteps(def) : 32;
+    if (dark.drone > 0)
+      add({ voice: 'pad', octave, gain: dark.drone, pattern: hold(droneSteps, '0+4') }, gain);
+    if (dark.toll > 0 && (!once || loopSteps(def) >= 16 * dark.tollBars))
+      add({ voice: 'bell', octave, gain: dark.toll, pattern: rest(16 * dark.tollBars, '0') }, gain);
   }
   return {
     id,
@@ -350,6 +356,22 @@ export class MusicPlayer {
 
   get trackIds(): string[] {
     return Object.keys(this.def.tracks);
+  }
+
+  /** True once a track that plays once (game over, the win) has played to its end. */
+  get finished(): boolean {
+    return this.current !== null && this.current.id === this.wanted && this.current.done;
+  }
+
+  /** Plays a track from its start, even if it is the one playing or the one that just finished. */
+  replay(id: string): void {
+    const old = this.current;
+    if (old && old.id === id) {
+      old.done = true;
+      old.id = '';
+    }
+    this.play(id);
+    this.tick();
   }
 
   /** Changes track (with a short fade), or stops with `null`. Asking for the track already playing does nothing. */
