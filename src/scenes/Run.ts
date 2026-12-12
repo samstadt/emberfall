@@ -5,6 +5,7 @@
 import Phaser from 'phaser';
 import { ATLAS_COUNT_KEY, ATLAS_MANIFEST, ATLAS_NAMES, downloadAtlases, exportAtlases } from '../art/atlas';
 import { isPaletteKey, PALETTE } from '../art/palette';
+import { mix } from '../art/pix';
 import { addArt, hasArt, setArt } from '../art/sheet';
 import { BOSS_DEATH_FRAMES } from '../art/sprites/bosses';
 import { SPLATS } from '../art/sprites/effects';
@@ -160,6 +161,23 @@ const THICK_SHOT_TEXTURES = ['spark', 'eshot_cyan_thick', 'eshot_violet_thick', 
 /** How long a damage number floats (steps). */
 const DAMAGE_NUMBER_STEPS = 36;
 
+/** Puddles (wet floor from leaks): steps to spread as the drop lands, and the last steps over which they dry. */
+const PUDDLE_SPREAD_STEPS = 8;
+const PUDDLE_DRY_STEPS = 40;
+const RIPPLE_STEPS = 24;
+const WADE_DROP_STEPS = 12;
+const PUDDLE_RIM = mix(PALETTE.waterDeep, PALETTE.void, 0.45);
+const PUDDLE_BODY = PALETTE.waterDeep;
+const PUDDLE_DEEP = mix(PALETTE.waterDeep, PALETTE.waterLight, 0.45);
+const PUDDLE_SHINE = mix(PALETTE.waterLight, PALETTE.silver, 0.55);
+
+/** A fixed wobble in [-1, 1] for tile i (puddle shapes; looks only, so no seeded RNG is spent). */
+function jitter(i: number, salt: number): number {
+  let h = Math.imul(i + 1, 0x9e3779b1) ^ Math.imul(salt + 7, 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
+  return (((h ^ (h >>> 12)) >>> 0) / 0xffffffff) * 2 - 1;
+}
+
 function shotTexture(s: Projectile): string {
   if (s.flask) return 'flask';
   if (s.weapon === 'lob') return 'lob';
@@ -294,6 +312,11 @@ export class RunScene extends Phaser.Scene {
   private markSprites!: ImagePool;
   /** Shots bursting where they ended (§27: a 4-frame burst). */
   private pops: { x: number; y: number; t: number; color: number }[] = [];
+  /** Rings spreading where a leak's drop landed. */
+  private ripples: { x: number; y: number; step: number }[] = [];
+  /** Wick was in water on the last step drawn (for the splash stepping in). */
+  private wasWading = false;
+  private wadeStep = -1;
   private popSprites!: ImagePool;
   /** Step until which an enemy shows its attack frame, by enemy id. */
   private attackShow = new Map<number, number>();
@@ -1035,7 +1058,10 @@ export class RunScene extends Phaser.Scene {
       fx.burst(e.x, e.y, 6, PALETTE.silver, 0.3, 1.2, 12, 0.04);
     });
     bus.on('steamBurst', (e) => fx.burst(e.x, e.y, 14, PALETTE.cream, 0.2, 1.2, 30, -0.03, 2));
-    bus.on('leakDrip', (e) => fx.burst(e.x, e.y, 6, PALETTE.waterLight, 0.3, 1.1, 14, 0.04));
+    bus.on('leakDrip', (e) => {
+      fx.burst(e.x, e.y, 6, PALETTE.waterLight, 0.3, 1.1, 14, 0.04);
+      this.ripples.push({ x: e.x, y: e.y, step: this.world.step });
+    });
     bus.on('enemyHealed', (e) => fx.burst(e.x, e.y - 4, 2, PALETTE.violet, 0.2, 0.6, 14, -0.03));
     bus.on('bossPhase', (e) => {
       sfx.play('bossPhase');
@@ -1452,6 +1478,103 @@ export class RunScene extends Phaser.Scene {
 
   // ------------------------------------------------------------------ drawing
 
+  /**
+   * Floor a leak has wet, drawn as puddles: a blob on each wet tile, joined to wet neighbours, with a dark rim, a
+   * shine and a glint now and then. They spread for a moment as the drop lands and shrink as they dry. Shapes are
+   * drawn opaque in layers so overlapping blobs don't stack into darker seams.
+   */
+  private drawPuddles(g: Phaser.GameObjects.Graphics): void {
+    const w = this.world;
+    const room = w.room;
+    const T = room.tile;
+    const wetSteps = w.tuning.hazards.leak.wetSteps;
+    const cols = room.cols;
+    const radius = (i: number): number => {
+      const left = room.wet[i]!;
+      if (left === 0 || room.tiles[i] !== TILE_FLOOR) return 0;
+      const spread = Math.min(1, (wetSteps - left + 1) / PUDDLE_SPREAD_STEPS);
+      const dry = Math.min(1, left / PUDDLE_DRY_STEPS);
+      return (T / 2 - 1.5 + jitter(i, 0) * 1.2) * Math.min(spread, dry);
+    };
+    const wet: { i: number; x: number; y: number; r: number }[] = [];
+    for (let i = 0; i < room.wet.length; i++) {
+      const r = radius(i);
+      if (r < 1) continue;
+      const tx = i % cols;
+      const ty = (i - tx) / cols;
+      wet.push({ i, x: tx * T + T / 2 + jitter(i, 1), y: ty * T + T / 2 + jitter(i, 2), r });
+    }
+    if (wet.length === 0) return;
+    const layer = (color: number, grow: number): void => {
+      g.fillStyle(color, 1);
+      for (const p of wet) {
+        g.fillCircle(p.x, p.y, p.r + grow);
+        // Joined to the wet tile to the right and below: a band as wide as the smaller blob.
+        const tx = p.i % cols;
+        const right = tx + 1 < cols ? radius(p.i + 1) : 0;
+        const down = radius(p.i + cols);
+        if (right >= 1) {
+          const h = Math.min(p.r, right) * 0.8 + grow;
+          g.fillRect(p.x, p.y - h, T + jitter(p.i + 1, 1) - jitter(p.i, 1), h * 2);
+        }
+        if (down >= 1) {
+          const h = Math.min(p.r, down) * 0.8 + grow;
+          g.fillRect(p.x - h, p.y, h * 2, T + jitter(p.i + cols, 2) - jitter(p.i, 2));
+        }
+        // Four wet tiles round a corner: fill the middle, or it shows as a dry hole.
+        if (right >= 1 && down >= 1 && radius(p.i + cols + 1) >= 1) g.fillRect(p.x, p.y, T, T);
+        // Lumps on the edges that face dry floor, so the outline isn't a plain circle.
+        for (let d = 0; d < 4; d++) {
+          const n = p.i + [1, cols, -1, -cols][d]!;
+          if (n >= 0 && n < room.wet.length && radius(n) >= 1) continue;
+          const lump = p.r * (0.42 + 0.18 * jitter(p.i, 3 + d));
+          const out = p.r * (0.55 + 0.15 * jitter(p.i, 7 + d));
+          const side = jitter(p.i, 11 + d) * p.r * 0.45;
+          const dx = d === 0 ? 1 : d === 2 ? -1 : 0;
+          const dy = d === 1 ? 1 : d === 3 ? -1 : 0;
+          g.fillCircle(p.x + dx * out - dy * side, p.y + dy * out + dx * side, lump + grow);
+        }
+      }
+    };
+    layer(PUDDLE_RIM, 1);
+    layer(PUDDLE_BODY, 0);
+    layer(PUDDLE_DEEP, -3);
+    // Shine: a short streak up and to the left of each blob, and a glint that comes and goes.
+    for (const p of wet) {
+      // Not every tile, and not in the same spot, or the streaks line up in a grid.
+      if (p.r < 4 || jitter(p.i, 5) < -0.25) continue;
+      const sx = Math.round(p.x - p.r * (0.45 + 0.3 * jitter(p.i, 6)));
+      const sy = Math.round(p.y - p.r * (0.4 + 0.3 * jitter(p.i, 7)));
+      g.fillStyle(PUDDLE_SHINE, 0.9).fillRect(sx, sy, 3, 1);
+      g.fillStyle(PUDDLE_SHINE, 0.6).fillRect(sx + 4, sy, 1, 1);
+      if ((w.step + p.i * 13) % 80 < 10) g.fillStyle(PALETTE.silver, 0.9).fillRect(sx + 1, sy - 1, 1, 1);
+    }
+    // Rings where the drop just landed.
+    for (const r of this.ripples) {
+      const age = w.step - r.step;
+      if (age < 0 || age >= RIPPLE_STEPS) continue;
+      const f = age / RIPPLE_STEPS;
+      g.lineStyle(1, PUDDLE_SHINE, 0.7 * (1 - f)).strokeCircle(r.x, r.y, 2 + f * T * 1.2);
+    }
+    this.ripples = this.ripples.filter((r) => w.step - r.step < RIPPLE_STEPS);
+  }
+
+  /** Little splashes at Wick's feet: a bigger one stepping into water, then drops as he wades. */
+  private splashWade(): void {
+    const w = this.world;
+    const p = w.player;
+    if (w.step === this.wadeStep) return;
+    this.wadeStep = w.step;
+    const wading = p.onWater && p.state !== 'dead';
+    if (wading && !this.wasWading) {
+      this.particles.burst(p.x, p.y + 4, 7, PALETTE.waterLight, 0.4, 1.3, 12, 0.06);
+      this.particles.burst(p.x, p.y + 4, 3, PALETTE.silver, 0.3, 0.9, 10, 0.06);
+      this.services.synth.play('splash');
+    } else if (wading && Math.hypot(p.vx, p.vy) > 0.2 && w.step % WADE_DROP_STEPS === 0)
+      this.particles.burst(p.x, p.y + 5, 2, PALETTE.waterLight, 0.2, 0.7, 10, 0.05);
+    this.wasWading = wading;
+  }
+
   /** Live hazards over the room picture: wet floor, pistons, steam and drips. */
   private drawHazards(): void {
     const w = this.world;
@@ -1459,17 +1582,7 @@ export class RunScene extends Phaser.Scene {
     g.clear();
     const room = w.room;
     const T = room.tile;
-    g.fillStyle(PALETTE.waterLight, 0.45);
-    for (let i = 0; i < room.wet.length; i++) {
-      const left = room.wet[i]!;
-      if (left === 0 || room.tiles[i] !== TILE_FLOOR) continue;
-      const tx = i % room.cols;
-      const ty = (i - tx) / room.cols;
-      // Puddles shrink as they dry.
-      const k = Math.min(1, left / 40);
-      const inset = Math.round((1 - k) * 6);
-      g.fillRect(tx * T + inset, ty * T + inset, T - inset * 2, T - inset * 2);
-    }
+    this.drawPuddles(g);
     // Ink trails (Inkblots, ink waves), fading as they dry. Wax in the Chandlery (the biome's trailColor).
     const tc = w.biomeAt().trailColor;
     const trailColor = tc && isPaletteKey(tc) ? PALETTE[tc] : PALETTE.ink;
@@ -1585,6 +1698,7 @@ export class RunScene extends Phaser.Scene {
       cam.setScroll(Math.round(followX), Math.round(followY));
     }
     this.drawHazards();
+    this.splashWade();
 
     // Player
     const p = w.player;

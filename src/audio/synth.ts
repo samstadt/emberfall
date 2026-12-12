@@ -62,7 +62,8 @@ export type SfxName =
   | 'bell'
   | 'dash'
   | 'transform'
-  | 'whoosh';
+  | 'whoosh'
+  | 'splash';
 
 const MAX_INSTANCES = 4;
 const VARIED: ReadonlySet<SfxName> = new Set([
@@ -242,6 +243,12 @@ const VOICES: Record<SfxName, Voice> = {
   hop: (k, t, p) => {
     tone(k, t, 'sine', 200 * p, 420 * p, 0.12, 0.08);
     return 0.12;
+  },
+  splash: (k, t, p) => {
+    // Stepping into a puddle: a quick wet slap and a small plip.
+    noise(k, t, 0.08, 0.07, 2600 * p, 1.2, 'bandpass', 1400 * p);
+    tone(k, t + 0.02, 'sine', 900 * p, 1500 * p, 0.05, 0.04);
+    return 0.1;
   },
   land: (k, t, p) => {
     noise(k, t, 0.12, 0.14, 600 * p, 1, 'lowpass');

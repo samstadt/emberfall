@@ -112,7 +112,7 @@ Copy an existing one to start.
 - **Size:** 15 × 9 tiles of 16 × 16 px. That's the floor inside the walls; the game adds the walls and doors.
 - **Layers:** `tiles` (floor art, unused for now), `collision` (tile layer) and `objects` (object layer).
 - **Collision tiles** come from the embedded `collision` tileset, whose tiles have the type `rock`, `pit` or
-  `water`. Empty means floor. Pits block walking but not shots; rocks block both; water slows Wick by 15%.
+  `water`. Empty means floor. Pits block walking but not shots; rocks block both; water slows Wick by 25%.
 - **Objects** are points: `enemy` with a property `enemy` (an id from `enemies.json`) or `pool` (a biome id: the
   generator buys enemies from that biome's pool with the room's budget), `boss`, `trapdoor`, and for special rooms
   `pedestal` (where an item appears), `shop_item`, `shop_pickup` and `statue`.

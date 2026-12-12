@@ -1,6 +1,7 @@
 /**
- * The Journal (§23): Relics, Bestiary, Lore, Characters, History and Stats. Left/right switches tabs on the
- * tab bar; Down goes into the tab. Read-only: it shows the save, it never changes it (except copying a seed).
+ * The Journal (§23): Relics, Bestiary, Lore, Characters, History, Stats and Music. Left/right switches tabs on
+ * the tab bar; Down goes into the tab. Read-only: it shows the save, it never changes it (except copying a seed).
+ * Music is a player for every track, with its fight layer on or off.
  */
 import Phaser from 'phaser';
 import { addArt, hasArt } from '../art/sheet';
@@ -27,7 +28,17 @@ const MARK_CODE: Record<string, string> = {
   daily: 'DY',
 };
 
-const TABS = ['Relics', 'Bestiary', 'Lore', 'Characters', 'History', 'Stats'] as const;
+/** Where the tracks that aren't a biome's play. */
+const TRACK_PLACE: Record<string, string> = {
+  title: 'The title screen',
+  miniboss: 'Mini-bosses (odd floors)',
+  boss: 'Bosses (even floors)',
+  finale: 'The last fight',
+  gameover: 'Snuffed out',
+  victory: 'A won run',
+};
+
+const TABS = ['Relics', 'Bestiary', 'Lore', 'Characters', 'History', 'Stats', 'Music'] as const;
 type Tab = (typeof TABS)[number];
 
 const TOP = 24;
@@ -71,6 +82,7 @@ export class JournalScene extends Phaser.Scene {
   create(): void {
     this.services = this.registry.get(SERVICES_KEY) as Services;
     this.tab = 0;
+    this.fightLayer = false;
     this.inside = false;
     this.sel = 0;
     this.scroll = 0;
@@ -169,6 +181,8 @@ export class JournalScene extends Phaser.Scene {
         return this.meta.history.length;
       case 'Stats':
         return 0;
+      case 'Music':
+        return this.services.music.trackIds.length;
     }
   }
 
@@ -209,6 +223,10 @@ export class JournalScene extends Phaser.Scene {
         break;
       case 'Stats':
         this.drawStats();
+        break;
+      case 'Music':
+        this.drawMusic();
+        if (this.inside) footer = 'ENTER PLAY OR STOP   LEFT/RIGHT FIGHT LAYER   ESC BACK';
         break;
     }
     if (this.messageMs > 0) footer = this.message;
@@ -337,6 +355,49 @@ export class JournalScene extends Phaser.Scene {
   }
 
   private markCol = 0;
+  /** Music tab: the fight layer is on. */
+  private fightLayer = false;
+
+  /** Where each track plays in a run (biome tracks are named after their biome). */
+  private trackPlace(id: string): string {
+    const biome = this.services.data.biomes.find((b) => b.id === id);
+    if (biome) return biome.name;
+    return TRACK_PLACE[id] ?? '';
+  }
+
+  private drawMusic(): void {
+    const s = this.services;
+    const ids = s.music.trackIds;
+    const playing = s.music.track;
+    ids.forEach((id, i) => {
+      const sel = this.inside && i === this.sel;
+      const on = playing === id;
+      const name = s.data.music.tracks[id]?.name ?? id;
+      const y = TOP + i * 10;
+      this.text(
+        10,
+        y,
+        `${sel ? '>' : ' '} ${on ? '~' : ' '} ${name}`,
+        sel ? PALETTE.amber : on ? PALETTE.yellow : PALETTE.wax,
+      );
+      this.text(150, y, this.trackPlace(id), PALETTE.stoneLight);
+    });
+    const y = TOP + ids.length * 10 + 6;
+    this.text(
+      10,
+      y,
+      `Fight layer: ${this.fightLayer ? 'on' : 'off'}`,
+      this.fightLayer ? PALETTE.flareRed : PALETTE.stoneLight,
+    );
+    this.text(10, y + 10, 'The fight layer comes in while enemies are in the room.', PALETTE.stoneLight);
+  }
+
+  /** Leaving the Journal: back to the title music, without the fight layer. */
+  private resetMusic(): void {
+    this.fightLayer = false;
+    this.services.music.setCombat(false);
+    this.services.music.play('title');
+  }
 
   private drawHistory(): void {
     const runs = this.meta.history;
@@ -425,6 +486,7 @@ export class JournalScene extends Phaser.Scene {
 
   private onBar(nav: Nav): void {
     if (nav.back) {
+      this.resetMusic();
       this.scene.start('Title');
       return;
     }
@@ -455,6 +517,18 @@ export class JournalScene extends Phaser.Scene {
         else this.sel -= COLS;
       }
       return;
+    }
+    if (this.tabName === 'Music') {
+      const m = this.services.music;
+      const id = m.trackIds[this.sel]!;
+      if (nav.confirm) {
+        m.play(m.track === id ? null : id);
+        m.setCombat(this.fightLayer);
+      }
+      if (nav.left || nav.right) {
+        this.fightLayer = !this.fightLayer;
+        m.setCombat(this.fightLayer);
+      }
     }
     if (this.tabName === 'Characters') {
       if (nav.left) this.markCol = Math.max(0, this.markCol - 1);
