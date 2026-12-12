@@ -58,12 +58,12 @@
     "id": "undertow",
     "name": "Ghostlight",
     "goal": "Beat the Undertow.",
-    "reward": "Ghostlight, and Hard mode.",
+    "reward": "Ghostlight.",
     "condition": {
       "type": "boss",
       "id": "undertow"
     },
-    "gives": ["character:ghostlight", "mode:hard"]
+    "gives": ["character:ghostlight"]
   },
   {
     "id": "soot",

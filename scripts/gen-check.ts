@@ -48,7 +48,7 @@ it(`gen-check: ${SEEDS} seeds per floor`, () => {
         const t0 = performance.now();
         let layout: FloorLayout;
         try {
-          layout = generateFloor(streams, floor, data, {}, 1, false, branches);
+          layout = generateFloor(streams, floor, data, {}, 1, 'normal', branches);
         } catch (err) {
           // Count it and keep going, so the report names the seed.
           bad++;
@@ -67,7 +67,7 @@ it(`gen-check: ${SEEDS} seeds per floor`, () => {
         // Determinism: the same seed and floor must give exactly the same floor.
         const again = new RngStreams(seed);
         again.reseedFloor(floor);
-        if (fingerprint(generateFloor(again, floor, data, {}, 1, false, branches)) !== fingerprint(layout))
+        if (fingerprint(generateFloor(again, floor, data, {}, 1, 'normal', branches)) !== fingerprint(layout))
           errors.push('regenerating gave a different floor');
         if (errors.length) {
           bad++;
@@ -99,7 +99,7 @@ it(`gen-check: ${SEEDS} seeds per floor`, () => {
           streams.reseedFloor(floor);
           const t0 = performance.now();
           try {
-            const l = generateFloor(streams, floor, data, {}, mult, false, branches);
+            const l = generateFloor(streams, floor, data, {}, mult, 'normal', branches);
             dMs += performance.now() - t0;
             dRooms += l.rooms.length;
             const errors = validateFloor(l, data);

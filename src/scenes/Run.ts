@@ -136,21 +136,27 @@ export interface RunData {
   /** Continue: the saved run. */
   resume?: RunSave;
   /**
-   * 'hard', 'daily', 'practice' (a Daily tried again), 'trial:<id>' (§24) or 'tutorial'. Left out: 'seeded' with a seed,
+   * 'easy', 'hard', 'daily', 'practice' (a Daily tried again), 'trial:<id>' (§24) or 'tutorial'. Left out: 'seeded' with a seed,
    * else 'normal'. A Daily or practice run also gives its seed and character.
    */
   mode?: string;
-  /** A seeded run played on Hard (its mode stays 'seeded'). */
+  /** A seeded run played on Hard or Easy (its mode stays 'seeded'). */
   hard?: boolean;
+  easy?: boolean;
 }
 
 /** The tutorial floor (tutorial.json). It never counts as a run: no history, no unlocks, no save. */
 export const TUTORIAL_MODE = 'tutorial';
 
 /** The World options a run mode switches on. */
-function modeOptions(mode: string, hard = false): { hard?: boolean; trial?: string; tutorial?: boolean } {
+function modeOptions(
+  mode: string,
+  hard = false,
+  easy = false,
+): { hard?: boolean; easy?: boolean; trial?: string; tutorial?: boolean } {
   if (mode === TUTORIAL_MODE) return { tutorial: true };
   if (mode === 'hard' || hard) return { hard: true };
+  if (mode === 'easy' || easy) return { easy: true };
   if (mode.startsWith('trial:')) return { trial: mode.slice('trial:'.length) };
   return {};
 }
@@ -356,7 +362,7 @@ export class RunScene extends Phaser.Scene {
         character: resume.character,
         resume: resume.checkpoint,
         locked: typeof locked === 'string' && locked ? locked.split('|') : [],
-        ...modeOptions(this.mode, resume.options['hard'] === true),
+        ...modeOptions(this.mode, resume.options['hard'] === true, resume.options['easy'] === true),
       });
       this.cheated = resume.options['cheated'] === true;
     } else {
@@ -378,7 +384,7 @@ export class RunScene extends Phaser.Scene {
         ...(data.character ? { character: data.character } : {}),
         // A Daily is the same tower for everyone (§24): nothing is locked in it, whatever this save has opened.
         locked: daily || tutorial ? [] : lockedKeys(s.saves.meta, s.data.unlocks),
-        ...modeOptions(this.mode, data.hard),
+        ...modeOptions(this.mode, data.hard, data.easy),
       });
       this.cheated = false;
       if (this.mode === 'daily') {
@@ -642,12 +648,19 @@ export class RunScene extends Phaser.Scene {
     if (seed) {
       d.seed = seed;
       if (w.hard) d.hard = true;
+      if (w.easy) d.easy = true;
     } else if (this.mode === 'daily' || this.mode === 'practice') {
       d.seed = w.seed;
       d.mode = 'practice';
-    } else if (this.mode === 'hard' || this.mode === TUTORIAL_MODE || this.mode.startsWith('trial:'))
+    } else if (
+      this.mode === 'hard' ||
+      this.mode === 'easy' ||
+      this.mode === TUTORIAL_MODE ||
+      this.mode.startsWith('trial:')
+    )
       d.mode = this.mode;
     else if (w.hard) d.mode = 'hard';
+    else if (w.easy) d.mode = 'easy';
     this.scene.restart(d);
   }
 
@@ -669,6 +682,7 @@ export class RunScene extends Phaser.Scene {
       options: {
         mode: this.mode,
         hard: w.hard,
+        easy: w.easy,
         cheated: this.usedCommands,
         locked: [...w.locked].join('|'),
       },

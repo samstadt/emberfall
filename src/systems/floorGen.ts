@@ -101,6 +101,9 @@ function weightedPick<T>(rng: Rng, items: readonly T[], weight: (t: T) => number
   return items[items.length - 1];
 }
 
+/** How hard a run is: Easy and Hard are chosen on the character screen; everything else plays Normal. */
+export type Difficulty = 'easy' | 'normal' | 'hard';
+
 /** Generate a floor. `streams` must already be reseeded for this floor (RngStreams.reseedFloor). */
 /** Chances that change during a run (the Observatory's), by room type id. */
 export type ChanceOverrides = Readonly<Record<string, number>>;
@@ -112,8 +115,8 @@ export function generateFloor(
   chances: ChanceOverrides = {},
   /** Doubled Floor (§17): about this many times the rooms. */
   roomsMult = 1,
-  /** Hard mode (§24): more enemies, more champions. */
-  hard = false,
+  /** Easy: fewer enemies, no champions. Hard (§24): more enemies, more champions. */
+  difficulty: Difficulty = 'normal',
   /** The alternate paths this run took (biomeForFloor). */
   branches: readonly string[] = [],
 ): FloorLayout {
@@ -388,7 +391,7 @@ export function generateFloor(
   // Links to hidden rooms stay in `links` (a cracked wall until a flare opens it, Milestone 3);
   // visibleDoors() below leaves them out.
 
-  assignContents(streams, floor, data, biome, rooms, hard);
+  assignContents(streams, floor, data, biome, rooms, difficulty);
   return {
     seed: streams.seed,
     floor,
@@ -582,13 +585,18 @@ function assignContents(
   data: GameData,
   biome: BiomeDef,
   rooms: FloorRoom[],
-  hard: boolean,
+  difficulty: Difficulty,
 ): void {
   const rng = streams.get('roomContents');
   const fs = data.tuning.floorScaling;
   const at = (list: readonly number[]): number => list[Math.min(floor, list.length) - 1] ?? 0;
-  const budgetMult = (at(fs.roomBudget) || 1) * (hard ? fs.hardBudgetMult : 1);
-  const championChance = at(fs.championChance) + (hard ? fs.hardChampionBonus : 0);
+  const budgetMult =
+    (at(fs.roomBudget) || 1) *
+    (difficulty === 'hard' ? fs.hardBudgetMult : difficulty === 'easy' ? fs.easyBudgetMult : 1);
+  const championChance =
+    difficulty === 'hard'
+      ? at(fs.championChance) + fs.hardChampionBonus
+      : at(fs.championChance) * (difficulty === 'easy' ? fs.easyChampionMult : 1);
   /** Champions are rolled per spawn, after the room's enemies are bought. */
   const champion = (id: string): ChampionTrait | undefined => {
     const def = data.enemies.get(id);
@@ -650,7 +658,7 @@ function assignContents(
     );
     // A gentler start (Steve, after M8): floor 1's rooms near the start get easy templates and fewer enemies.
     const gs = fs.gentleStart;
-    const gentle = !hard && floor === gs.floor && r.distance <= gs.distance;
+    const gentle = difficulty !== 'hard' && floor === gs.floor && r.distance <= gs.distance;
     const usual = Math.min(5, Math.max(1, 1 + Math.round((r.distance / maxDist) * 4)));
     const want = gentle ? Math.max(1, usual - 1) : usual;
     const near = fits.filter((t) => Math.abs(t.difficulty - want) <= 1);
@@ -667,6 +675,8 @@ function assignContents(
     let budget = (biome.budgetByDifficulty[tpl.difficulty - 1] ?? 3) * budgetMult;
     // Smaller, but never so small that a room is left with nobody in it.
     if (gentle) budget = Math.max(gs.minBudget, budget * gs.budgetMult);
+    // Easy's smaller budgets get the same floor, so its rooms are never empty either.
+    else if (difficulty === 'easy') budget = Math.max(gs.minBudget, budget);
     rng.shuffle(poolPoints);
     for (const pt of poolPoints) {
       const affordable = (pools.get(pt.pool) ?? []).filter((e) => e.budgetCost <= budget);

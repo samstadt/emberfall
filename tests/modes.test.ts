@@ -67,7 +67,7 @@ describe('Hard mode (§24)', () => {
       ] as const) {
         const s = new RngStreams(`HARDGEN${i}`);
         s.reseedFloor(5);
-        const l = generateFloor(s, 5, data, {}, 1, isHard);
+        const l = generateFloor(s, 5, data, {}, 1, isHard ? 'hard' : 'normal');
         let n = 0;
         let c = 0;
         for (const r of l.rooms)
@@ -80,6 +80,60 @@ describe('Hard mode (§24)', () => {
       }
     expect(hard).toBeGreaterThan(normal);
     expect(champsH).toBeGreaterThan(champsN);
+  });
+});
+
+describe('Easy (difficulty levels, 2026-12-12)', () => {
+  it('has weaker enemies, cheaper shops, more pickups, the usual Alcove chance and an extra heart', () => {
+    const n = new World({ seed: 'EASYEASY', data, floor: 3 });
+    const e = new World({ seed: 'EASYEASY', data, floor: 3, easy: true });
+    expect(e.difficulty).toBe('easy');
+    expect(n.difficulty).toBe('normal');
+    expect(e.enemyHpScale).toBeCloseTo(n.enemyHpScale * t.floorScaling.easyHpMult);
+    expect(e.price(20)).toBe(Math.round(20 * t.modes.easyShopPriceMult));
+    expect(e.pickupMult).toBe(t.modes.easyPickupMult);
+    n.bossHit = e.bossHit = true;
+    n.floorHits = e.floorHits = 1;
+    expect(alcoveChance(e)).toBeCloseTo(alcoveChance(n));
+    expect(e.player.health.waxContainers).toBe(n.player.health.waxContainers + t.modes.easyExtraHearts);
+    // Hard wins if both are asked for.
+    expect(new World({ seed: 'EASYEASY', data, hard: true, easy: true }).difficulty).toBe('hard');
+  });
+
+  it('gives flames without wax their extra heart in the hearts they live on', () => {
+    for (const id of ['spark', 'soot', 'ghostlight']) {
+      const n = new World({ seed: 'EASYHRTS', data, character: id });
+      const e = new World({ seed: 'EASYHRTS', data, character: id, easy: true });
+      expect(e.player.health.waxContainers, id).toBe(0);
+      expect(e.player.health.totalHalves, id).toBe(n.player.health.totalHalves + 2 * t.modes.easyExtraHearts);
+    }
+  });
+
+  it('buys fewer enemies per room, no champions, and never leaves a room empty', () => {
+    let normal = 0;
+    let easy = 0;
+    let champs = 0;
+    for (const floor of [1, 3, 5, 7])
+      for (let i = 0; i < 12; i++)
+        for (const diff of ['normal', 'easy'] as const) {
+          const s = new RngStreams(`EASYGEN${floor}${i}`);
+          s.reseedFloor(floor);
+          const l = generateFloor(s, floor, data, {}, 1, diff);
+          for (const r of l.rooms) {
+            if (r.type !== 'ordinary') continue;
+            const tpl = data.templates.get(r.templateId!);
+            if (diff === 'easy' && !tpl?.tags.includes('no-enemies'))
+              expect(r.spawns.length, r.templateId).toBeGreaterThan(0);
+            for (const sp of r.spawns) {
+              if (diff === 'easy') {
+                easy++;
+                if (sp.champion) champs++;
+              } else normal++;
+            }
+          }
+        }
+    expect(easy).toBeLessThan(normal * 0.95);
+    expect(champs).toBe(0);
   });
 });
 

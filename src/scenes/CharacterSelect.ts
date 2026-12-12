@@ -3,6 +3,7 @@
  * stats, hearts and twist, and an optional seed. Left/right picks, Enter starts, Down goes to the seed.
  */
 import Phaser from 'phaser';
+import type { Difficulty } from '../systems/floorGen';
 import { addArt } from '../art/sheet';
 import { PALETTE } from '../art/palette';
 import { BASE_HEIGHT, BASE_WIDTH } from '../config';
@@ -28,15 +29,26 @@ const STAT_LABEL: Record<StatName, string> = {
 const SPACING = 40;
 const ROW_Y = 38;
 
+const DIFFICULTIES: readonly Difficulty[] = ['easy', 'normal', 'hard'];
+const DIFFICULTY_TINT: Record<Difficulty, number> = {
+  easy: PALETTE.seafoam,
+  normal: PALETTE.stoneLight,
+  hard: PALETTE.flareRed,
+};
+const DIFFICULTY_HINT: Record<Difficulty, string> = {
+  easy: 'EASY: WEAKER, FEWER ENEMIES, AN EXTRA HEART, CHEAPER SHOPS',
+  normal: 'NORMAL: THE TOWER AS IT IS. LEFT/RIGHT FOR EASY OR HARD',
+  hard: 'HARD: TOUGHER FLOORS, FEWER PICKUPS, DEARER SHOPS',
+};
+
 export class CharacterSelectScene extends Phaser.Scene {
   private services!: Services;
   private chars: CharacterDef[] = [];
   private locked = new Set<string>();
   private index = 0;
-  /** 0: the characters, 1: Normal or Hard (once Hard is open), 2: the seed. */
+  /** 0: the characters, 1: the difficulty, 2: the seed. */
   private row = 0;
-  private hard = false;
-  private hardOpen = false;
+  private difficulty: Difficulty = 'normal';
   private modeText!: Phaser.GameObjects.BitmapText;
   private seed = '';
   private typing = false;
@@ -70,9 +82,9 @@ export class CharacterSelectScene extends Phaser.Scene {
       0,
       this.chars.findIndex((c) => c.id === last && !this.locked.has(c.id)),
     );
-    this.hardOpen = !lockedKeys(s.saves.meta, s.data.unlocks).includes('mode:hard');
-    // Hard stays chosen from the last run on Hard.
-    this.hard = this.hardOpen && s.saves.meta.history[0]?.mode === 'hard';
+    // The difficulty stays as the last run's (Easy or Hard); anything else starts on Normal.
+    const lastMode = s.saves.meta.history[0]?.mode;
+    this.difficulty = lastMode === 'easy' || lastMode === 'hard' ? lastMode : 'normal';
     this.row = 0;
     this.seed = '';
     this.typing = false;
@@ -101,8 +113,8 @@ export class CharacterSelectScene extends Phaser.Scene {
       .setCenterAlign()
       .setTint(PALETTE.cream);
     this.modeText = this.add.bitmapText(cx - 4, 146, FONT_KEY, '').setOrigin(1, 0);
-    this.seedText = this.add.bitmapText(this.hardOpen ? cx + 12 : cx, 146, FONT_KEY, '');
-    this.seedText.setOrigin(this.hardOpen ? 0 : 0.5, 0);
+    this.seedText = this.add.bitmapText(cx + 12, 146, FONT_KEY, '');
+    this.seedText.setOrigin(0, 0);
     this.hintText = this.add
       .bitmapText(cx, BASE_HEIGHT - 9, FONT_KEY, '')
       .setOrigin(0.5, 0)
@@ -148,16 +160,15 @@ export class CharacterSelectScene extends Phaser.Scene {
       .setText(`SEED  ${shown}${this.typing ? '<' : ''}`)
       .setTint(this.row === 2 ? (this.typing ? PALETTE.yellow : PALETTE.amber) : PALETTE.stoneLight);
     this.modeText
-      .setVisible(this.hardOpen)
-      .setText(`< ${this.hard ? 'HARD' : 'NORMAL'} >`)
-      .setTint(this.row === 1 ? PALETTE.amber : this.hard ? PALETTE.flareRed : PALETTE.stoneLight);
+      .setText(`< ${this.difficulty.toUpperCase()} >`)
+      .setTint(this.row === 1 ? PALETTE.amber : DIFFICULTY_TINT[this.difficulty]);
     this.hintText.setText(
       this.typing
         ? 'TYPE 8 CHARACTERS   BKSP DELETE   ENTER DONE'
         : this.row === 2
           ? 'ENTER TYPE A SEED (SEEDED RUNS DO NOT UNLOCK ANYTHING)'
           : this.row === 1
-            ? 'HARD: TOUGHER FLOORS, FEWER PICKUPS, DEARER SHOPS'
+            ? DIFFICULTY_HINT[this.difficulty]
             : 'LEFT/RIGHT CHOOSE   ENTER START   DOWN MORE   ESC BACK',
     );
     this.sprites.forEach((img) => img.setY(ROW_Y));
@@ -180,8 +191,9 @@ export class CharacterSelectScene extends Phaser.Scene {
     const d: RunData = { character: c.id };
     if (seed) {
       d.seed = seed;
-      if (this.hard) d.hard = true;
-    } else if (this.hard) d.mode = 'hard';
+      if (this.difficulty === 'hard') d.hard = true;
+      if (this.difficulty === 'easy') d.easy = true;
+    } else if (this.difficulty !== 'normal') d.mode = this.difficulty;
     this.scene.start('Run', d);
   }
 
@@ -215,18 +227,19 @@ export class CharacterSelectScene extends Phaser.Scene {
         this.index = (this.index + (nav.left ? -1 : 1) + n) % n;
         this.services.synth.play('menuMove');
       }
-      if (nav.down) this.row = this.hardOpen ? 1 : 2;
+      if (nav.down) this.row = 1;
       if (nav.confirm && this.ageMs > 200) this.start();
     } else if (this.row === 1) {
       if (nav.up) this.row = 0;
       if (nav.down) this.row = 2;
       if (nav.left || nav.right) {
-        this.hard = !this.hard;
+        const i = DIFFICULTIES.indexOf(this.difficulty) + (nav.left ? -1 : 1);
+        this.difficulty = DIFFICULTIES[Math.max(0, Math.min(DIFFICULTIES.length - 1, i))]!;
         this.services.synth.play('menuMove');
       }
       if (nav.confirm) this.start();
     } else {
-      if (nav.up) this.row = this.hardOpen ? 1 : 0;
+      if (nav.up) this.row = 1;
       if (nav.left || nav.right) {
         this.row = 0;
         this.index = (this.index + (nav.left ? -1 : 1) + n) % n;

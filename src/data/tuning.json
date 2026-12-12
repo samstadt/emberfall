@@ -203,12 +203,18 @@
     "hardHpMult": 1.2,
     "hardBudgetMult": 1.15,
     "hardChampionBonus": 0.05,
+    "easyHpMult": 0.75,
+    "easyBudgetMult": 0.8,
+    "easyChampionMult": 0,
     "gentleStart": { "floor": 1, "distance": 2, "budgetMult": 0.6, "minBudget": 2 }
   },
   "modes": {
     "hardPickupMult": 0.9,
     "hardShopPriceMult": 1.2,
     "hardAlcoveBase": 0.15,
+    "easyPickupMult": 1.2,
+    "easyShopPriceMult": 0.85,
+    "easyExtraHearts": 1,
     "dailyPerFloor": 1000,
     "dailyPerBoss": 500,
     "dailyPerGear": 10,

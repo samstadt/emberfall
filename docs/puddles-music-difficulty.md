@@ -35,3 +35,19 @@ Scales moved darker: the title, the Belfry, mini-bosses and game over from minor
 the Chandlery from dorian to minor; the finale from minor to harmonic minor. The Gearworks, the Well (phrygian),
 the Archive and the bosses (harmonic minor) already were. Loudness from `emberfallAudioCheck()` stayed in the
 same range (peaks 0.16–0.29 before and after, nothing near clipping); `validateMusic` checks the mood's numbers.
+
+## Difficulty levels
+
+Steve chose "Easy/Normal/Hard, all open" on the card: a new Easy, Hard open from the start (the Undertow now gives
+only Ghostlight), and Easy runs earn unlocks and marks like Normal ones; only Hard earns the Hard mark.
+
+- The character screen's mode row is always there: `< EASY | NORMAL | HARD >` with Left/Right; it starts on
+  the last run's Easy or Hard, else Normal. Seeded runs keep the choice (`RunData.easy`/`hard`); a saved run
+  remembers it (`options.easy`). Daily runs and Trials always play Normal. The history and end screen say "Easy".
+- Easy (tuning): `floorScaling.easyHpMult` 0.75 (enemy health, not bosses), `easyBudgetMult` 0.8 (enemies per
+  room, never below `gentleStart.minBudget` so no room is left empty), `easyChampionMult` 0 (no champions);
+  `modes.easyPickupMult` 1.2, `easyShopPriceMult` 0.85, `easyExtraHearts` 1 (a wax container, or ember/soot
+  for the flames that can't carry wax; `easyCharacter` in world.ts). Alcove chances as Normal.
+- `generateFloor` takes a `Difficulty` ('easy' | 'normal' | 'hard') where it took a Hard flag.
+- Tests in `tests/modes.test.ts`: the numbers, the extra heart for every kind of flame, and fewer enemies with
+  no champions and no empty rooms over floors 1, 3, 5 and 7.

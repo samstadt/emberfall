@@ -50,7 +50,7 @@ describe('the Chandlery: an alternate path off the Gearworks', () => {
       for (let i = 0; i < 20; i++) {
         const s = new RngStreams(`CHAND${i}`);
         s.reseedFloor(floor);
-        const l = generateFloor(s, floor, data, {}, 1, false, ['chandlery']);
+        const l = generateFloor(s, floor, data, {}, 1, 'normal', ['chandlery']);
         expect(l.biome).toBe('chandlery');
         for (const r of l.rooms) {
           const tpl = data.templates.get(r.templateId)!;

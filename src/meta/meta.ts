@@ -14,7 +14,7 @@ export interface RunRecord {
   date: string;
   seed: string;
   character: string;
-  /** 'normal', 'hard', 'seeded', 'daily', 'practice' (a Daily's later tries) or 'trial:<id>'. */
+  /** 'normal', 'easy', 'hard', 'seeded', 'daily', 'practice' (a Daily's later tries) or 'trial:<id>'. */
   mode: string;
   floor: number;
   floorName: string;
@@ -105,6 +105,7 @@ export const MARK_LABEL: Record<string, string> = {
 /** A label for a run mode (the history and the end screen): '' for a normal run. */
 export function modeLabel(mode: string, trialName = (id: string) => id): string {
   if (mode === 'hard') return 'Hard';
+  if (mode === 'easy') return 'Easy';
   if (mode === 'seeded') return 'Seeded';
   if (mode === 'daily') return 'Daily';
   if (mode === 'practice') return 'Daily practice';

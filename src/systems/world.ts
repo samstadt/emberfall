@@ -82,6 +82,7 @@ import {
   visibleDoors,
   type FloorLayout,
   type FloorRoom,
+  type Difficulty,
 } from './floorGen';
 import { Drops, enemyDropChance, roomClearChance } from './drops';
 import { Health, type HeartLoss } from './health';
@@ -140,6 +141,8 @@ export interface WorldOptions {
   locked?: readonly string[];
   /** Hard mode (§24): tougher floors, fewer pickups, dearer shops, a lower Alcove base chance. */
   hard?: boolean;
+  /** Easy: weaker, fewer enemies, no champions, an extra heart, more pickups, cheaper shops. */
+  easy?: boolean;
   /** A Trial (§24), by id from trials.json: its character, start and rules replace the usual ones. */
   trial?: string;
   /** The tutorial floor (tutorial.json) in place of the tower: fixed rooms, and its trapdoor ends it. */
@@ -287,6 +290,7 @@ export class World implements AiWorld {
   shopPriceMult = 1;
   /** Hard mode (§24). */
   readonly hard: boolean;
+  readonly easy: boolean;
   /** The Trial being played (§24), or null. */
   readonly trial: TrialDef | null;
   /** The tutorial floor, when this run is the tutorial. */
@@ -417,6 +421,7 @@ export class World implements AiWorld {
     this.testRoom = opts.testRoom;
     const t = this.tuning;
     this.hard = opts.hard ?? false;
+    this.easy = !this.hard && (opts.easy ?? false);
     this.tutorial = opts.tutorial ? opts.data.tutorial : null;
     this.trial = opts.trial ? (opts.data.trials.get(opts.trial) ?? null) : null;
     if (opts.trial && !this.trial) throw new Error(`Unknown trial ${opts.trial}`);
@@ -424,9 +429,11 @@ export class World implements AiWorld {
     const charId = this.tutorial?.character ?? this.trial?.character ?? opts.character;
     const base = charId ? opts.data.characters.get(charId) : opts.data.characters.values().next().value;
     if (!base) throw new Error(`Unknown character ${charId ?? ''}`);
-    const ch = this.trial ? trialCharacter(base, this.trial) : base;
+    const ch0 = this.trial ? trialCharacter(base, this.trial) : base;
+    const ch = this.easy ? easyCharacter(ch0, t.modes.easyExtraHearts) : ch0;
     this.character = ch;
     if (this.hard) this.shopPriceMult = t.modes.hardShopPriceMult;
+    if (this.easy) this.shopPriceMult = t.modes.easyShopPriceMult;
     this.rules = new Set(ch.rules);
     this.locked = new Set(opts.locked ?? []);
     this.innateShot = ch.shot ? characterShotItem(ch) : null;
@@ -1478,7 +1485,7 @@ export class World implements AiWorld {
   private hpFor(def: EnemyDef, fodder: boolean): number {
     if (def.boss) return def.hp * (this.trial?.bossHp ?? 1);
     if (def.hp <= 1) return def.hp;
-    if (fodder) return def.hp * (this.hard ? this.tuning.floorScaling.hardHpMult : 1);
+    if (fodder) return def.hp * this.difficultyHpMult;
     return def.hp * this.enemyHpScale;
   }
 
@@ -1833,9 +1840,20 @@ export class World implements AiWorld {
 
   // ---------------------------------------------------------------- floors and rooms
 
-  /** Hard mode: 10% fewer pickups from kills and room clears (§24). */
+  get difficulty(): Difficulty {
+    return this.hard ? 'hard' : this.easy ? 'easy' : 'normal';
+  }
+
+  /** Enemy health for the difficulty (bosses aside). */
+  get difficultyHpMult(): number {
+    const fs = this.tuning.floorScaling;
+    return this.hard ? fs.hardHpMult : this.easy ? fs.easyHpMult : 1;
+  }
+
+  /** Hard mode: 10% fewer pickups from kills and room clears (§24). Easy: 20% more. */
   get pickupMult(): number {
-    return this.hard ? this.tuning.modes.hardPickupMult : 1;
+    const m = this.tuning.modes;
+    return this.hard ? m.hardPickupMult : this.easy ? m.easyPickupMult : 1;
   }
 
   /**
@@ -1850,7 +1868,7 @@ export class World implements AiWorld {
   get enemyHpScale(): number {
     const fs = this.tuning.floorScaling;
     const list = fs.enemyHp;
-    return (list[Math.min(this.floor, list.length) - 1] ?? 1) * (this.hard ? fs.hardHpMult : 1);
+    return (list[Math.min(this.floor, list.length) - 1] ?? 1) * this.difficultyHpMult;
   }
 
   /** Generates the floor's layout (a one-room stand-in for tests). Doesn't enter a room. */
@@ -1888,7 +1906,7 @@ export class World implements AiWorld {
             this.data,
             { observatory: this.observatoryChance, ...this.debugChances },
             this.omen?.id === 'doubled_floor' ? this.tuning.omens.doubledRoomsMult : 1,
-            this.hard,
+            this.difficulty,
             this.branches,
           );
     this.roomStates = this.layout.rooms.map(() => this.freshRoomState());
@@ -4010,6 +4028,22 @@ export function trialCharacter(ch: CharacterDef, trial: TrialDef): CharacterDef 
       items: [...ch.start.items, ...trial.items],
     },
   };
+}
+
+/**
+ * Easy's extra hearts: wax containers for those who carry wax, otherwise the hearts the character lives on (ember
+ * for Spark and Ghostlight, soot for Soot).
+ */
+export function easyCharacter(ch: CharacterDef, extra: number): CharacterDef {
+  const h = ch.hearts;
+  const kind = ch.rules.includes('sootOnly')
+    ? 'soot'
+    : ch.rules.includes('noWax') || (h.wax === 0 && h.ember > 0)
+      ? 'ember'
+      : h.wax === 0 && h.soot > 0
+        ? 'soot'
+        : 'wax';
+  return { ...ch, hearts: { ...h, [kind]: h[kind] + extra } };
 }
 
 function characterShotItem(ch: CharacterDef): ItemDef {
