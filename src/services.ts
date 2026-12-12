@@ -26,6 +26,8 @@ export interface Services {
   restartLock: boolean;
   /** Set when the window loses focus; the run reads and clears it (to pause, if the setting is on). */
   focusLost: boolean;
+  /** The phone is upright and the "turn sideways" cover hides the game: the run pauses (setting or not). */
+  screenCovered: boolean;
   /** On-screen touch controls are showing (src/ui/touch.ts): prompts talk about thumbs and buttons. */
   touch: boolean;
 }
@@ -84,6 +86,7 @@ export function createServices(data: GameData): Services {
     debugEnabled,
     restartLock: false,
     focusLost: false,
+    screenCovered: false,
     touch: false,
   };
   applySettings(services);

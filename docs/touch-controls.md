@@ -11,7 +11,7 @@ Steve: "add mobile controls".
 - Everywhere else (title, menus, pause, game over, the intro): a d-pad and OK/BACK.
 - Buttons press the key they stand for through `InputSystem.touchKey` (the first key bound to the action), so
   every screen treats them as keys, rebinding included. Sticks feed `InputSystem.setTouchSticks`; a held key or
-  the pad wins over them. `usingTouch` switches the first-room hint to "LEFT THUMB MOVES  RIGHT THUMB SHOOTS"
+  the pad wins over them. `usingTouch` switches the first-room hint to "LEFT THUMB MOVES RIGHT THUMB SHOOTS"
   and the floor writing to thumbs and buttons.
 - The layout changes drop whatever a thumb was holding (a stick held into the pause menu doesn't keep walking).
 - Phones: `computeZoom` shrinks the game below 1x when the screen is smaller than 544 x 352, whatever the scale
@@ -21,3 +21,12 @@ Steve: "add mobile controls".
 - Tested: `tests/input.test.ts` (sticks, buttons as keys, keys win); Playwright as an iPhone 13 in landscape
   (title → character select → run with the d-pad and OK, moving with the left stick, shooting with the right,
   pause and resume) and upright (cover, run paused); desktop shows no overlay.
+
+## Code review (after delivery)
+
+- The ending's story panels now get the menu keys (OK, BACK) instead of the run's sticks and buttons.
+- Turning the phone upright pauses the run even when "Pause when unfocused" is off (`Services.screenCovered`).
+- Run buttons look up their key at each press, so a key changed in Settings moves the button with it.
+- The first room's floor writing names thumbs or keys by the last thing used, as the HUD's hint line does.
+
+Checked in the browser on an iPhone 13 size held sideways (/home/user/playtest/tc4.mjs, tc5.mjs). 519 tests pass.

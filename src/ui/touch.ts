@@ -90,7 +90,7 @@ export class TouchControls {
     private readonly input: InputSystem,
     /** Asked every frame which layout the screen showing wants. */
     private readonly wanted: () => TouchLayout | null,
-    /** Called each frame the "turn sideways" cover is up (the run pauses, as when the window loses focus). */
+    /** Called each frame the "turn sideways" cover is up (the run pauses, whatever the unfocused setting says). */
     private readonly onCovered: () => void = () => undefined,
   ) {
     const style = document.createElement('style');
@@ -107,10 +107,9 @@ export class TouchControls {
     this.aim = this.stick(run, true);
     this.bindStick(left, this.move);
     this.bindStick(right, this.aim);
-    for (const b of RUN_BUTTONS) {
-      const code = input.bindings.keyboard[b.action][0];
-      if (code) this.button(run, b.label, b.css, b.cls, () => code);
-    }
+    // The key is looked up at each press, so a key changed in Settings moves the button with it.
+    for (const b of RUN_BUTTONS)
+      this.button(run, b.label, b.css, b.cls, () => input.bindings.keyboard[b.action][0]);
 
     const menu = this.div(root, 'layout menu');
     for (const k of MENU_KEYS) this.button(menu, k.label, k.css, k.cls, () => k.code);
@@ -206,7 +205,13 @@ export class TouchControls {
     this.input.setTouchSticks(this.move.x, this.move.y, this.aim.x, this.aim.y);
   }
 
-  private button(parent: HTMLElement, label: string, css: string, cls: string, code: () => string): void {
+  private button(
+    parent: HTMLElement,
+    label: string,
+    css: string,
+    cls: string,
+    code: () => string | undefined,
+  ): void {
     const b = document.createElement('div');
     b.className = `btn ${cls}`;
     b.textContent = label;
@@ -216,7 +221,8 @@ export class TouchControls {
       e.preventDefault();
       e.stopPropagation();
       b.setPointerCapture?.(e.pointerId);
-      held = code();
+      held = code() ?? null; // an action with no key bound: the button does nothing
+      if (held === null) return;
       b.classList.add('down');
       this.input.touchKey(held, true);
     });

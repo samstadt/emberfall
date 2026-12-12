@@ -352,6 +352,7 @@ export class RunScene extends Phaser.Scene {
     this.services = this.registry.get(SERVICES_KEY) as Services;
     const s = this.services;
     s.focusLost = false; // a focus change on the menus before the run doesn't pause it
+    s.screenCovered = false;
     const resume = data.resume;
     if (resume) {
       const locked = resume.options['locked'];
@@ -554,7 +555,9 @@ export class RunScene extends Phaser.Scene {
       // While paused, the pause screen reads the pause key (to resume).
       if (!s.console.isOpen && !this.paused && input.consume('pause')) this.setPaused(true);
       // Another window took focus: pause, so nothing hits Wick while the player is away.
-      if (s.focusLost && !s.console.isOpen && !this.paused && s.settings.pauseUnfocused) this.setPaused(true);
+      // A phone turned upright hides the game behind a cover: that pauses whatever the setting says.
+      const away = s.screenCovered || (s.focusLost && s.settings.pauseUnfocused);
+      if (away && !s.console.isOpen && !this.paused) this.setPaused(true);
       // After a restart, R must be released before a new hold can count (no back-to-back restarts).
       if (s.restartLock && !input.isHeld('restart')) s.restartLock = false;
       if (!s.console.isOpen && !s.restartLock && input.isHeld('restart')) {
@@ -571,6 +574,7 @@ export class RunScene extends Phaser.Scene {
     }
 
     s.focusLost = false;
+    s.screenCovered = false;
     this.loop.paused = this.paused || s.console.isOpen;
     const steps = this.loop.advance(delta);
     for (let i = 0; i < steps; i++) {
@@ -1246,9 +1250,11 @@ export class RunScene extends Phaser.Scene {
     // The tutorial's floor writing names buttons, so it follows the device in hand when the room is drawn.
     const lesson = w.tutorial?.rooms[w.roomIndex];
     const padHint = this.services.input.lastDevice === 'gamepad' ? lesson?.hintPad : undefined;
-    const key = `${base}${w.roomState.brokenTiles.length}_${room.doors.length}_${room.revealed ? 1 : 0}${room.chalked ? 'c' : ''}${padHint ? 'p' : ''}`;
+    const first = w.floor === 1 && w.roomIndex === w.layout.startIndex;
+    // The first room's floor writing names thumbs or keys by the last thing used, as the HUD's hint line does.
+    const thumbs = first && this.services.input.usingTouch;
+    const key = `${base}${w.roomState.brokenTiles.length}_${room.doors.length}_${room.revealed ? 1 : 0}${room.chalked ? 'c' : ''}${padHint ? 'p' : ''}${thumbs ? 't' : ''}`;
     if (!this.roomTextures.has(key)) {
-      const first = w.floor === 1 && w.roomIndex === w.layout.startIndex;
       generateRoomTexture(
         this,
         key,
@@ -1256,7 +1262,7 @@ export class RunScene extends Phaser.Scene {
         w.tutorial
           ? (padHint ?? lesson?.hint ?? [])
           : first
-            ? this.services.touch
+            ? thumbs
               ? ['LEFT THUMB  MOVE', 'RIGHT THUMB  SHOOT', 'FLARE  BUTTON']
               : ['WASD  MOVE', 'ARROWS  SHOOT', 'E  FLARE', 'TAB  MAP']
             : [],

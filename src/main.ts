@@ -74,11 +74,13 @@ if (data) {
       services.input,
       (): TouchLayout | null => {
         if (services.console.isOpen) return null;
-        const menuUp = on('Pause') || on('GameOver') || on('Settings') || game.scene.isSleeping('Pause');
+        // The ending's story panels and the game-over screen sit over a run that is still running.
+        const menuUp =
+          on('Pause') || on('GameOver') || on('Story') || on('Settings') || game.scene.isSleeping('Pause');
         return on('Run') && !menuUp ? 'run' : 'menu';
       },
       () => {
-        if (on('Run')) services.focusLost = true;
+        if (on('Run')) services.screenCovered = true;
       },
     );
   }
