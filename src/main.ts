@@ -96,13 +96,17 @@ if (data) {
     } else if (!st.fullscreen && on) void document.exitFullscreen?.();
   };
   onVideoChange(video);
-  document.addEventListener('fullscreenchange', () => {
+  const fullChange = (): void => {
     // Escape or the browser's own control can leave fullscreen; keep the setting honest.
-    const on = !!document.fullscreenElement;
+    const doc = document as Document & { webkitFullscreenElement?: Element };
+    const on = !!(doc.fullscreenElement ?? doc.webkitFullscreenElement);
     if (services.settings.fullscreen !== on) {
       services.settings.fullscreen = on;
       services.saves.saveSettings();
     }
     game.scale.setZoom(computeZoom(services.settings.scale));
-  });
+  };
+  document.addEventListener('fullscreenchange', fullChange);
+  // Older Safari (iPad) names the event with a prefix.
+  document.addEventListener('webkitfullscreenchange', fullChange);
 }

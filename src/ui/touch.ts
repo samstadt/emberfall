@@ -52,6 +52,11 @@ const CSS = `
 #touch .btn.down { background: rgba(255,193,77,0.55); color: #0b0a12; }
 #touch .round { width: 50px; height: 50px; border-radius: 50%; font-size: 11px; }
 #touch .small { width: 48px; height: 32px; font-size: 11px; }
+#touch .full { right: 6px; top: 88px; display: none; }
+#touch[data-layout="run"] .full, #touch[data-layout="menu"] .full { display: flex; }
+#touch .note { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); max-width: 70%; padding: 8px 12px;
+  background: rgba(11,10,18,0.9); border: 2px solid rgba(255,193,77,0.6); border-radius: 10px; color: #f3e6c4;
+  text-align: center; line-height: 1.4; display: none; pointer-events: none; }
 #touch .layout { display: none; } #touch[data-layout="run"] .run, #touch[data-layout="menu"] .menu { display: block; }
 #touch .rotate { position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
   text-align: center; padding: 24px; background: rgba(11,10,18,0.92); color: #ffc14d; font-size: 16px;
@@ -114,6 +119,8 @@ export class TouchControls {
     const menu = this.div(root, 'layout menu');
     for (const k of MENU_KEYS) this.button(menu, k.label, k.css, k.cls, () => k.code);
 
+    this.fullButton(root);
+
     const rotate = this.div(root, 'rotate');
     rotate.textContent = 'Turn your phone sideways to play.';
 
@@ -125,6 +132,61 @@ export class TouchControls {
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
+  }
+
+  /**
+   * FULL: the page goes full screen, hiding the browser's bars (and EXIT brings them back). Phones that don't
+   * allow it (an iPhone's browsers allow it only for videos) get a short note saying so instead.
+   */
+  private fullButton(root: HTMLElement): void {
+    const b = this.div(root, 'btn small full');
+    const note = this.div(root, 'note');
+    const doc = document as Document & {
+      webkitFullscreenElement?: Element;
+      webkitExitFullscreen?: () => void;
+    };
+    const page = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => void };
+    const isFull = (): boolean => !!(doc.fullscreenElement ?? doc.webkitFullscreenElement);
+    const label = (): void => {
+      b.textContent = isFull() ? 'EXIT' : 'FULL';
+    };
+    label();
+    document.addEventListener('fullscreenchange', label);
+    document.addEventListener('webkitfullscreenchange', label);
+    let noteTimer = 0;
+    const say = (text: string): void => {
+      note.textContent = text;
+      note.style.display = 'block';
+      clearTimeout(noteTimer);
+      noteTimer = window.setTimeout(() => (note.style.display = 'none'), 3500);
+    };
+    b.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      b.classList.add('down');
+    });
+    b.addEventListener('pointercancel', () => b.classList.remove('down'));
+    // Browsers only allow full screen straight after a tap, and a touch counts once the finger lifts.
+    b.addEventListener('pointerup', (e) => {
+      e.preventDefault();
+      b.classList.remove('down');
+      if (isFull()) {
+        void (doc.exitFullscreen?.() ?? doc.webkitExitFullscreen?.());
+        return;
+      }
+      const cant = (): void =>
+        say("This phone's browser can't go full screen. The game already fills all the height it's given.");
+      try {
+        if (page.requestFullscreen) page.requestFullscreen({ navigationUI: 'hide' }).catch(() => undefined);
+        else page.webkitRequestFullscreen?.();
+      } catch {
+        // refused: the check below says so
+      }
+      // Some browsers refuse without an error, so look a moment later.
+      window.setTimeout(() => {
+        if (!isFull()) cant();
+      }, 700);
+    });
   }
 
   private div(parent: HTMLElement, cls: string): HTMLDivElement {

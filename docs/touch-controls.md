@@ -30,3 +30,10 @@ Steve: "add mobile controls".
 - The first room's floor writing names thumbs or keys by the last thing used, as the HUD's hint line does.
 
 Checked in the browser on an iPhone 13 size held sideways (/home/user/playtest/tc4.mjs, tc5.mjs). 519 tests pass.
+
+## Full screen
+
+A FULL button (top right, on every touch screen) puts the page in full screen, hiding the browser's bars; it
+then reads EXIT. iPhone browsers only let videos go full screen, so there the button shows a short note instead
+(the game already fills all the height the page gives it). Works on Android phones and iPads, if the page that
+embeds the game allows it. Checked in the browser on an iPhone 13 size (/home/user/playtest/fs1.mjs).
